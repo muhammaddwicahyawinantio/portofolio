@@ -2,6 +2,7 @@ import { DateTime } from 'luxon';
 import { Availability, Booking, DEFAULT_WEEKLY_RULES } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
+import { sendBookingRequestedEmail, sendBookingStatusEmail } from './mail.service.js';
 
 const LEAD_TIME_MINUTES = 60;
 
@@ -157,7 +158,9 @@ export async function createBooking(payload) {
     status: 'pending',
   });
 
-  return booking.toObject();
+  const created = booking.toObject();
+  await sendBookingRequestedEmail(created);
+  return created;
 }
 
 export async function listBookings(query = {}) {
@@ -182,13 +185,20 @@ export async function listBookings(query = {}) {
 }
 
 export async function updateBooking(id, payload) {
+  const existing = await Booking.findById(id).lean();
+  if (!existing) {
+    throw new AppError('Booking not found', { statusCode: 404, code: 'NOT_FOUND' });
+  }
+
   const updated = await Booking.findByIdAndUpdate(id, payload, {
     returnDocument: 'after',
     runValidators: true,
   }).lean();
-  if (!updated) {
-    throw new AppError('Booking not found', { statusCode: 404, code: 'NOT_FOUND' });
+
+  if (payload.status && payload.status !== existing.status && ['approved', 'declined'].includes(payload.status)) {
+    await sendBookingStatusEmail(updated);
   }
+
   return updated;
 }
 
