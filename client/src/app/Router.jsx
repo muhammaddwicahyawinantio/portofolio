@@ -8,8 +8,8 @@ import { WorksPage } from '../features/works/WorksPage.jsx';
 import { ProjectDetailPage } from '../features/works/ProjectDetailPage.jsx';
 import { ContactPage } from '../features/contact/ContactPage.jsx';
 
-const CreativeGamePage = lazy(() => import('../features/creative/CreativeGamePlaceholder.jsx'));
-const Creative3DPage = lazy(() => import('../features/creative/Creative3DPlaceholder.jsx'));
+const CreativeGamePage = lazy(() => import('../features/creative/CreativeGamePage.jsx'));
+const Creative3DPage = lazy(() => import('../features/creative/Creative3DPage.jsx'));
 const AdminRoutes = lazy(() => import('../features/admin/AdminRoutes.jsx'));
 
 function ModuleFallback() {
