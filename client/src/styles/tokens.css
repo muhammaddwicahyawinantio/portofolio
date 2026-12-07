@@ -1,5 +1,8 @@
-/* Swiss Monochrome Editorial Design Tokens */
+/* Swiss Monochrome Editorial Design Tokens
+ * Source: designstitch/dwi_cahya_editorial_design_system.md + brief.md §5
+ */
 :root {
+  /* Monochrome Palette */
   --bg: #fafafa;
   --surface: #ffffff;
   --line: #e6e6e6;
@@ -10,6 +13,21 @@
   --ink-soft: #141414;
   --dark-outline: #262626;
 
+  /* Fluid Typography Scale (anchored to Stitch mobile -> desktop min/max) */
+  --text-display-xl: clamp(2rem, 9.5vw, 9rem);
+  --text-display-ai: clamp(2rem, 8vw, 7.5rem);
+  --text-statement-lg: clamp(2rem, 6.2vw, 6rem);
+  --text-display-lg: clamp(2rem, 4.4vw, 4rem);
+  --text-headline-lg: clamp(1.75rem, 2.8vw, 2.5rem);
+  --text-card-title: clamp(1.5rem, 2.2vw, 2rem);
+  --text-headline-md: 1.5rem;
+  --text-body-xl: 1.25rem;
+  --text-body-lg: 1.125rem;
+  --text-body-md: 1rem;
+  --text-label-lg: 0.875rem;
+  --text-mono-sm: 0.75rem;
+
+  /* Motion Tokens */
   --ease-ui: cubic-bezier(0.2, 0, 0, 1);
   --ease-motion: cubic-bezier(0.16, 1, 0.3, 1);
   --duration-state: 150ms;
@@ -27,9 +45,9 @@
   --color-ink-soft: #141414;
   --color-dark-outline: #262626;
 
-  --font-display: "Inter Tight", sans-serif;
-  --font-body: "Inter", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
+  --font-display: "Inter Tight", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --radius-none: 0px;
   --radius-sm: 2px;
@@ -44,4 +62,9 @@
   --spacing-section: 160px;
   --spacing-page-margin: 120px;
   --spacing-page-margin-mobile: 24px;
+
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --ease-editorial: cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-duration-state: 150ms;
+  --animate-duration-surface: 280ms;
 }
