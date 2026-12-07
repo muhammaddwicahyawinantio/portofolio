@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '../../../components/ui/Button.jsx';
 import { FALLBACK_MARQUEE_SKILLS } from '../api.js';
+import { streamChatMessage } from '../../chat/chatApi.js';
 
 const SUGGESTED_PROMPTS = [
   {
@@ -20,6 +21,7 @@ const SUGGESTED_PROMPTS = [
 
 export function LandingBottom({ profile, skills = [] }) {
   const [input, setInput] = useState('');
+  const [streaming, setStreaming] = useState(false);
   const [messages, setMessages] = useState([
     {
       role: 'assistant',
@@ -31,18 +33,49 @@ export function LandingBottom({ profile, skills = [] }) {
     skills.length > 0 ? skills.map((s) => s.name.toUpperCase()) : FALLBACK_MARQUEE_SKILLS;
   const marqueeText = `${marqueeItems.join(' — ')} — `;
 
-  function handleSend(text) {
+  async function handleSend(text) {
     const trimmed = text.trim();
-    if (!trimmed) return;
-    setMessages((prev) => [
-      ...prev,
-      { role: 'user', text: trimmed },
-      {
-        role: 'assistant',
-        text: 'Live AI streaming connects in Phase 7. In the meantime, you can explore /works or book a call on /contact.',
-      },
-    ]);
+    if (!trimmed || streaming) return;
+
+    const history = messages.map((m) => ({ role: m.role, content: m.text }));
+    setMessages((prev) => [...prev, { role: 'user', text: trimmed }, { role: 'assistant', text: '' }]);
     setInput('');
+    setStreaming(true);
+
+    try {
+      await streamChatMessage({
+        message: trimmed,
+        history,
+        onToken: (chunk) => {
+          setMessages((prev) => {
+            const copy = [...prev];
+            const last = copy[copy.length - 1];
+            if (last?.role === 'assistant') {
+              copy[copy.length - 1] = { ...last, text: last.text + chunk };
+            }
+            return copy;
+          });
+        },
+        onError: (errMsg) => {
+          setMessages((prev) => {
+            const copy = [...prev];
+            copy[copy.length - 1] = { role: 'assistant', text: errMsg };
+            return copy;
+          });
+        },
+      });
+    } catch {
+      setMessages((prev) => {
+        const copy = [...prev];
+        copy[copy.length - 1] = {
+          role: 'assistant',
+          text: 'Assistant is temporarily unavailable. Please visit /contact.',
+        };
+        return copy;
+      });
+    } finally {
+      setStreaming(false);
+    }
   }
 
   return (

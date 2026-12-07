@@ -5,6 +5,7 @@ import { useReducedMotion } from '../lib/reducedMotion.js';
 import { PageTransition } from '../components/ui/PageTransition.jsx';
 import { Navbar } from './Navbar.jsx';
 import { Footer } from './Footer.jsx';
+import { ChatWidget } from '../features/chat/ChatWidget.jsx';
 
 export function PublicLayout() {
   const reducedMotion = useReducedMotion();
@@ -29,6 +30,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <ChatWidget />
     </div>
   );
 }

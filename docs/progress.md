@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
 **Terakhir diperbarui:** 7 Desember 2026  
-**Stage aktif:** Stage 3 — Phase 6 selesai; menunggu instruksi Owner ("Lanjut Phase 7").
+**Stage aktif:** Stage 3 — Phase 7 selesai; menunggu instruksi Owner ("Lanjut Phase 8").
 
 ---
 
@@ -31,7 +31,7 @@
 - [x] **Phase 4:** `/about` (Self Card, Biography scroll reveal, Experience accordion timeline, Education cards, grouped Tech Stack), `/works` (filter kategori + Grid masonry/List toggle), `/works/:slug` (hero cover, metadata, case study, gallery, Next Project, 404), Vitest/RTL tests ✓
 - [x] **Phase 5:** `/contact` + Booking engine (kalender WITA `Asia/Makassar`, konversi zona pengunjung otomatis, slot 30 menit, anti double-booking `409`, form contact dengan Subject, email konfirmasi + `.ics` via `nodemailer` + `ics`, email update saat admin approve/decline), unit & component tests ✓
 - [x] **Phase 6:** Creative — dropdown navbar, lazy `/creative/game` (`Vector Dodge` vanilla JS `<canvas>` 60fps, keyboard + touch + localStorage high score), lazy `/creative/3d` (`Sculpt Study` Three.js + OrbitControls + toggle LOW/HIGH/WIRE + WebGL fallback), Vitest/RTL tests ✓
-- [ ] **Phase 7:** AI chatbot (SSE, retrieval MongoDB, guardrails, admin knowledge & logs)
+- [x] **Phase 7:** AI Chatbot — `POST /api/chat` SSE streaming (`meta`/`token`/`done`/`error`), MongoDB `$text` retrieval (`Profile`, `Project`, `Experience`, `Education`, `Skill`, `KnowledgeDoc`), guardrails anti-halusinasi & prompt injection (ID/EN), LLM adapter (`gemini`/`openai`/`openrouter` + grounded fallback), anonymous `ChatLog`, global floating `ChatWidget`, Landing AI teaser live SSE, server & client tests ✓
 - [ ] **Phase 8:** Polish (cursor, 404, a11y axe, SEO/OG/JSON-LD/sitemap, prerender, perf budget)
 - [ ] **Phase 9:** Deploy docs (VPS/Railway), `README.md`, `.env.example`, final report
 
@@ -64,4 +64,4 @@
 
 ## 4. Next Step
 
-Phase 6 selesai. Menunggu Owner menulis **"Lanjut Phase 7"** untuk memulai **Phase 7 (AI Chatbot: `POST /api/chat` SSE streaming, retrieval MongoDB, guardrails, widget global, dan log admin)**.
+Phase 7 selesai. Menunggu Owner menulis **"Lanjut Phase 8"** untuk memulai **Phase 8 (Polish: custom cursor, 404, a11y audit, SEO/OG/JSON-LD/sitemap, prerender, perf budget)**.
