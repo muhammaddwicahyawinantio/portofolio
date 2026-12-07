@@ -179,3 +179,18 @@ export const knowledgeUpdateSchema = knowledgeCreateSchema.partial();
 export const mediaUpdateSchema = z.object({
   alt: z.string().trim().max(200),
 });
+
+export const chatRequestSchema = z.object({
+  sessionId: z.string().trim().min(4).max(100),
+  message: z.string().trim().min(1, 'Message cannot be empty').max(500),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().trim().min(1).max(1000),
+      })
+    )
+    .max(6)
+    .optional()
+    .default([]),
+});

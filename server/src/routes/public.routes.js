@@ -1,13 +1,15 @@
 import { Router } from 'express';
-import { submissionLimiter } from '../middleware/rateLimit.js';
+import { chatLimiter, submissionLimiter } from '../middleware/rateLimit.js';
 import { validate } from '../middleware/validate.js';
 import {
   slugParamsSchema,
   availabilityQuerySchema,
   bookingCreateSchema,
   contactCreateSchema,
+  chatRequestSchema,
 } from '../validators/schemas.js';
 import * as publicController from '../controllers/public.controller.js';
+import * as chatController from '../controllers/chat.controller.js';
 
 const router = Router();
 
@@ -21,5 +23,6 @@ router.get('/creative', publicController.listCreative);
 router.get('/availability', validate({ query: availabilityQuerySchema }), publicController.getAvailability);
 router.post('/bookings', submissionLimiter, validate({ body: bookingCreateSchema }), publicController.postBooking);
 router.post('/contact', submissionLimiter, validate({ body: contactCreateSchema }), publicController.postContact);
+router.post('/chat', chatLimiter, validate({ body: chatRequestSchema }), chatController.postChat);
 
 export default router;
