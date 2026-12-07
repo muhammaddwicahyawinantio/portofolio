@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
 **Terakhir diperbarui:** 7 Desember 2026  
-**Stage aktif:** Stage 3 — Phase 1 selesai; menunggu instruksi Owner ("Lanjut Phase 2").
+**Stage aktif:** Stage 3 — Phase 2 selesai; menunggu instruksi Owner ("Lanjut Phase 3").
 
 ---
 
@@ -26,7 +26,7 @@
 ### Stage 3 — Development Phases
 - [x] **Phase 0:** Design tokens (`tokens.css` fluid `clamp()`), `base.css`, fonts, `PublicLayout` (sticky Navbar + Creative dropdown + mobile drawer + Dark 4-col Footer + live WITA clock), `Router` (all public/admin routes + lazy `/creative/*`), Lenis↔GSAP (`lib/motion.js`), `PageTransition` wipe, `reducedMotion` util, `api.js`, Vitest/RTL tests (3/3) + `lint`/`build` ✓
 - [x] **Phase 1:** Backend penuh — 13 Mongoose models + indexes (unique partial booking, text indexes, TTL chat logs), auth JWT httpOnly cookie + Origin check, CRUD + Zod seluruh endpoint publik & `/api/admin/*`, upload WebP (`multer` + `sharp` + storage adapter), booking WITA anti double-booking, idempotent seed, rate limits, API integration tests (8/8 lulus)
-- [ ] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD)
+- [x] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD: `Overview`, `Projects`, `Experience`, `Education`, `Skills`, `Creative`, `Messages`, `Bookings`, `Availability`, `Chatbot Knowledge & Logs`, `Media`, `Settings/Profile`) lazy-loaded + Vitest/RTL tests ✓
 - [ ] **Phase 3:** Landing (`/`) — preloader, 3D MacBook + scroll zoom, parallax statement, horizontal projects, marquee, AI teaser, CTA, footer
 - [ ] **Phase 4:** `/about`, `/works`, `/works/:slug`
 - [ ] **Phase 5:** `/contact` + booking engine (WITA, anti double-booking, email + `.ics`, admin approval)
@@ -64,4 +64,4 @@
 
 ## 4. Next Step
 
-Phase 1 selesai. Menunggu Owner menulis **"Lanjut Phase 2"** untuk memulai **Phase 2 (Admin Dashboard: `/admin/login` + seluruh modul full CRUD)**.
+Phase 2 selesai. Menunggu Owner menulis **"Lanjut Phase 3"** untuk memulai **Phase 3 (Landing `/`: preloader, 3D MacBook + scroll zoom, parallax statement, horizontal projects track, marquee, AI teaser, CTA, footer)**.

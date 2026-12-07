@@ -5,11 +5,12 @@ import { RoutePlaceholder } from './RoutePlaceholder.jsx';
 
 const CreativeGamePage = lazy(() => import('../features/creative/CreativeGamePlaceholder.jsx'));
 const Creative3DPage = lazy(() => import('../features/creative/Creative3DPlaceholder.jsx'));
+const AdminRoutes = lazy(() => import('../features/admin/AdminRoutes.jsx'));
 
-function CreativeFallback() {
+function ModuleFallback() {
   return (
     <div className="min-h-screen bg-bg text-ink flex items-center justify-center">
-      <span className="type-mono-sm uppercase text-gray-700">Loading creative module...</span>
+      <span className="type-mono-sm uppercase text-gray-700">Loading module...</span>
     </div>
   );
 }
@@ -95,7 +96,7 @@ export function AppRouter() {
       <Route
         path="/creative/game"
         element={
-          <Suspense fallback={<CreativeFallback />}>
+          <Suspense fallback={<ModuleFallback />}>
             <CreativeGamePage />
           </Suspense>
         }
@@ -103,36 +104,18 @@ export function AppRouter() {
       <Route
         path="/creative/3d"
         element={
-          <Suspense fallback={<CreativeFallback />}>
+          <Suspense fallback={<ModuleFallback />}>
             <Creative3DPage />
           </Suspense>
         }
       />
 
       <Route
-        path="/admin/login"
-        element={
-          <RoutePlaceholder
-            index="ADMIN"
-            label="RESTRICTED AREA"
-            title="Admin Sign In"
-            description="Admin authentication — implemented in Phase 2."
-            ctaTo="/"
-            ctaLabel="Return to portfolio"
-          />
-        }
-      />
-      <Route
         path="/admin/*"
         element={
-          <RoutePlaceholder
-            index="ADMIN"
-            label="DASHBOARD"
-            title="Admin Dashboard"
-            description="Full CRUD CMS modules — implemented in Phase 2."
-            ctaTo="/admin/login"
-            ctaLabel="Go to login"
-          />
+          <Suspense fallback={<ModuleFallback />}>
+            <AdminRoutes />
+          </Suspense>
         }
       />
     </Routes>
