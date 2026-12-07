@@ -1,12 +1,15 @@
+import path from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
-import mongoose from 'mongoose';
 import pinoHttp from 'pino-http';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
+import { globalApiLimiter } from './middleware/rateLimit.js';
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
+import apiRoutes from './routes/index.js';
 
 export function createApp() {
   const app = express();
@@ -16,7 +19,11 @@ export function createApp() {
     app.set('trust proxy', env.TRUST_PROXY);
   }
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    })
+  );
   app.use(
     cors({
       origin: env.CLIENT_ORIGIN,
@@ -35,39 +42,18 @@ export function createApp() {
   app.use(cookieParser());
   app.use(pinoHttp({ logger }));
 
-  app.get('/api/health', (_req, res) => {
-    const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
-    res.status(200).json({
-      data: {
-        status: 'ok',
-        db: dbState,
-        uptime: Math.round(process.uptime() * 10) / 10,
-      },
-      error: null,
-    });
-  });
+  const uploadPath = path.resolve(process.cwd(), env.UPLOAD_DIR);
+  app.use(
+    '/uploads',
+    express.static(uploadPath, {
+      maxAge: '365d',
+      immutable: true,
+    })
+  );
 
-  app.use((_req, res) => {
-    res.status(404).json({
-      data: null,
-      error: {
-        code: 'NOT_FOUND',
-        message: 'Resource not found',
-      },
-    });
-  });
-
-  app.use((err, _req, res, _next) => {
-    logger.error({ err }, 'Unhandled server error');
-    const status = err.statusCode || 500;
-    res.status(status).json({
-      data: null,
-      error: {
-        code: err.code || 'INTERNAL_ERROR',
-        message: status === 500 && env.NODE_ENV === 'production' ? 'Internal server error' : err.message,
-      },
-    });
-  });
+  app.use('/api', globalApiLimiter, apiRoutes);
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
   return app;
 }
