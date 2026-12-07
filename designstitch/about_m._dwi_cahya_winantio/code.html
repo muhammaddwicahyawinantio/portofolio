@@ -1,0 +1,532 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About — M. Dwi Cahya Winantio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'divider': '#E6E6E6',
+        'text-body': '#4A4A4A',
+        'text-secondary': '#8A8A8A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'light-on-primary': '#FAFAFA',
+        'light-outline': '#E6E6E6',
+        'dark-background': '#0A0A0A',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#141414',
+        'dark-on-surface': '#FAFAFA',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#0A0A0A',
+        'dark-outline': '#262626',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '48px',
+        'gutter-xl': '80px',
+        'section': '160px',
+        'page-margin': '120px',
+        'page-margin-mobile': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter Tight"', 'sans-serif'],
+        'statement': ['"Inter Tight"', 'sans-serif'],
+        'headline': ['"Inter Tight"', 'sans-serif'],
+        'title': ['"Inter Tight"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['144px', { lineHeight: '136px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-ai': ['120px', { lineHeight: '116px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-ai-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'statement-lg': ['96px', { lineHeight: '98px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'statement-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'card-title': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'body-xl': ['20px', { lineHeight: '32px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-lg': ['18px', { lineHeight: '29px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.06em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation Bar (Shell Parity) -->
+    <header class="sticky top-0 z-40 bg-light-background border-b border-divider">
+      <div class="px-page-margin-mobile lg:px-page-margin h-20 flex items-center justify-between gap-gutter-md">
+        <!-- Brand Mark -->
+        <a href="#top" class="inline-flex items-center gap-3 group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary">
+          <span class="font-display text-headline-md tracking-tight text-light-on-background">DC</span>
+          <span class="hidden sm:inline font-mono text-mono-sm uppercase text-text-body">(2026)</span>
+        </a>
+
+        <!-- Navigation Links + Primary CTA -->
+        <nav aria-label="Primary" class="flex items-center gap-gutter-sm lg:gap-gutter-lg">
+          <div class="hidden md:flex items-center gap-gutter-lg">
+            <a href="#works" class="font-label text-label-lg text-light-on-background hover:bg-light-primary hover:text-light-on-primary px-3 py-1.5 rounded-full transition-colors duration-state-change ease-state-change">
+              Works
+            </a>
+            <a href="#top" aria-current="page" class="font-label text-label-lg bg-light-primary text-light-on-primary px-3 py-1.5 rounded-full transition-colors duration-state-change ease-state-change">
+              About
+            </a>
+
+            <!-- Creative Dropdown -->
+            <div class="relative">
+              <button id="creative-menu-btn" type="button" aria-expanded="false" aria-controls="creative-menu" class="inline-flex items-center gap-1 font-label text-label-lg text-light-on-background hover:bg-light-primary hover:text-light-on-primary px-3 py-1.5 rounded-full transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span>Creative</span>
+                <span aria-hidden="true" class="font-mono text-mono-sm">▾</span>
+              </button>
+              <div id="creative-menu" role="menu" class="hidden absolute right-0 mt-2 w-60 bg-light-surface border border-light-outline rounded p-2 z-50">
+                <a href="#creative" role="menuitem" class="flex items-center justify-between px-3 py-2.5 rounded-sm font-label text-label-lg text-light-on-surface hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+                  <span>Interactive Experiments</span>
+                  <span aria-hidden="true" class="font-mono text-mono-sm">01</span>
+                </a>
+                <a href="#creative" role="menuitem" class="flex items-center justify-between px-3 py-2.5 rounded-sm font-label text-label-lg text-light-on-surface hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+                  <span>Open-Source CLI Tools</span>
+                  <span aria-hidden="true" class="font-mono text-mono-sm">02</span>
+                </a>
+                <a href="#creative" role="menuitem" class="flex items-center justify-between px-3 py-2.5 rounded-sm font-label text-label-lg text-light-on-surface hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+                  <span>Typography &amp; Grid Studies</span>
+                  <span aria-hidden="true" class="font-mono text-mono-sm">03</span>
+                </a>
+              </div>
+            </div>
+
+            <a href="#contact" class="font-label text-label-lg text-light-on-background hover:bg-light-primary hover:text-light-on-primary px-3 py-1.5 rounded-full transition-colors duration-state-change ease-state-change">
+              Contact
+            </a>
+          </div>
+
+          <!-- COMPONENT: button-primary -->
+          <a href="#contact" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-surface hover:text-light-on-surface active:bg-light-surface active:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Book a call</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+
+      <!-- Top Two-Column Section: Self Card (Left) + Oversized About & Bio (Right) -->
+      <section class="px-page-margin-mobile lg:px-page-margin py-gutter-xl lg:py-section border-b border-divider">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+          <!-- Left: Tall "Self Card" (4:5 portrait, white card, 1px border, 4px radius) -->
+          <aside class="lg:col-span-4">
+            <div data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface text-light-on-surface border border-light-outline rounded p-gutter-md flex flex-col gap-gutter-md">
+              <div class="w-full aspect-[4/5] bg-light-background border border-light-outline rounded-sm overflow-hidden">
+                <img src="https://lh3.googleusercontent.com/aida/ALJJyrBPyg1ijdPW_SbussvERuMvsNXoZF3lJVcCDuUUBG2NGcg8k2sTnNGs60d6qi22hLdN1R8MHRnNR90Em8TZr006DH4NdbGSfi-xZup1ClE0clekE5_gP0WF_QF4lm64liGfH6_fiaeGYukkcJWy5qBNlNRRBACwtdarvCJQTgejmCLqtugiXP9zKLu96VpciHZbBGsBT58S7d7xrau1BjUsOb2dH3c113hKCrnh-HZIbIXx6Q1WoVl1iKmyOjc" alt="Grayscale portrait of M. Dwi Cahya Winantio" class="w-full h-full object-cover grayscale">
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                  BANJARMASIN, ID — WITA
+                </span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+                  M. Dwi Cahya Winantio
+                </h2>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-text-body">
+                  Full Stack Developer
+                </p>
+              </div>
+
+              <!-- Two Small Icon Buttons (GitHub, LinkedIn) -->
+              <div class="flex items-center gap-2 pt-2 border-t border-divider">
+                <!-- COMPONENT: button-icon -->
+                <a href="#github" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="GitHub profile" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path>
+                    <path d="M9 18c-4.51 2-5-2-7-2"></path>
+                  </svg>
+                </a>
+
+                <!-- COMPONENT: button-icon -->
+                <a href="#linkedin" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="LinkedIn profile" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"></path>
+                    <rect width="4" height="12" x="2" y="9"></rect>
+                    <circle cx="4" cy="4" r="2"></circle>
+                  </svg>
+                </a>
+              </div>
+            </div>
+          </aside>
+
+          <!-- Right: Oversized "About" Heading + 2 Short Biography Paragraphs (20px) -->
+          <div class="lg:col-span-7 lg:col-start-6 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                01 / BIOGRAPHY
+              </span>
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-ai" class="font-display text-display-ai-mobile lg:text-display-ai text-light-on-background text-balance">
+                About
+              </h1>
+            </div>
+
+            <div class="flex flex-col gap-gutter-md max-w-prose">
+              <p data-design-text-token="body-xl" class="font-body text-body-xl text-text-body text-pretty">
+                I am a full-stack developer based in Banjarmasin who builds web software where structural backend discipline meets expressive frontend motion. From API schemas and database indexing to 60fps GSAP and WebGL choreography, I treat every layer as part of one cohesive interface.
+              </p>
+              <p data-design-text-token="body-xl" class="font-body text-body-xl text-text-body text-pretty">
+                Over the past several years, I have partnered with startups, enterprise IT teams, and creative studios to ship resilient Node.js and Laravel platforms paired with crisp, Swiss-inspired React and TypeScript frontends.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Experience Section (Vertical Timeline with Thin Line) -->
+      <section class="px-page-margin-mobile lg:px-page-margin py-gutter-xl lg:py-section border-b border-divider">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md pb-gutter-lg">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+              02 / EXPERIENCE
+            </span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-background">
+              Career Timeline
+            </h2>
+          </div>
+
+          <div class="lg:col-span-8">
+            <div class="border-l border-divider pl-gutter-md lg:pl-gutter-lg flex flex-col gap-gutter-lg">
+
+              <!-- Row 1 (Expanded by default) -->
+              <article class="timeline-row border-b border-divider pb-gutter-md">
+                <button type="button" aria-expanded="true" class="timeline-toggle w-full text-left grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-baseline group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary">
+                  <span class="md:col-span-3 font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                    2023 — PRESENT
+                  </span>
+                  <span class="md:col-span-4 font-headline text-headline-md text-light-on-background">
+                    Freelance Full Stack Developer
+                  </span>
+                  <span class="md:col-span-4 font-body text-body-md text-text-body">
+                    End-to-end web apps, APIs, and motion-driven interfaces for global clients.
+                  </span>
+                  <span class="md:col-span-1 md:text-right font-mono text-mono-sm uppercase text-light-on-background">
+                    −
+                  </span>
+                </button>
+                <div class="timeline-detail pt-gutter-sm md:grid md:grid-cols-12 md:gap-gutter-sm">
+                  <div class="md:col-span-9 md:col-start-4 bg-light-surface border border-light-outline rounded p-gutter-md flex flex-col gap-2">
+                    <p class="font-body text-body-md text-text-body text-pretty">
+                      Architected and delivered full-stack web platforms using React, Next.js, Node.js, and PostgreSQL—pairing sub-100ms API response times with custom GSAP and Three.js interactive storytelling.
+                    </p>
+                    <span class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                      STACK: REACT · NODE.JS · THREE.JS · POSTGRESQL
+                    </span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 2 -->
+              <article class="timeline-row border-b border-divider pb-gutter-md">
+                <button type="button" aria-expanded="false" class="timeline-toggle w-full text-left grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-baseline group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary">
+                  <span class="md:col-span-3 font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                    2021 — 2023
+                  </span>
+                  <span class="md:col-span-4 font-headline text-headline-md text-light-on-background">
+                    IT Staff — PT Solusi Intira Sejahtera
+                  </span>
+                  <span class="md:col-span-4 font-body text-body-md text-text-body">
+                    Managed internal enterprise systems, network infrastructure, and custom web tooling.
+                  </span>
+                  <span class="md:col-span-1 md:text-right font-mono text-mono-sm uppercase text-light-on-background">
+                    +
+                  </span>
+                </button>
+                <div class="timeline-detail hidden pt-gutter-sm md:grid md:grid-cols-12 md:gap-gutter-sm">
+                  <div class="md:col-span-9 md:col-start-4 bg-light-surface border border-light-outline rounded p-gutter-md flex flex-col gap-2">
+                    <p class="font-body text-body-md text-text-body text-pretty">
+                      Maintained multi-site server operations, automated reporting dashboards in Laravel and MySQL, and improved internal uptime across regional offices.
+                    </p>
+                    <span class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                      STACK: LARAVEL · MYSQL · LINUX · DOCKER
+                    </span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Row 3 -->
+              <article class="timeline-row pb-gutter-sm">
+                <button type="button" aria-expanded="false" class="timeline-toggle w-full text-left grid grid-cols-1 md:grid-cols-12 gap-gutter-sm items-baseline group focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-light-primary">
+                  <span class="md:col-span-3 font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                    2019 — 2021
+                  </span>
+                  <span class="md:col-span-4 font-headline text-headline-md text-light-on-background">
+                    Web Developer — Studio Karya Borneo
+                  </span>
+                  <span class="md:col-span-4 font-body text-body-md text-text-body">
+                    Built responsive editorial sites, CMS modules, and REST integrations.
+                  </span>
+                  <span class="md:col-span-1 md:text-right font-mono text-mono-sm uppercase text-light-on-background">
+                    +
+                  </span>
+                </button>
+                <div class="timeline-detail hidden pt-gutter-sm md:grid md:grid-cols-12 md:gap-gutter-sm">
+                  <div class="md:col-span-9 md:col-start-4 bg-light-surface border border-light-outline rounded p-gutter-md flex flex-col gap-2">
+                    <p class="font-body text-body-md text-text-body text-pretty">
+                      Delivered custom business portals and e-commerce storefronts with clean semantic HTML, Tailwind CSS, and PHP/Node backends.
+                    </p>
+                    <span class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                      STACK: JAVASCRIPT · TAILWIND · PHP · MONGODB
+                    </span>
+                  </div>
+                </div>
+              </article>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Education Section (Two Compact Cards) -->
+      <section class="px-page-margin-mobile lg:px-page-margin py-gutter-xl lg:py-section border-b border-divider">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+              03 / EDUCATION
+            </span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-background">
+              Academic &amp; Leadership
+            </h2>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
+            <!-- Card 1: UNISKA -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface text-light-on-surface border border-light-outline rounded p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                  2020 — 2024 · DEGREE
+                </span>
+                <h3 data-design-text-token="body-md" class="font-headline text-body-md text-light-on-surface">
+                  S1 Teknik Informatika — UNISKA
+                </h3>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-body text-pretty">
+                Bachelor of Computer Science focused on software engineering, distributed databases, and human-computer interaction.
+              </p>
+            </article>
+
+            <!-- Card 2: HIMATI Politeknik Hasnur -->
+            <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="bg-light-surface text-light-on-surface border border-light-outline rounded p-gutter-md flex flex-col justify-between gap-gutter-sm">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+                  2018 — 2020 · ORGANIZATION
+                </span>
+                <h3 data-design-text-token="body-md" class="font-headline text-body-md text-light-on-surface text-balance">
+                  HIMATI — Politeknik Hasnur (Organization)
+                </h3>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-text-body text-pretty">
+                Led web engineering workshops, campus hackathons, and open-source student initiatives for the Informatics Student Association.
+              </p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech Stack Section (Grouped Grid of Chips with Icons; Hover State Shown on One Chip) -->
+      <section class="px-page-margin-mobile lg:px-page-margin py-gutter-xl lg:py-section">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md">
+          <div class="lg:col-span-4 flex flex-col gap-gutter-xs">
+            <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+              04 / TECH STACK
+            </span>
+            <h2 class="font-headline text-headline-lg-mobile lg:text-headline-lg text-light-on-background">
+              Tools &amp; Runtime
+            </h2>
+          </div>
+
+          <div class="lg:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-gutter-lg">
+
+            <!-- Group 1: Frontend -->
+            <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-divider">
+              <span class="font-mono text-mono-sm uppercase text-text-body">FRONTEND</span>
+              <div class="flex flex-wrap gap-2">
+                <!-- Active/Hover State Demonstrated (Black Fill, White Text) -->
+                <span data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="2"></circle><ellipse cx="12" cy="12" rx="10" ry="4"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"></ellipse><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"></ellipse></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">React</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">TypeScript</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Three.js</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">GSAP</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Group 2: Backend -->
+            <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-divider">
+              <span class="font-mono text-mono-sm uppercase text-text-body">BACKEND</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"></rect><rect x="2" y="14" width="20" height="8" rx="2"></rect></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Node.js</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"></path><path d="M2 17l10 5 10-5"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Laravel</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Go</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Group 3: Database -->
+            <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-divider">
+              <span class="font-mono text-mono-sm uppercase text-text-body">DATABASE</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">PostgreSQL</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">MongoDB</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 3"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Redis</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Group 4: Tools -->
+            <div class="flex flex-col gap-gutter-sm pb-gutter-md border-b border-divider">
+              <span class="font-mono text-mono-sm uppercase text-text-body">TOOLS</span>
+              <div class="flex flex-wrap gap-2">
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Docker</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="18" cy="18" r="3"></circle><circle cx="6" cy="6" r="3"></circle><path d="M6 21V9a9 9 0 0 0 9 9"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Git</span>
+                </span>
+
+                <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M9 3v18"></path></svg>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Figma</span>
+                </span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Editorial Footer (Shell Parity) -->
+    <footer class="border-t border-divider bg-light-background px-page-margin-mobile lg:px-page-margin py-gutter-lg">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-sm">
+        <span class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+          © 2026 M. DWI CAHYA WINANTIO — ALL RIGHTS RESERVED
+        </span>
+        <span class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+          BUILT WITH SWISS PRECISION · WITA
+        </span>
+      </div>
+    </footer>
+
+  </div>
+
+  <script>
+    (function () {
+      var menuBtn = document.getElementById('creative-menu-btn');
+      var menu = document.getElementById('creative-menu');
+      if (menuBtn && menu) {
+        menuBtn.addEventListener('click', function () {
+          var isOpen = !menu.classList.contains('hidden');
+          menu.classList.toggle('hidden', isOpen);
+          menuBtn.setAttribute('aria-expanded', String(!isOpen));
+        });
+        document.addEventListener('click', function (e) {
+          if (!menuBtn.contains(e.target) && !menu.contains(e.target)) {
+            menu.classList.add('hidden');
+            menuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      }
+
+      var toggles = document.querySelectorAll('.timeline-toggle');
+      toggles.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var row = btn.closest('.timeline-row');
+          var detail = row ? row.querySelector('.timeline-detail') : null;
+          var icon = btn.querySelector('span:last-child');
+          if (!detail) return;
+          var expanded = btn.getAttribute('aria-expanded') === 'true';
+          btn.setAttribute('aria-expanded', String(!expanded));
+          detail.classList.toggle('hidden', expanded);
+          if (icon) icon.textContent = expanded ? '+' : '−';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

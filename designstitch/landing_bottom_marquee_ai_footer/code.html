@@ -1,0 +1,352 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Landing Bottom — M. Dwi Cahya Winantio</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'divider': '#E6E6E6',
+        'text-body': '#4A4A4A',
+        'text-secondary': '#8A8A8A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'light-on-primary': '#FAFAFA',
+        'light-outline': '#E6E6E6',
+        'dark-background': '#0A0A0A',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#141414',
+        'dark-on-surface': '#FAFAFA',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#0A0A0A',
+        'dark-outline': '#262626',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '48px',
+        'gutter-xl': '80px',
+        'section': '160px',
+        'page-margin': '120px',
+        'page-margin-mobile': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter Tight"', 'sans-serif'],
+        'statement': ['"Inter Tight"', 'sans-serif'],
+        'headline': ['"Inter Tight"', 'sans-serif'],
+        'title': ['"Inter Tight"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['144px', { lineHeight: '136px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-ai': ['120px', { lineHeight: '116px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-ai-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'statement-lg': ['96px', { lineHeight: '98px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'statement-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'card-title': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'body-xl': ['20px', { lineHeight: '32px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-lg': ['18px', { lineHeight: '29px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.06em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <style>
+    .text-stroke-dark {
+      -webkit-text-stroke: 1.5px #0A0A0A;
+      color: transparent;
+    }
+    @keyframes marqueeScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marqueeScroll 28s linear infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .marquee-track {
+        animation: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- 1) Infinite Marquee Strip -->
+    <section aria-label="Technology Stack" class="bg-light-background border-y border-divider py-gutter-lg overflow-hidden">
+      <div class="marquee-track">
+        <span class="font-display text-display-lg uppercase tracking-tight whitespace-nowrap text-stroke-dark pr-8">
+          REACT — NODE.JS — THREE.JS — GSAP — MONGODB — LARAVEL —
+        </span>
+        <span aria-hidden="true" class="font-display text-display-lg uppercase tracking-tight whitespace-nowrap text-stroke-dark pr-8">
+          REACT — NODE.JS — THREE.JS — GSAP — MONGODB — LARAVEL —
+        </span>
+      </div>
+    </section>
+
+    <!-- 2) Two-Column "Ask my AI." Section -->
+    <section id="ask-ai" class="bg-light-background px-page-margin-mobile lg:px-page-margin py-gutter-xl lg:py-section border-b border-divider">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+
+        <!-- Left Column: 120px Headline + Description -->
+        <div class="lg:col-span-6 flex flex-col gap-gutter-md">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+            04 / AI ASSISTANT
+          </span>
+          <h2 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-ai" class="font-display text-display-ai-mobile lg:text-display-ai text-light-on-background text-balance">
+            Ask my AI.
+          </h2>
+          <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-text-body max-w-prose text-pretty">
+            A chatbot trained on my work. Ask about my projects, stack, or availability.
+          </p>
+        </div>
+
+        <!-- Right Column: Chat Card + Suggested-Prompt Pills -->
+        <div class="lg:col-span-6 flex flex-col gap-gutter-sm">
+
+          <!-- Clean Chat Card (White, 1px Border, 4px Radius) -->
+          <div class="bg-light-surface border border-light-outline rounded p-gutter-md flex flex-col gap-gutter-md">
+
+            <!-- Card Header -->
+            <div class="flex items-center justify-between pb-gutter-sm border-b border-divider">
+              <span class="font-mono text-mono-sm uppercase text-light-on-surface">DWI.AI — WORK &amp; STACK</span>
+              <span class="font-mono text-mono-sm uppercase text-text-body">ONLINE</span>
+            </div>
+
+            <!-- 3 Messages -->
+            <div id="ai-chat-messages" class="flex flex-col gap-gutter-sm">
+
+              <!-- Message 1: User Question -->
+              <div class="flex justify-end">
+                <div class="max-w-md bg-light-primary text-light-on-primary rounded px-4 py-3">
+                  <p class="font-body text-body-md">
+                    What&#39;s the most complex real-time system you&#39;ve shipped?
+                  </p>
+                </div>
+              </div>
+
+              <!-- Message 2: AI Answer with "View project ↗" Link Chip -->
+              <div class="flex justify-start">
+                <div class="max-w-md bg-light-background border border-light-outline rounded px-4 py-3 flex flex-col items-start gap-3">
+                  <p class="font-body text-body-md text-light-on-surface text-pretty">
+                    Karta Ledger Engine—a double-entry settlement pipeline in Go &amp; PostgreSQL sustaining 14,200 RPS with sub-9ms p99 finality.
+                  </p>
+                  <a href="#works" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-light-surface text-light-on-surface border border-light-primary hover:bg-light-primary hover:text-light-on-primary transition-colors duration-state-change ease-state-change">
+                    <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">View project</span>
+                    <span aria-hidden="true" class="font-mono text-mono-sm">↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Message 3: User Follow-Up -->
+              <div class="flex justify-end">
+                <div class="max-w-md bg-light-primary text-light-on-primary rounded px-4 py-3">
+                  <p class="font-body text-body-md">
+                    Are you open for a Q2 2026 sprint?
+                  </p>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- Input + Black Send Button -->
+            <form id="ai-chat-form" class="flex items-center gap-2 pt-gutter-sm border-t border-divider">
+              <label for="ai-chat-input" class="sr-only">Ask a question about M. Dwi Cahya Winantio</label>
+              <input id="ai-chat-input" type="text" placeholder="Ask about stack, architecture, or rates..." class="flex-1 bg-light-background border border-light-outline rounded-full px-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus:border-light-primary">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-surface hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+                <span data-design-text-token="label-lg" class="font-label text-label-lg">Send</span>
+              </button>
+            </form>
+
+          </div>
+
+          <!-- 3 Suggested-Prompt Pills -->
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" data-prompt="What is your preferred full-stack architecture?" class="ai-prompt-pill inline-flex items-center px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Stack &amp; architecture</span>
+            </button>
+
+            <button type="button" data-prompt="Tell me about your Three.js and GSAP projects." class="ai-prompt-pill inline-flex items-center px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">3D WebGL work</span>
+            </button>
+
+            <button type="button" data-prompt="When is your next freelance availability?" class="ai-prompt-pill inline-flex items-center px-4 py-1.5 rounded-full bg-light-surface text-light-on-surface border border-light-outline hover:bg-light-primary hover:text-light-on-primary hover:border-light-primary transition-colors duration-state-change ease-state-change">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase">Q2 availability</span>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 3) Big CTA Section -->
+    <section class="bg-light-background px-page-margin-mobile lg:px-page-margin py-gutter-xl lg:py-section">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md items-end">
+        <div class="lg:col-span-8 flex flex-col gap-gutter-sm">
+          <span data-design-text-token="mono-sm" class="font-mono text-mono-sm uppercase text-text-body tabular-nums">
+            05 / NEXT PROJECT
+          </span>
+          <h2 class="font-display text-display-lg-mobile lg:text-display-lg text-light-on-background text-balance">
+            Let&#39;s build something sharp.
+          </h2>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col lg:items-end gap-gutter-sm">
+          <!-- COMPONENT: button-with-icon -->
+          <a href="mailto:hello@dwicahya.dev" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="group inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-surface hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Book a call</span>
+            <span aria-hidden="true" class="font-mono text-mono-sm transition-transform duration-state-change ease-state-change group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span>
+          </a>
+
+          <a href="mailto:hello@dwicahya.dev" class="font-mono text-mono-sm uppercase text-light-on-background hover:bg-light-primary hover:text-light-on-primary px-2 py-1 rounded-sm transition-colors duration-state-change ease-state-change">
+            hello@dwicahya.dev ↗
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4) Dark Footer (#0A0A0A) with 4 Columns + Cropped "DWI" Wordmark -->
+    <footer class="bg-dark-background text-dark-on-background pt-gutter-xl overflow-hidden border-t border-dark-outline">
+
+      <div class="px-page-margin-mobile lg:px-page-margin pb-gutter-xl grid grid-cols-2 lg:grid-cols-4 gap-gutter-lg">
+
+        <!-- Column 1: Sitemap -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm uppercase text-text-secondary">SITEMAP</span>
+          <ul class="flex flex-col gap-2">
+            <li><a href="#works" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">Works</a></li>
+            <li><a href="#about" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">About</a></li>
+            <li><a href="#creative" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">Creative</a></li>
+            <li><a href="#ask-ai" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">Ask AI</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 2: Social -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm uppercase text-text-secondary">SOCIAL</span>
+          <ul class="flex flex-col gap-2">
+            <li><a href="#top" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">GitHub ↗</a></li>
+            <li><a href="#top" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">LinkedIn ↗</a></li>
+            <li><a href="#top" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">X / Twitter ↗</a></li>
+            <li><a href="#top" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">Read.cv ↗</a></li>
+          </ul>
+        </div>
+
+        <!-- Column 3: Contact -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm uppercase text-text-secondary">CONTACT</span>
+          <ul class="flex flex-col gap-2">
+            <li><a href="mailto:hello@dwicahya.dev" class="font-label text-label-lg text-dark-on-background hover:bg-dark-primary hover:text-dark-on-primary px-1.5 py-0.5 -ml-1.5 rounded-sm transition-colors duration-state-change ease-state-change">hello@dwicahya.dev</a></li>
+            <li><span class="font-body text-body-md text-text-secondary">Banjarmasin, South Kalimantan</span></li>
+            <li><span class="font-mono text-mono-sm uppercase text-text-secondary tabular-nums">© 2026 M. DWI CAHYA W.</span></li>
+          </ul>
+        </div>
+
+        <!-- Column 4: Local Time -->
+        <div class="flex flex-col gap-gutter-sm">
+          <span class="font-mono text-mono-sm uppercase text-text-secondary">LOCAL TIME</span>
+          <div class="flex flex-col gap-1">
+            <span class="font-mono text-headline-md text-dark-on-background tabular-nums">WITA 14:32</span>
+            <span class="font-mono text-mono-sm uppercase text-text-secondary tabular-nums">UTC+8 · INDONESIA</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Large Wordmark "DWI" Cropped at Bottom Edge -->
+      <div class="px-page-margin-mobile lg:px-page-margin border-t border-dark-outline pt-gutter-md overflow-hidden">
+        <div class="font-display text-display-xl-mobile lg:text-display-xl uppercase text-dark-on-background tracking-tight select-none pointer-events-none leading-none -mb-6 lg:-mb-10">
+          DWI
+        </div>
+      </div>
+
+    </footer>
+
+  </div>
+
+  <!-- Floating Circular Chat Button (Bottom-Right Corner) -->
+  <a href="#ask-ai" aria-label="Open AI chat assistant" class="fixed bottom-6 right-6 z-50 w-14 h-14 rounded-full bg-light-primary text-light-on-primary border border-dark-outline flex items-center justify-center hover:bg-light-surface hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+  </a>
+
+  <script>
+    (function () {
+      var input = document.getElementById('ai-chat-input');
+      var form = document.getElementById('ai-chat-form');
+      var list = document.getElementById('ai-chat-messages');
+      var pills = document.querySelectorAll('.ai-prompt-pill');
+
+      pills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          if (input) {
+            input.value = pill.getAttribute('data-prompt') || '';
+            input.focus();
+          }
+        });
+      });
+
+      if (form && input && list) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var text = input.value.trim();
+          if (!text) return;
+          var userMsg = document.createElement('div');
+          userMsg.className = 'flex justify-end';
+          userMsg.innerHTML = '<div class="max-w-md bg-light-primary text-light-on-primary rounded px-4 py-3"><p class="font-body text-body-md"></p></div>';
+          userMsg.querySelector('p').textContent = text;
+          list.appendChild(userMsg);
+          input.value = '';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

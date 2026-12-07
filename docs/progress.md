@@ -1,0 +1,67 @@
+# Project Progress — portofoliodwi
+
+**Terakhir diperbarui:** 7 Desember 2026  
+**Stage aktif:** Stage 2 selesai — menunggu instruksi Owner ("Lanjut Phase 0") untuk masuk ke Stage 3.
+
+---
+
+## 1. Checklist Stages & Phases
+
+### Stage 1 — Plan Mode (Dokumentasi)
+- [x] Audit `brief.md`, `designstitch/dwi_cahya_editorial_design_system.md`, dan 13 `designstitch/*/code.html`
+- [x] Buat `docs/prd.md` (visi, target, personas, user stories, design audit, design reconciliation, responsive plan, missing screens, asset checklist, risks, open questions)
+- [x] Buat `docs/erd.md` (Mermaid ERD 13 koleksi + keputusan embed vs reference)
+- [x] Buat `docs/database.md` (schema detail, indexes termasuk unique partial booking & TTL chat logs, seed plan, koneksi & backup)
+- [x] Buat `docs/backend.md` (arsitektur layering, middleware, env, auth/CSRF, upload WebP, booking WITA, chatbot SSE, testing, deploy)
+- [x] Buat `docs/api.md` (kontrak lengkap REST + SSE `POST /api/chat`)
+- [x] Buat `docs/progress.md` & `AGENTS.md`
+
+### Stage 2 — Environment Setup
+- [x] Pre-flight check: Node `v24.13.0`, npm `11.6.2`, git `2.54.0.windows.1`, `git init` (`main`), cek MongoDB lokal (belum jalan — panduan Docker/Atlas dicatat)
+- [x] Scaffold monorepo (`package.json` workspaces, `client/`, `server/`, ESLint v10 flat config, Prettier, `.gitignore`, `.editorconfig`, `.env.example`, `mcp_config.example.json`, `README.md`)
+- [x] Verifikasi versi stabil (`npm view`) & install seluruh dependencies `client` & `server` + `npm audit` (report only)
+- [x] Verifikasi MCP `21st` (`search("dropdown menu")` sukses mengembalikan 3 komponen; `mcp_config.example.json` dibuat dengan placeholder `${TWENTYFIRST_API_KEY}`)
+- [x] Sanity check: `npm run lint` ✓, `npm run test` ✓ (client 1/1, server 1/1), `npm run build` ✓, `/api/health` 200 OK & Vite client 200 OK, commit `chore: scaffold monorepo and tooling`
+
+### Stage 3 — Development Phases
+- [ ] **Phase 0:** Design tokens, Tailwind v4, fonts, layout shell, router, Lenis↔GSAP, page transition, reduced-motion
+- [ ] **Phase 1:** Backend penuh (models, auth, CRUD + Zod, uploads, seed, rate limits, API tests)
+- [ ] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD)
+- [ ] **Phase 3:** Landing (`/`) — preloader, 3D MacBook + scroll zoom, parallax statement, horizontal projects, marquee, AI teaser, CTA, footer
+- [ ] **Phase 4:** `/about`, `/works`, `/works/:slug`
+- [ ] **Phase 5:** `/contact` + booking engine (WITA, anti double-booking, email + `.ics`, admin approval)
+- [ ] **Phase 6:** Creative dropdown, `/creative/game` (vanilla JS canvas), `/creative/3d` (Three.js)
+- [ ] **Phase 7:** AI chatbot (SSE, retrieval MongoDB, guardrails, admin knowledge & logs)
+- [ ] **Phase 8:** Polish (cursor, 404, a11y axe, SEO/OG/JSON-LD/sitemap, prerender, perf budget)
+- [ ] **Phase 9:** Deploy docs (VPS/Railway), `README.md`, `.env.example`, final report
+
+---
+
+## 2. Keputusan Teknis yang Sudah Ditetapkan
+
+1. **Bahasa kode:** Plain JavaScript (ES Modules) di `client/` dan `server/`, tanpa TypeScript.
+2. **Styling:** Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`) dikonfigurasi dari token Swiss Monochrome Editorial (`designstitch/dwi_cahya_editorial_design_system.md` + `--gray-300: #CFCFCF`).
+3. **Monorepo:** npm workspaces (`client`, `server`) dengan script cross-platform aman PowerShell.
+4. **Database:** MongoDB + Mongoose; 13 koleksi; unique partial index pada `Booking.start` untuk status aktif (`pending`/`approved`); TTL index 90 hari pada `ChatLog.createdAt`.
+5. **Auth:** `bcryptjs` + JWT pada `httpOnly` cookie (`SameSite=Lax`) + Origin check pada mutasi admin.
+6. **Upload & Storage:** `multer` + `sharp` (WebP) di balik storage interface (`localDisk.js` default, siap ditukar `cloudinary.js`).
+7. **Email & LLM:** `nodemailer` + `.ics` (Mailpit di dev); LLM provider di balik adapter (`services/llm/`).
+8. **Aset & Konten:** Semua hotlink Google AIDA dan metrik fiktif di Stitch dilarang masuk aplikasi.
+
+---
+
+## 3. Open Questions (Menunggu Jawaban Owner)
+
+1. Bahasa utama situs publik: **English**, **Bahasa Indonesia**, atau **Bilingual (ID/EN)**?
+2. Footer halaman dalam (`/about`, `/works`, `/contact`): **Dark 4-column Footer** (sama seperti Landing) atau **Minimal 1-line Light Footer**?
+3. Default provider LLM chatbot: **Google Gemini**, **OpenAI**, atau **OpenRouter**?
+4. Layanan email produksi: **SMTP** atau **Resend**?
+5. Media storage produksi: **Local Disk VPS** dulu atau langsung **Cloudinary**?
+6. Aset nyata (`.glb` MacBook & foto portrait): sudah siap atau pakai placeholder sementara dulu?
+7. Email kontak publik: `hello@dwicahya.dev` atau `hello@dwiscript.my.id` (atau lainnya)?
+
+---
+
+## 4. Next Step
+
+Stage 2 selesai. Menunggu Owner menulis **"Lanjut Phase 0"** untuk memulai **Phase 0 (Design Tokens, Base Styles, Fonts, Layout Shell, Router, Lenis↔GSAP, Page Transitions, Reduced Motion)**.

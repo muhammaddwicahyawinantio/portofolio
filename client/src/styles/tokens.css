@@ -1,0 +1,47 @@
+/* Swiss Monochrome Editorial Design Tokens */
+:root {
+  --bg: #fafafa;
+  --surface: #ffffff;
+  --line: #e6e6e6;
+  --gray-300: #cfcfcf;
+  --gray-500: #8a8a8a;
+  --gray-700: #4a4a4a;
+  --ink: #0a0a0a;
+  --ink-soft: #141414;
+  --dark-outline: #262626;
+
+  --ease-ui: cubic-bezier(0.2, 0, 0, 1);
+  --ease-motion: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-state: 150ms;
+  --duration-surface: 280ms;
+}
+
+@theme {
+  --color-bg: #fafafa;
+  --color-surface: #ffffff;
+  --color-line: #e6e6e6;
+  --color-gray-300: #cfcfcf;
+  --color-gray-500: #8a8a8a;
+  --color-gray-700: #4a4a4a;
+  --color-ink: #0a0a0a;
+  --color-ink-soft: #141414;
+  --color-dark-outline: #262626;
+
+  --font-display: "Inter Tight", sans-serif;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-DEFAULT: 4px;
+  --radius-full: 9999px;
+
+  --spacing-gutter-xs: 8px;
+  --spacing-gutter-sm: 16px;
+  --spacing-gutter-md: 24px;
+  --spacing-gutter-lg: 48px;
+  --spacing-gutter-xl: 80px;
+  --spacing-section: 160px;
+  --spacing-page-margin: 120px;
+  --spacing-page-margin-mobile: 24px;
+}

@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DC Admin — Sign in</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'divider': '#E6E6E6',
+        'text-body': '#4A4A4A',
+        'text-secondary': '#8A8A8A',
+        'light-background': '#FAFAFA',
+        'light-on-background': '#0A0A0A',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#0A0A0A',
+        'light-primary': '#0A0A0A',
+        'light-on-primary': '#FAFAFA',
+        'light-outline': '#E6E6E6',
+        'dark-background': '#0A0A0A',
+        'dark-on-background': '#FAFAFA',
+        'dark-surface': '#141414',
+        'dark-on-surface': '#FAFAFA',
+        'dark-primary': '#FAFAFA',
+        'dark-on-primary': '#0A0A0A',
+        'dark-outline': '#262626',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '8px',
+        'gutter-sm': '16px',
+        'gutter-md': '24px',
+        'gutter-lg': '48px',
+        'gutter-xl': '80px',
+        'section': '160px',
+        'page-margin': '120px',
+        'page-margin-mobile': '24px',
+      },
+      fontFamily: {
+        'display': ['"Inter Tight"', 'sans-serif'],
+        'statement': ['"Inter Tight"', 'sans-serif'],
+        'headline': ['"Inter Tight"', 'sans-serif'],
+        'title': ['"Inter Tight"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-xl': ['144px', { lineHeight: '136px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-xl-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '700' }],
+        'display-ai': ['120px', { lineHeight: '116px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-ai-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg': ['64px', { lineHeight: '68px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'statement-lg': ['96px', { lineHeight: '98px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'statement-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.03em', fontWeight: '600' }],
+        'headline-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'card-title': ['32px', { lineHeight: '38px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.02em', fontWeight: '600' }],
+        'body-xl': ['20px', { lineHeight: '32px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-lg': ['18px', { lineHeight: '29px', letterSpacing: '0em', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '26px', letterSpacing: '0em', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0em', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.06em', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '280ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&amp;family=Inter:wght@400;500&amp;family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-background text-light-on-background font-body antialiased selection:bg-light-primary selection:text-light-on-primary">
+
+  <main class="min-h-[1024px] bg-light-background flex flex-col items-center justify-center p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Centered White Card (400px) -->
+    <section aria-label="Admin sign in" style="max-width: 400px;" class="w-full bg-light-surface border border-light-outline rounded p-gutter-lg flex flex-col gap-gutter-md">
+      <!-- Wordmark "DC" -->
+      <div class="flex items-center justify-between">
+        <span class="font-display text-headline-md tracking-tight text-light-on-surface">DC</span>
+        <span class="font-mono text-mono-sm uppercase text-text-body">ADMIN</span>
+      </div>
+
+      <!-- Heading "Welcome back" -->
+      <div class="flex flex-col gap-1">
+        <h1 class="font-headline text-headline-lg text-light-on-surface">Welcome back</h1>
+        <p class="font-body text-body-md text-text-body">Sign in to manage projects, bookings, and media.</p>
+      </div>
+
+      <!-- Email & Password Form -->
+      <form class="flex flex-col gap-gutter-sm pt-2">
+        <div class="flex flex-col gap-1.5">
+          <label for="login-email" class="font-mono text-mono-sm uppercase text-text-body">EMAIL</label>
+          <input id="login-email" type="email" value="hello@dwicahya.dev" placeholder="you@dwicahya.dev" class="w-full bg-light-background border border-light-outline rounded px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus:border-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <label for="login-password" class="font-mono text-mono-sm uppercase text-text-body">PASSWORD</label>
+          <div class="relative">
+            <input id="login-password" type="password" value="••••••••••••" placeholder="Enter password" class="w-full bg-light-background border border-light-outline rounded px-3.5 py-2.5 pr-16 font-body text-body-md text-light-on-surface placeholder:text-text-body focus:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus:border-light-primary">
+            <button id="toggle-password" type="button" class="absolute right-3 top-1/2 -translate-y-1/2 font-mono text-mono-sm uppercase text-text-body hover:text-light-on-surface">
+              SHOW
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <!-- COMPONENT: button-primary -->
+          <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-center px-6 py-3 rounded-full bg-light-primary text-light-on-primary border border-light-primary hover:bg-light-surface hover:text-light-on-surface transition-colors duration-state-change ease-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg">Sign in</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Tiny Mono Footer "Restricted area" -->
+      <footer class="pt-gutter-sm border-t border-divider text-center">
+        <span class="font-mono text-mono-sm uppercase text-text-body">Restricted area</span>
+      </footer>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      var input = document.getElementById('login-password');
+      var btn = document.getElementById('toggle-password');
+      if (input && btn) {
+        btn.addEventListener('click', function () {
+          var isPw = input.type === 'password';
+          input.type = isPw ? 'text' : 'password';
+          btn.textContent = isPw ? 'HIDE' : 'SHOW';
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>
