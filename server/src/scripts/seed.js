@@ -62,7 +62,7 @@ export async function runSeed() {
         ],
       },
     },
-    { upsert: true, new: true }
+    { upsert: true, returnDocument: 'after' }
   );
 
   const seedExperiences = [

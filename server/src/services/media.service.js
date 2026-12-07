@@ -74,7 +74,7 @@ export async function listMedia(query = {}) {
 }
 
 export async function updateMedia(id, { alt }) {
-  const updated = await Media.findByIdAndUpdate(id, { alt }, { new: true }).lean();
+  const updated = await Media.findByIdAndUpdate(id, { alt }, { returnDocument: 'after' }).lean();
   if (!updated) {
     throw new AppError('Media not found', { statusCode: 404, code: 'NOT_FOUND' });
   }

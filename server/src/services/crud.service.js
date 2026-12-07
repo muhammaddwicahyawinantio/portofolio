@@ -61,7 +61,10 @@ export function createCrudService(Model, { searchFields = [], defaultSort = { or
     },
 
     async update(id, payload) {
-      const doc = await Model.findByIdAndUpdate(id, payload, { new: true, runValidators: true }).lean();
+      const doc = await Model.findByIdAndUpdate(id, payload, {
+        returnDocument: 'after',
+        runValidators: true,
+      }).lean();
       if (!doc) {
         throw new AppError(`${Model.modelName} not found`, { statusCode: 404, code: 'NOT_FOUND' });
       }

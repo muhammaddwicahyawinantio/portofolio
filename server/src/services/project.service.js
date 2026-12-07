@@ -147,7 +147,7 @@ export async function updateProject(id, payload) {
   }
 
   const doc = await Project.findByIdAndUpdate(id, update, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
   });
   if (!doc) {

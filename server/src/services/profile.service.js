@@ -30,7 +30,7 @@ export async function upsertProfile(payload) {
   const doc = await Profile.findOneAndUpdate(
     { singletonKey: 'default' },
     { ...payload, singletonKey: 'default' },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
   )
     .populate('avatarMediaId', 'url alt')
     .lean();

@@ -26,7 +26,7 @@ export async function upsertAvailabilityConfig(payload) {
   return Availability.findOneAndUpdate(
     { singletonKey: 'default' },
     { ...payload, singletonKey: 'default' },
-    { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true }
+    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
   ).lean();
 }
 
@@ -183,7 +183,7 @@ export async function listBookings(query = {}) {
 
 export async function updateBooking(id, payload) {
   const updated = await Booking.findByIdAndUpdate(id, payload, {
-    new: true,
+    returnDocument: 'after',
     runValidators: true,
   }).lean();
   if (!updated) {
