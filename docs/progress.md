@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
 **Terakhir diperbarui:** 7 Desember 2026  
-**Stage aktif:** Stage 3 — Phase 4 selesai; menunggu instruksi Owner ("Lanjut Phase 5").
+**Stage aktif:** Stage 3 — Phase 5 selesai; menunggu instruksi Owner ("Lanjut Phase 6").
 
 ---
 
@@ -29,7 +29,7 @@
 - [x] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD: `Overview`, `Projects`, `Experience`, `Education`, `Skills`, `Creative`, `Messages`, `Bookings`, `Availability`, `Chatbot Knowledge & Logs`, `Media`, `Settings/Profile`) lazy-loaded + Vitest/RTL tests ✓
 - [x] **Phase 3:** Landing (`/`) — Preloader (skip on repeat/reduced-motion), Hero 3D MacBook R3F (lazy-loaded + scroll-scrubbed zoom + static fallback poster), Parallax Statement (4 frames), Dark Horizontal Projects Track (pinned desktop + swipe mobile), Tech Stack Marquee, AI Teaser + CTA, Vitest/RTL tests ✓
 - [x] **Phase 4:** `/about` (Self Card, Biography scroll reveal, Experience accordion timeline, Education cards, grouped Tech Stack), `/works` (filter kategori + Grid masonry/List toggle), `/works/:slug` (hero cover, metadata, case study, gallery, Next Project, 404), Vitest/RTL tests ✓
-- [ ] **Phase 5:** `/contact` + booking engine (WITA, anti double-booking, email + `.ics`, admin approval)
+- [x] **Phase 5:** `/contact` + Booking engine (kalender WITA `Asia/Makassar`, konversi zona pengunjung otomatis, slot 30 menit, anti double-booking `409`, form contact dengan Subject, email konfirmasi + `.ics` via `nodemailer` + `ics`, email update saat admin approve/decline), unit & component tests ✓
 - [ ] **Phase 6:** Creative dropdown, `/creative/game` (vanilla JS canvas), `/creative/3d` (Three.js)
 - [ ] **Phase 7:** AI chatbot (SSE, retrieval MongoDB, guardrails, admin knowledge & logs)
 - [ ] **Phase 8:** Polish (cursor, 404, a11y axe, SEO/OG/JSON-LD/sitemap, prerender, perf budget)
@@ -64,4 +64,4 @@
 
 ## 4. Next Step
 
-Phase 4 selesai. Menunggu Owner menulis **"Lanjut Phase 5"** untuk memulai **Phase 5 (Contact + Booking: WITA timezone-aware, anti double-booking, email + `.ics`, admin approval email)**.
+Phase 5 selesai. Menunggu Owner menulis **"Lanjut Phase 6"** untuk memulai **Phase 6 (Creative: `/creative/game` vanilla JS canvas + `/creative/3d` Three.js playground)**.

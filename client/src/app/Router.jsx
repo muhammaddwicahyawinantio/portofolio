@@ -6,6 +6,7 @@ import { LandingPage } from '../features/landing/LandingPage.jsx';
 import { AboutPage } from '../features/about/AboutPage.jsx';
 import { WorksPage } from '../features/works/WorksPage.jsx';
 import { ProjectDetailPage } from '../features/works/ProjectDetailPage.jsx';
+import { ContactPage } from '../features/contact/ContactPage.jsx';
 
 const CreativeGamePage = lazy(() => import('../features/creative/CreativeGamePlaceholder.jsx'));
 const Creative3DPage = lazy(() => import('../features/creative/Creative3DPlaceholder.jsx'));
@@ -27,17 +28,7 @@ export function AppRouter() {
         <Route path="/about" element={<AboutPage />} />
         <Route path="/works" element={<WorksPage />} />
         <Route path="/works/:slug" element={<ProjectDetailPage />} />
-        <Route
-          path="/contact"
-          element={
-            <RoutePlaceholder
-              index="03"
-              label="CONTACT & BOOKING"
-              title="Let's talk."
-              description="Direct messaging and WITA timezone-aware 30-minute meeting booking — implemented in Phase 5."
-            />
-          }
-        />
+        <Route path="/contact" element={<ContactPage />} />
         <Route
           path="*"
           element={
