@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { PublicLayout } from './PublicLayout.jsx';
 import { RoutePlaceholder } from './RoutePlaceholder.jsx';
+import { LandingPage } from '../features/landing/LandingPage.jsx';
 
 const CreativeGamePage = lazy(() => import('../features/creative/CreativeGamePlaceholder.jsx'));
 const Creative3DPage = lazy(() => import('../features/creative/Creative3DPlaceholder.jsx'));
@@ -19,19 +20,7 @@ export function AppRouter() {
   return (
     <Routes>
       <Route element={<PublicLayout />}>
-        <Route
-          path="/"
-          element={
-            <RoutePlaceholder
-              index="00"
-              label="PORTFOLIO — BANJARMASIN, ID"
-              title="M. DWI CAHYA WINANTIO"
-              description="Full Stack Developer — building fast, calm, motion-driven web experiences. Phase 0 foundation active."
-              ctaTo="/works"
-              ctaLabel="Explore works"
-            />
-          }
-        />
+        <Route path="/" element={<LandingPage />} />
         <Route
           path="/about"
           element={

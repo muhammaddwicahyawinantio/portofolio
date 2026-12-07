@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
 **Terakhir diperbarui:** 7 Desember 2026  
-**Stage aktif:** Stage 3 — Phase 2 selesai; menunggu instruksi Owner ("Lanjut Phase 3").
+**Stage aktif:** Stage 3 — Phase 3 selesai; menunggu instruksi Owner ("Lanjut Phase 4").
 
 ---
 
@@ -27,7 +27,7 @@
 - [x] **Phase 0:** Design tokens (`tokens.css` fluid `clamp()`), `base.css`, fonts, `PublicLayout` (sticky Navbar + Creative dropdown + mobile drawer + Dark 4-col Footer + live WITA clock), `Router` (all public/admin routes + lazy `/creative/*`), Lenis↔GSAP (`lib/motion.js`), `PageTransition` wipe, `reducedMotion` util, `api.js`, Vitest/RTL tests (3/3) + `lint`/`build` ✓
 - [x] **Phase 1:** Backend penuh — 13 Mongoose models + indexes (unique partial booking, text indexes, TTL chat logs), auth JWT httpOnly cookie + Origin check, CRUD + Zod seluruh endpoint publik & `/api/admin/*`, upload WebP (`multer` + `sharp` + storage adapter), booking WITA anti double-booking, idempotent seed, rate limits, API integration tests (8/8 lulus)
 - [x] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD: `Overview`, `Projects`, `Experience`, `Education`, `Skills`, `Creative`, `Messages`, `Bookings`, `Availability`, `Chatbot Knowledge & Logs`, `Media`, `Settings/Profile`) lazy-loaded + Vitest/RTL tests ✓
-- [ ] **Phase 3:** Landing (`/`) — preloader, 3D MacBook + scroll zoom, parallax statement, horizontal projects, marquee, AI teaser, CTA, footer
+- [x] **Phase 3:** Landing (`/`) — Preloader (skip on repeat/reduced-motion), Hero 3D MacBook R3F (lazy-loaded + scroll-scrubbed zoom + static fallback poster), Parallax Statement (4 frames), Dark Horizontal Projects Track (pinned desktop + swipe mobile), Tech Stack Marquee, AI Teaser + CTA, Vitest/RTL tests ✓
 - [ ] **Phase 4:** `/about`, `/works`, `/works/:slug`
 - [ ] **Phase 5:** `/contact` + booking engine (WITA, anti double-booking, email + `.ics`, admin approval)
 - [ ] **Phase 6:** Creative dropdown, `/creative/game` (vanilla JS canvas), `/creative/3d` (Three.js)
@@ -64,4 +64,4 @@
 
 ## 4. Next Step
 
-Phase 2 selesai. Menunggu Owner menulis **"Lanjut Phase 3"** untuk memulai **Phase 3 (Landing `/`: preloader, 3D MacBook + scroll zoom, parallax statement, horizontal projects track, marquee, AI teaser, CTA, footer)**.
+Phase 3 selesai. Menunggu Owner menulis **"Lanjut Phase 4"** untuk memulai **Phase 4 (`/about`, `/works`, dan `/works/:slug` terhubung penuh ke API)**.
