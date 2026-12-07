@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
 **Terakhir diperbarui:** 7 Desember 2026  
-**Stage aktif:** Stage 3 — Phase 3 selesai; menunggu instruksi Owner ("Lanjut Phase 4").
+**Stage aktif:** Stage 3 — Phase 4 selesai; menunggu instruksi Owner ("Lanjut Phase 5").
 
 ---
 
@@ -28,7 +28,7 @@
 - [x] **Phase 1:** Backend penuh — 13 Mongoose models + indexes (unique partial booking, text indexes, TTL chat logs), auth JWT httpOnly cookie + Origin check, CRUD + Zod seluruh endpoint publik & `/api/admin/*`, upload WebP (`multer` + `sharp` + storage adapter), booking WITA anti double-booking, idempotent seed, rate limits, API integration tests (8/8 lulus)
 - [x] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD: `Overview`, `Projects`, `Experience`, `Education`, `Skills`, `Creative`, `Messages`, `Bookings`, `Availability`, `Chatbot Knowledge & Logs`, `Media`, `Settings/Profile`) lazy-loaded + Vitest/RTL tests ✓
 - [x] **Phase 3:** Landing (`/`) — Preloader (skip on repeat/reduced-motion), Hero 3D MacBook R3F (lazy-loaded + scroll-scrubbed zoom + static fallback poster), Parallax Statement (4 frames), Dark Horizontal Projects Track (pinned desktop + swipe mobile), Tech Stack Marquee, AI Teaser + CTA, Vitest/RTL tests ✓
-- [ ] **Phase 4:** `/about`, `/works`, `/works/:slug`
+- [x] **Phase 4:** `/about` (Self Card, Biography scroll reveal, Experience accordion timeline, Education cards, grouped Tech Stack), `/works` (filter kategori + Grid masonry/List toggle), `/works/:slug` (hero cover, metadata, case study, gallery, Next Project, 404), Vitest/RTL tests ✓
 - [ ] **Phase 5:** `/contact` + booking engine (WITA, anti double-booking, email + `.ics`, admin approval)
 - [ ] **Phase 6:** Creative dropdown, `/creative/game` (vanilla JS canvas), `/creative/3d` (Three.js)
 - [ ] **Phase 7:** AI chatbot (SSE, retrieval MongoDB, guardrails, admin knowledge & logs)
@@ -64,4 +64,4 @@
 
 ## 4. Next Step
 
-Phase 3 selesai. Menunggu Owner menulis **"Lanjut Phase 4"** untuk memulai **Phase 4 (`/about`, `/works`, dan `/works/:slug` terhubung penuh ke API)**.
+Phase 4 selesai. Menunggu Owner menulis **"Lanjut Phase 5"** untuk memulai **Phase 5 (Contact + Booking: WITA timezone-aware, anti double-booking, email + `.ics`, admin approval email)**.

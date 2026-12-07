@@ -3,6 +3,9 @@ import { Route, Routes } from 'react-router-dom';
 import { PublicLayout } from './PublicLayout.jsx';
 import { RoutePlaceholder } from './RoutePlaceholder.jsx';
 import { LandingPage } from '../features/landing/LandingPage.jsx';
+import { AboutPage } from '../features/about/AboutPage.jsx';
+import { WorksPage } from '../features/works/WorksPage.jsx';
+import { ProjectDetailPage } from '../features/works/ProjectDetailPage.jsx';
 
 const CreativeGamePage = lazy(() => import('../features/creative/CreativeGamePlaceholder.jsx'));
 const Creative3DPage = lazy(() => import('../features/creative/Creative3DPlaceholder.jsx'));
@@ -21,41 +24,9 @@ export function AppRouter() {
     <Routes>
       <Route element={<PublicLayout />}>
         <Route path="/" element={<LandingPage />} />
-        <Route
-          path="/about"
-          element={
-            <RoutePlaceholder
-              index="01"
-              label="ABOUT"
-              title="About"
-              description="Biography, experience timeline, education, and tech stack — connected to API in Phase 4."
-            />
-          }
-        />
-        <Route
-          path="/works"
-          element={
-            <RoutePlaceholder
-              index="02"
-              label="ARCHIVE"
-              title="Works"
-              description="Filterable editorial project archive — connected to API in Phase 4."
-            />
-          }
-        />
-        <Route
-          path="/works/:slug"
-          element={
-            <RoutePlaceholder
-              index="02"
-              label="CASE STUDY"
-              title="Project Detail"
-              description="Individual project showcase — connected to API in Phase 4."
-              ctaTo="/works"
-              ctaLabel="Back to works"
-            />
-          }
-        />
+        <Route path="/about" element={<AboutPage />} />
+        <Route path="/works" element={<WorksPage />} />
+        <Route path="/works/:slug" element={<ProjectDetailPage />} />
         <Route
           path="/contact"
           element={
