@@ -3,7 +3,9 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { prefersReducedMotion } from './reducedMotion.js';
 
-gsap.registerPlugin(ScrollTrigger);
+if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export const MOTION = Object.freeze({
   ease: 'expo.out',
@@ -23,7 +25,12 @@ let rafCallback = null;
  * Automatically disabled when prefers-reduced-motion is active.
  */
 export function initSmoothScroll() {
-  if (typeof window === 'undefined' || prefersReducedMotion() || lenisInstance) {
+  if (
+    typeof window === 'undefined' ||
+    typeof window.ResizeObserver === 'undefined' ||
+    prefersReducedMotion() ||
+    lenisInstance
+  ) {
     return lenisInstance;
   }
 

@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
 **Terakhir diperbarui:** 7 Desember 2026  
-**Stage aktif:** Stage 2 selesai — menunggu instruksi Owner ("Lanjut Phase 0") untuk masuk ke Stage 3.
+**Stage aktif:** Stage 3 — Phase 0 selesai; menunggu instruksi Owner ("Lanjut Phase 1").
 
 ---
 
@@ -24,7 +24,7 @@
 - [x] Sanity check: `npm run lint` ✓, `npm run test` ✓ (client 1/1, server 1/1), `npm run build` ✓, `/api/health` 200 OK & Vite client 200 OK, commit `chore: scaffold monorepo and tooling`
 
 ### Stage 3 — Development Phases
-- [ ] **Phase 0:** Design tokens, Tailwind v4, fonts, layout shell, router, Lenis↔GSAP, page transition, reduced-motion
+- [x] **Phase 0:** Design tokens (`tokens.css` fluid `clamp()`), `base.css`, fonts, `PublicLayout` (sticky Navbar + Creative dropdown + mobile drawer + Dark 4-col Footer + live WITA clock), `Router` (all public/admin routes + lazy `/creative/*`), Lenis↔GSAP (`lib/motion.js`), `PageTransition` wipe, `reducedMotion` util, `api.js`, Vitest/RTL tests (3/3) + `lint`/`build` ✓
 - [ ] **Phase 1:** Backend penuh (models, auth, CRUD + Zod, uploads, seed, rate limits, API tests)
 - [ ] **Phase 2:** Admin dashboard (`/admin/login` + 12 modul CRUD)
 - [ ] **Phase 3:** Landing (`/`) — preloader, 3D MacBook + scroll zoom, parallax statement, horizontal projects, marquee, AI teaser, CTA, footer
@@ -64,4 +64,4 @@
 
 ## 4. Next Step
 
-Stage 2 selesai. Menunggu Owner menulis **"Lanjut Phase 0"** untuk memulai **Phase 0 (Design Tokens, Base Styles, Fonts, Layout Shell, Router, Lenis↔GSAP, Page Transitions, Reduced Motion)**.
+Phase 0 selesai. Menunggu Owner menulis **"Lanjut Phase 1"** untuk memulai **Phase 1 (Backend: 13 Mongoose models, auth JWT cookie, CRUD + Zod, WebP uploads, seed, rate limits, API tests)**.
