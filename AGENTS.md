@@ -12,7 +12,7 @@ Project rules for AI coding agents working in this repository.
 
 ## 2. Stack & Environment
 - **OS/Shell:** Windows PowerShell. All npm scripts must be cross-platform (no bash-only syntax).
-- **Language:** Plain **JavaScript (ES Modules)** on both `client/` and `server/`. **Do not add TypeScript.**
+- **Language:** **TypeScript (ES Modules)** on both `client/` (`.tsx` / `.ts`) and `server/` (`.ts`). Use `strict: true`.
 - **Monorepo:** npm workspaces (`client`, `server`).
 - **Frontend:** React (Vite), React Router, Tailwind CSS v4 (from design tokens), TanStack Query, React Hook Form + Zod, GSAP + ScrollTrigger, Lenis, Three.js (`@react-three/fiber`, `@react-three/drei`), vanilla JS `<canvas>` for `/creative/game`.
 - **Backend:** Node.js, Express, Mongoose (MongoDB), Zod, `bcryptjs`, JWT (`httpOnly` cookie), `helmet`, `cors`, `express-rate-limit`, `multer` + `sharp` (WebP), `nodemailer` + `ics`, `luxon`, `pino`.
@@ -42,7 +42,8 @@ Project rules for AI coding agents working in this repository.
 
 ## 6. Standard Commands (available after Stage 2)
 - `npm run dev` — run client + server concurrently
-- `npm run build` — production build
+- `npm run build` — production build (client + server)
+- `npm run typecheck` — TypeScript check (`tsc --noEmit`) across workspaces
 - `npm run lint` — ESLint across workspaces
 - `npm run format` — Prettier
 - `npm run test` — unit & integration tests (Vitest)

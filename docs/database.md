@@ -48,6 +48,7 @@ Dokumen singleton identitas & biografi Dwi.
 | `availabilityLabel` | String | Tidak | `'Available for freelance'` | Label badge di hero/about/contact |
 | `email` | String | Ya | — | Email kontak publik |
 | `avatarMediaId` | ObjectId (`Media`) | Tidak | `null` | Foto portrait Self Card |
+| `heroImageMediaId` | ObjectId (`Media`) | Tidak | `null` | Foto portrait Hero 2 (`MinimalistHero`), dapat diubah di Admin Settings |
 | `socials` | `[{ label, url, icon }]` | Tidak | `[]` | Link GitHub, LinkedIn, X, dll. |
 
 - **Indexes:** `{ singletonKey: 1 }` (unique).

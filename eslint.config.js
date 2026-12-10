@@ -1,5 +1,6 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
 
@@ -15,16 +16,17 @@ export default [
       'test-results/**',
     ],
   },
+  ...tseslint.configs.recommended.map((cfg) => ({
+    ...cfg,
+    files: ['client/**/*.{ts,tsx}', 'server/**/*.ts'],
+  })),
   {
-    files: ['client/**/*.{js,jsx}'],
+    files: ['client/**/*.{ts,tsx}'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',
       globals: {
         ...globals.browser,
-      },
-      parserOptions: {
-        ecmaFeatures: { jsx: true },
       },
     },
     plugins: {
@@ -32,14 +34,31 @@ export default [
       'react-refresh': reactRefresh,
     },
     rules: {
-      ...js.configs.recommended.rules,
       ...reactHooks.configs.recommended.rules,
       'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
-      'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^[A-Z_]' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^[A-Z_]' },
+      ],
+      '@typescript-eslint/no-explicit-any': 'off',
     },
   },
   {
-    files: ['server/**/*.js', '*.js'],
+    files: ['server/**/*.ts'],
+    languageOptions: {
+      ecmaVersion: 2024,
+      sourceType: 'module',
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-explicit-any': 'off',
+    },
+  },
+  {
+    files: ['*.js', 'client/*.js', 'server/*.js', 'client/e2e/**/*.js'],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: 'module',

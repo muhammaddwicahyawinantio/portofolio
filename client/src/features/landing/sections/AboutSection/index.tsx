@@ -1,0 +1,250 @@
+import { useCallback, useRef, useState } from 'react';
+import { useChromeVisibility } from '../../../../app/chromeContext.js';
+import { useReducedMotion } from '../../../../lib/reducedMotion.js';
+import type { Profile } from '../../../../types/domain.ts';
+import { useAboutAnimations } from './useAboutAnimations.js';
+
+interface ProcessStage {
+  num: string;
+  label: string;
+  description: string;
+  deliverables: string[];
+}
+
+const PROCESS_STAGES: ProcessStage[] = [
+  {
+    num: '1',
+    label: '[ RESEARCH ]',
+    description:
+      'We start by digging deep into your business, audience, and competitive landscape to uncover what truly sets you apart.',
+    deliverables: [
+      'Audience personas',
+      'Brand story & values',
+      'Tone of voice',
+      'Competitor & gap analysis',
+    ],
+  },
+  {
+    num: '2',
+    label: '[ DIRECTION ]',
+    description:
+      'Translating insights into a clear visual and interactive direction, shaping the aesthetic, structure, and user journey.',
+    deliverables: [
+      'Moodboard & art direction',
+      'Brand design guide',
+      'Wireframes',
+      'High-fidelity design',
+      'Interactive prototype',
+    ],
+  },
+  {
+    num: '3',
+    label: '[ BUILD ]',
+    description:
+      'Bringing the design to life with clean, performant code, fluid motion choreography, and seamless cross-device responsiveness.',
+    deliverables: [
+      'Design system',
+      'Frontend development',
+      'Motion implementation',
+      'CMS configuration',
+      'Cross-device QA',
+    ],
+  },
+  {
+    num: '4',
+    label: '[ LAUNCH ]',
+    description:
+      'Finalising every technical detail for speed, accessibility, and visibility before going live and supporting your growth.',
+    deliverables: [
+      'Lighthouse optimisation',
+      'Accessibility pass',
+      'Technical SEO',
+      'Analytics setup',
+      'Post-launch support',
+    ],
+  },
+];
+
+export function AboutSection({ profile: _profile }: { profile?: Profile }) {
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const titleRef = useRef<HTMLHeadingElement | null>(null);
+  const scrollCueRef = useRef<HTMLDivElement | null>(null);
+  const counterWrapRef = useRef<HTMLDivElement | null>(null);
+  const progressWrapRef = useRef<HTMLDivElement | null>(null);
+  const progressFillRef = useRef<HTMLDivElement | null>(null);
+  const contentGridRef = useRef<HTMLDivElement | null>(null);
+  const digitMaskRef = useRef<HTMLSpanElement | null>(null);
+  const labelMaskRef = useRef<HTMLSpanElement | null>(null);
+  const descRef = useRef<HTMLParagraphElement | null>(null);
+  const deliverablesRef = useRef<HTMLUListElement | null>(null);
+
+  const [activeStage, setActiveStage] = useState(0);
+  const reducedMotion = useReducedMotion();
+  const { setChromeVisible } = useChromeVisibility();
+
+  const handleStageChange = useCallback((stage: number) => {
+    setActiveStage(stage);
+  }, []);
+
+  useAboutAnimations({
+    sectionRef,
+    videoRef,
+    titleRef,
+    scrollCueRef,
+    counterWrapRef,
+    progressWrapRef,
+    progressFillRef,
+    contentGridRef,
+    digitMaskRef,
+    labelMaskRef,
+    descRef,
+    deliverablesRef,
+    activeStage,
+    onStageChange: handleStageChange,
+    setChromeVisible,
+  });
+
+  const stage = PROCESS_STAGES[activeStage] ?? PROCESS_STAGES[0];
+
+  return (
+    <section
+      id="about"
+      ref={sectionRef}
+      aria-label="The Process"
+      className="dark-surface relative w-full h-screen bg-black text-white overflow-hidden select-none"
+    >
+      {/* Full-bleed background video with entry parallax */}
+      <video
+        ref={videoRef}
+        src="/aboutsection.mp4"
+        autoPlay={!reducedMotion}
+        muted
+        loop
+        playsInline
+        aria-hidden="true"
+        className="absolute inset-0 w-full h-full object-cover will-change-transform"
+      />
+
+      {/* High-contrast dark overlay */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-black/50 bg-gradient-to-t from-black/75 via-black/45 to-black/40"
+      />
+
+      {/* Foreground Content Layer */}
+      <div className="relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-8 sm:py-10 lg:py-12">
+        {/* Top Bar: Morphing Title (left) + Stage Counter (right) */}
+        <div className="relative flex items-start justify-between gap-6">
+          <h2
+            ref={titleRef}
+            className="font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform text-[clamp(2.8rem,12.5vw,10.5rem)]"
+          >
+            The Process
+          </h2>
+
+          {/* Odometer Counter (1 — 4) in Top-Right */}
+          <div
+            ref={counterWrapRef}
+            className="shrink-0 flex items-center gap-1.5 type-mono-sm text-sm sm:text-base tracking-widest text-white tabular-nums"
+          >
+            <span className="inline-block overflow-hidden h-6 leading-6">
+              <span ref={digitMaskRef} className="inline-block">
+                {stage.num}
+              </span>
+            </span>
+            <span className="text-white/50">—</span>
+            <span className="text-white/75">{PROCESS_STAGES.length}</span>
+          </div>
+        </div>
+
+        {/* Intro Scroll Indicator (right side during 0-15%, fades out during morph) */}
+        <div
+          ref={scrollCueRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute right-6 sm:right-10 lg:right-14 top-[54%] -translate-y-1/2 flex flex-col items-center gap-3"
+        >
+          <span className="block w-px h-10 bg-white/70" />
+          <span className="type-mono-sm text-[11px] uppercase tracking-[0.22em] text-white/85">
+            SCROLL
+          </span>
+        </div>
+
+        {/* Bottom Area: Progressive Line Fill + Asymmetric 2-Column Stage Grid */}
+        <div className="flex flex-col gap-6 sm:gap-8 mt-auto">
+          {/* 2-layer Progressive Line Fill (25% -> 50% -> 75% -> 100%) */}
+          <div
+            ref={progressWrapRef}
+            role="progressbar"
+            aria-label="Process stage progress"
+            aria-valuemin={25}
+            aria-valuemax={100}
+            aria-valuenow={(activeStage + 1) * 25}
+            className="relative w-full h-px bg-white/25 overflow-hidden"
+          >
+            <div ref={progressFillRef} className="absolute inset-0 bg-white origin-left" />
+          </div>
+
+          {/* Asymmetric 2-Column Content Grid */}
+          <div
+            ref={contentGridRef}
+            className="grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-8 items-start"
+          >
+            {/* Left Column (~55%): Bracketed Stage Label */}
+            <div className="md:col-span-6 lg:col-span-7">
+              <div className="overflow-hidden h-6 leading-6">
+                <span
+                  ref={labelMaskRef}
+                  className="inline-block type-mono-sm text-xs sm:text-sm uppercase tracking-[0.18em] text-white"
+                >
+                  {stage.label}
+                </span>
+              </div>
+            </div>
+
+            {/* Right Column (~45% starting ~55-60%): Description + 2-Col Deliverables */}
+            <div className="md:col-span-6 lg:col-span-5 flex flex-col gap-5">
+              <p
+                ref={descRef}
+                className="font-body text-base sm:text-lg lg:text-xl leading-relaxed text-white"
+              >
+                {stage.description}
+              </p>
+
+              <ul
+                ref={deliverablesRef}
+                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-white/75"
+              >
+                {stage.deliverables.map((item) => (
+                  <li key={item} className="list-none">
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+
+          {/* Reduced-motion fallback stage switcher so all 4 stages remain accessible */}
+          {reducedMotion && (
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              {PROCESS_STAGES.map((item, idx) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => setActiveStage(idx)}
+                  className={`px-3 py-1 type-mono-sm text-xs uppercase border transition-colors ${
+                    idx === activeStage
+                      ? 'bg-white text-black border-white'
+                      : 'bg-transparent text-white/75 border-white/30 hover:border-white'
+                  }`}
+                >
+                  {item.num}. {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
