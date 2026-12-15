@@ -3,13 +3,12 @@ import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import sharp from 'sharp';
 import { DateTime } from 'luxon';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
-import { User, Booking } from '../../src/models/index.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { runSeed } from '../../src/scripts/seed.js';
 
-let mongod;
 let app;
 let agent;
 
@@ -22,14 +21,13 @@ function getNextWeekdayWita() {
 }
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await connectDatabase(mongod.getUri());
-  await Booking.syncIndexes();
+  setupMockSupabase();
+  await connectDatabase();
 
   const passwordHash = await bcrypt.hash('TestAdminPass123!', 10);
-  await User.create({
+  await getSupabaseClient().from('users').insert({
     email: 'admin@test.local',
-    passwordHash,
+    password_hash: passwordHash,
     name: 'Test Owner',
     role: 'owner',
   });
@@ -41,9 +39,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await disconnectDatabase();
-  if (mongod) {
-    await mongod.stop();
-  }
 });
 
 describe('Auth & Admin Guard', () => {

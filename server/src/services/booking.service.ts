@@ -1,34 +1,65 @@
 import { DateTime } from 'luxon';
-import { Availability, Booking, DEFAULT_WEEKLY_RULES } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { AppError } from '../utils/AppError.js';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
 import { sendBookingRequestedEmail, sendBookingStatusEmail } from './mail.service.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapAvailability, mapBooking, payloadToSnake } from '../repositories/mappers.js';
 
 const LEAD_TIME_MINUTES = 60;
 
+export const DEFAULT_WEEKLY_RULES = [
+  { dayOfWeek: 0, enabled: false, startTime: '09:00', endTime: '17:00' },
+  { dayOfWeek: 1, enabled: true, startTime: '09:00', endTime: '17:00' },
+  { dayOfWeek: 2, enabled: true, startTime: '09:00', endTime: '17:00' },
+  { dayOfWeek: 3, enabled: true, startTime: '09:00', endTime: '17:00' },
+  { dayOfWeek: 4, enabled: true, startTime: '09:00', endTime: '17:00' },
+  { dayOfWeek: 5, enabled: true, startTime: '09:00', endTime: '17:00' },
+  { dayOfWeek: 6, enabled: false, startTime: '09:00', endTime: '17:00' },
+];
+
 export async function getAvailabilityConfig() {
-  let config = await Availability.findOne({ singletonKey: 'default' }).lean();
-  if (!config) {
-    const created = await Availability.create({
-      singletonKey: 'default',
-      timezone: 'Asia/Makassar',
-      slotDurationMin: 30,
-      bufferMin: 0,
-      maxDaysAhead: 30,
-      weeklyRules: DEFAULT_WEEKLY_RULES,
-      blockedDates: [],
-    });
-    config = created.toObject();
+  const supabase = getSupabaseClient();
+  const { data: existing, error } = await supabase
+    .from('availability')
+    .select('*')
+    .eq('singleton_key', 'default')
+    .maybeSingle();
+  throwIfDbError(error);
+
+  if (existing) {
+    return mapAvailability(existing)!;
   }
-  return config;
+
+  const { data: created, error: createErr } = await supabase
+    .from('availability')
+    .insert({
+      singleton_key: 'default',
+      timezone: 'Asia/Makassar',
+      slot_duration_min: 30,
+      buffer_min: 0,
+      max_days_ahead: 30,
+      weekly_rules: DEFAULT_WEEKLY_RULES,
+      blocked_dates: [],
+    })
+    .select('*')
+    .single();
+  throwIfDbError(createErr);
+
+  return mapAvailability(created)!;
 }
 
 export async function upsertAvailabilityConfig(payload: Record<string, unknown>) {
-  return Availability.findOneAndUpdate(
-    { singletonKey: 'default' },
-    { ...payload, singletonKey: 'default' },
-    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
-  ).lean();
+  const supabase = getSupabaseClient();
+  const snake = payloadToSnake({ ...payload, singletonKey: 'default' });
+  const { data: updated, error } = await supabase
+    .from('availability')
+    .upsert(snake, { onConflict: 'singleton_key' })
+    .select('*')
+    .single();
+  throwIfDbError(error);
+
+  return mapAvailability(updated);
 }
 
 function parseTimeParts(hhmm: string) {
@@ -67,7 +98,7 @@ export async function getAvailableSlots(dateStr: string) {
     };
   }
 
-  const dayOfWeek = requestedDay.weekday % 7; // 0 = Sun, 1 = Mon .. 6 = Sat
+  const dayOfWeek = requestedDay.weekday % 7;
   const rule = config.weeklyRules.find((r: any) => r.dayOfWeek === dayOfWeek);
   if (!rule || !rule.enabled) {
     return {
@@ -83,17 +114,21 @@ export async function getAvailableSlots(dateStr: string) {
   const windowStart = requestedDay.set(startParts);
   const windowEnd = requestedDay.set(endParts);
 
-  const dayRangeStartUtc = requestedDay.toUTC().toJSDate();
-  const dayRangeEndUtc = requestedDay.plus({ days: 1 }).toUTC().toJSDate();
+  const dayRangeStartUtc = requestedDay.toUTC().toISO()!;
+  const dayRangeEndUtc = requestedDay.plus({ days: 1 }).toUTC().toISO()!;
 
-  const existingBookings = await Booking.find({
-    start: { $gte: dayRangeStartUtc, $lt: dayRangeEndUtc },
-    status: { $in: ['pending', 'approved'] },
-  })
+  const supabase = getSupabaseClient();
+  const { data: existingBookings, error } = await supabase
+    .from('bookings')
     .select('start')
-    .lean();
+    .gte('start', dayRangeStartUtc)
+    .lt('start', dayRangeEndUtc)
+    .in('status', ['pending', 'approved']);
+  throwIfDbError(error);
 
-  const bookedTimestamps = new Set(existingBookings.map((b) => new Date(b.start).getTime()));
+  const bookedTimestamps = new Set(
+    (existingBookings || []).filter((b) => b.start).map((b) => new Date(b.start).getTime())
+  );
   const minBookableTime = DateTime.now().plus({ minutes: LEAD_TIME_MINUTES });
 
   const slots = [];
@@ -133,17 +168,24 @@ export async function createBooking(payload: {
   email: string;
   topic: string;
 }) {
+  const supabase = getSupabaseClient();
+
   if (!payload.start) {
-    const inquiry = await Booking.create({
-      start: null,
-      end: null,
-      visitorTimezone: payload.visitorTimezone,
-      name: payload.name,
-      email: payload.email,
-      topic: payload.topic,
-      status: 'pending',
-    });
-    return inquiry.toObject();
+    const { data: inquiry, error } = await supabase
+      .from('bookings')
+      .insert({
+        start: null,
+        end: null,
+        visitor_timezone: payload.visitorTimezone,
+        name: payload.name,
+        email: payload.email.toLowerCase(),
+        topic: payload.topic,
+        status: 'pending',
+      })
+      .select('*')
+      .single();
+    throwIfDbError(error);
+    return mapBooking(inquiry);
   }
 
   const config = await getAvailabilityConfig();
@@ -157,28 +199,33 @@ export async function createBooking(payload: {
   const dateInWita = startDt.setZone(zone).toFormat('yyyy-MM-dd');
   const availability = await getAvailableSlots(dateInWita);
   const matchingSlot = availability.slots.find(
-    (s) => new Date(s.start).getTime() === startDt.toMillis() && s.available
+    (s) => s.start && new Date(s.start).getTime() === startDt.toMillis() && s.available
   );
 
-  if (!matchingSlot) {
+  if (!matchingSlot || !matchingSlot.start || !matchingSlot.end) {
     throw new AppError('This time slot is no longer available', {
       statusCode: 409,
       code: 'SLOT_UNAVAILABLE',
     });
   }
 
-  const booking = await Booking.create({
-    start: new Date(matchingSlot.start),
-    end: new Date(matchingSlot.end),
-    visitorTimezone: payload.visitorTimezone,
-    name: payload.name,
-    email: payload.email,
-    topic: payload.topic,
-    status: 'pending',
-  });
+  const { data: booking, error } = await supabase
+    .from('bookings')
+    .insert({
+      start: new Date(matchingSlot.start).toISOString(),
+      end: new Date(matchingSlot.end).toISOString(),
+      visitor_timezone: payload.visitorTimezone,
+      name: payload.name,
+      email: payload.email.toLowerCase(),
+      topic: payload.topic,
+      status: 'pending',
+    })
+    .select('*')
+    .single();
+  throwIfDbError(error);
 
-  const created = booking.toObject();
-  await sendBookingRequestedEmail(created);
+  const created = mapBooking(booking)!;
+  await sendBookingRequestedEmail(created as any);
   return created;
 }
 
@@ -191,61 +238,79 @@ interface BookingListQuery {
 }
 
 export async function listBookings(query: BookingListQuery = {}) {
+  const supabase = getSupabaseClient();
   const { page, limit, skip } = parsePagination(query);
-  const filter: Record<string, any> = {};
+
+  let req = supabase.from('bookings').select('*', { count: 'exact' }).order('start', { ascending: true });
 
   if (typeof query.status === 'string' && query.status && query.status !== 'all') {
-    filter.status = query.status;
+    req = req.eq('status', query.status);
   }
-  if (typeof query.from === 'string' || typeof query.to === 'string') {
-    const range: Record<string, Date> = {};
-    if (typeof query.from === 'string' && query.from) {
-      const fromDate = new Date(query.from);
-      if (!Number.isNaN(fromDate.getTime())) range.$gte = fromDate;
-    }
-    if (typeof query.to === 'string' && query.to) {
-      const toDate = new Date(query.to);
-      if (!Number.isNaN(toDate.getTime())) range.$lte = toDate;
-    }
-    if (Object.keys(range).length > 0) filter.start = range;
+  if (typeof query.from === 'string' && query.from) {
+    const fromDate = new Date(query.from);
+    if (!Number.isNaN(fromDate.getTime())) req = req.gte('start', fromDate.toISOString());
+  }
+  if (typeof query.to === 'string' && query.to) {
+    const toDate = new Date(query.to);
+    if (!Number.isNaN(toDate.getTime())) req = req.lte('start', toDate.toISOString());
   }
 
-  const [items, total] = await Promise.all([
-    Booking.find(filter).sort({ start: 1 }).skip(skip).limit(limit).lean(),
-    Booking.countDocuments(filter),
-  ]);
+  const { data: items, error, count } = await req.range(skip, skip + limit - 1);
+  throwIfDbError(error);
 
-  return { data: items, meta: buildPaginationMeta({ page, limit, total }) };
+  return {
+    data: (items || []).map(mapBooking),
+    meta: buildPaginationMeta({ page, limit, total: count ?? 0 }),
+  };
 }
 
 export async function updateBooking(
   id: string,
   payload: { status?: string; meetingUrl?: string; adminNote?: string }
 ) {
-  const existing = await Booking.findById(id).lean();
+  const supabase = getSupabaseClient();
+  const { data: existing, error: findErr } = await supabase
+    .from('bookings')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!existing) {
     throw new AppError('Booking not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
 
-  const updated = await Booking.findByIdAndUpdate(id, payload, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  const snake = payloadToSnake(payload);
+  const { data: updated, error } = await supabase
+    .from('bookings')
+    .update(snake)
+    .eq('id', id)
+    .select('*')
+    .single();
+  throwIfDbError(error);
 
+  const mapped = mapBooking(updated)!;
   if (
-    updated &&
     payload.status &&
     payload.status !== existing.status &&
     ['approved', 'declined'].includes(payload.status)
   ) {
-    await sendBookingStatusEmail(updated as any);
+    await sendBookingStatusEmail(mapped as any);
   }
 
-  return updated;
+  return mapped;
 }
 
 export async function deleteBooking(id: string) {
-  const deleted = await Booking.findByIdAndDelete(id);
+  const supabase = getSupabaseClient();
+  const { data: deleted, error } = await supabase
+    .from('bookings')
+    .delete()
+    .eq('id', id)
+    .select('id')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!deleted) {
     throw new AppError('Booking not found', { statusCode: 404, code: 'NOT_FOUND' });
   }

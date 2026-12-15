@@ -1,4 +1,4 @@
-import type { SortOrder } from 'mongoose';
+export type SortDirection = 1 | -1;
 
 export interface PaginationQuery {
   page?: string | number;
@@ -31,8 +31,8 @@ export function buildPaginationMeta({
 
 export function parseSort(
   sortParam: unknown,
-  fallback: Record<string, SortOrder> = { order: 1, createdAt: -1 }
-): Record<string, SortOrder> {
+  fallback: Record<string, SortDirection> = { order: 1, createdAt: -1 }
+): Record<string, SortDirection> {
   if (!sortParam || typeof sortParam !== 'string') return fallback;
   const [field, dir] = sortParam.split(':');
   if (!field) return fallback;

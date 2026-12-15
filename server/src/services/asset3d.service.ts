@@ -1,30 +1,46 @@
 import crypto from 'node:crypto';
 import sharp from 'sharp';
-import { Asset3D } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { getStorageAdapter } from './storage/index.js';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { isValidGlbMagicBytes, sanitizeGlbFilename } from '../middleware/upload.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapAsset3D, payloadToSnake } from '../repositories/mappers.js';
 
 export async function listPublicAssets3D() {
-  return Asset3D.find({ published: true }).sort({ order: 1, createdAt: -1 }).lean();
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('assets_3d')
+    .select('*')
+    .eq('published', true)
+    .order('order', { ascending: true })
+    .order('created_at', { ascending: false });
+  throwIfDbError(error);
+  return (rows || []).map(mapAsset3D);
 }
 
 export async function listAdminAssets3D() {
-  return Asset3D.find().sort({ order: 1, createdAt: -1 }).lean();
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('assets_3d')
+    .select('*')
+    .order('order', { ascending: true })
+    .order('created_at', { ascending: false });
+  throwIfDbError(error);
+  return (rows || []).map(mapAsset3D);
 }
 
 async function resolveUniqueSlug(baseInput: string, excludeId?: string) {
+  const supabase = getSupabaseClient();
   const base = slugify(baseInput) || `asset-${Date.now()}`;
   let candidate = base;
   let suffix = 2;
   while (true) {
-    const existing = await Asset3D.findOne({
-      slug: candidate,
-      ...(excludeId ? { _id: { $ne: excludeId } } : {}),
-    })
-      .select('_id')
-      .lean();
+    let req = supabase.from('assets_3d').select('id').eq('slug', candidate);
+    if (excludeId) req = req.neq('id', excludeId);
+    const { data: existing, error } = await req.maybeSingle();
+    throwIfDbError(error);
     if (!existing) return candidate;
     candidate = `${base}-${suffix}`;
     suffix += 1;
@@ -40,22 +56,35 @@ export async function createAsset3D(payload: {
   order?: number;
   published?: boolean;
 }) {
+  const supabase = getSupabaseClient();
   const slug = await resolveUniqueSlug(payload.slug || payload.title);
   let order = payload.order;
   if (order === undefined || order === 0) {
-    const last = await Asset3D.findOne().sort({ order: -1 }).select('order').lean();
+    const { data: last } = await supabase
+      .from('assets_3d')
+      .select('order')
+      .order('order', { ascending: false })
+      .limit(1)
+      .maybeSingle();
     order = last ? (last.order ?? 0) + 1 : 0;
   }
-  const doc = await Asset3D.create({
-    title: payload.title,
-    slug,
-    description: payload.description ?? '',
-    category: payload.category ?? 'Props',
-    tags: payload.tags ?? [],
-    order,
-    published: payload.published ?? true,
-  });
-  return doc.toObject();
+
+  const { data: doc, error } = await supabase
+    .from('assets_3d')
+    .insert({
+      title: payload.title,
+      slug,
+      description: payload.description ?? '',
+      category: payload.category ?? 'Props',
+      tags: payload.tags ?? [],
+      order,
+      published: payload.published ?? true,
+    })
+    .select('*')
+    .single();
+  throwIfDbError(error);
+
+  return mapAsset3D(doc);
 }
 
 export async function updateAsset3D(
@@ -74,30 +103,43 @@ export async function updateAsset3D(
   if (payload.slug) {
     updateData.slug = await resolveUniqueSlug(payload.slug, id);
   }
-  const doc = await Asset3D.findByIdAndUpdate(id, updateData, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  const supabase = getSupabaseClient();
+  const snake = payloadToSnake(updateData);
+  const { data: doc, error } = await supabase
+    .from('assets_3d')
+    .update(snake)
+    .eq('id', id)
+    .select('*')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!doc) {
     throw new AppError('Asset3D not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return doc;
+  return mapAsset3D(doc);
 }
 
 export async function reorderAssets3D(ids: string[]) {
   if (ids.length === 0) return [];
-  const ops = ids.map((id, index) => ({
-    updateOne: {
-      filter: { _id: id },
-      update: { $set: { order: index } },
-    },
-  }));
-  await Asset3D.bulkWrite(ops);
+  const supabase = getSupabaseClient();
+  await Promise.all(
+    ids.map(async (id, index) => {
+      const { error } = await supabase.from('assets_3d').update({ order: index }).eq('id', id);
+      throwIfDbError(error);
+    })
+  );
   return listAdminAssets3D();
 }
 
 export async function uploadAsset3DGlb(id: string, file?: Express.Multer.File) {
-  const asset = await Asset3D.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: asset, error: findErr } = await supabase
+    .from('assets_3d')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!asset) {
     throw new AppError('Asset3D not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
@@ -124,20 +166,34 @@ export async function uploadAsset3DGlb(id: string, file?: Express.Multer.File) {
     mimeType: 'model/gltf-binary',
   });
 
-  if (asset.glbStorageKey) {
-    await storage.remove(asset.glbStorageKey);
+  if (asset.glb_storage_key) {
+    await storage.remove(asset.glb_storage_key);
   }
 
-  asset.glbUrl = stored.url;
-  asset.glbStorageKey = stored.storageKey;
-  asset.glbSize = file.buffer.length;
-  await asset.save();
+  const { data: updated, error: updErr } = await supabase
+    .from('assets_3d')
+    .update({
+      glb_url: stored.url,
+      glb_storage_key: stored.storageKey,
+      glb_size: file.buffer.length,
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
+  throwIfDbError(updErr);
 
-  return asset.toObject();
+  return mapAsset3D(updated);
 }
 
 export async function uploadAsset3DPoster(id: string, file?: Express.Multer.File) {
-  const asset = await Asset3D.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: asset, error: findErr } = await supabase
+    .from('assets_3d')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!asset) {
     throw new AppError('Asset3D not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
@@ -174,29 +230,45 @@ export async function uploadAsset3DPoster(id: string, file?: Express.Multer.File
     mimeType: 'image/webp',
   });
 
-  if (asset.posterStorageKey) {
-    await storage.remove(asset.posterStorageKey);
+  if (asset.poster_storage_key) {
+    await storage.remove(asset.poster_storage_key);
   }
 
-  asset.posterUrl = stored.url;
-  asset.posterStorageKey = stored.storageKey;
-  await asset.save();
+  const { data: updated, error: updErr } = await supabase
+    .from('assets_3d')
+    .update({
+      poster_url: stored.url,
+      poster_storage_key: stored.storageKey,
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
+  throwIfDbError(updErr);
 
-  return asset.toObject();
+  return mapAsset3D(updated);
 }
 
 export async function deleteAsset3D(id: string) {
-  const asset = await Asset3D.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: asset, error: findErr } = await supabase
+    .from('assets_3d')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!asset) {
     throw new AppError('Asset3D not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
 
   const storage = getStorageAdapter();
   await Promise.all([
-    asset.glbStorageKey ? storage.remove(asset.glbStorageKey) : Promise.resolve(),
-    asset.posterStorageKey ? storage.remove(asset.posterStorageKey) : Promise.resolve(),
+    asset.glb_storage_key ? storage.remove(asset.glb_storage_key) : Promise.resolve(),
+    asset.poster_storage_key ? storage.remove(asset.poster_storage_key) : Promise.resolve(),
   ]);
 
-  await asset.deleteOne();
+  const { error: delErr } = await supabase.from('assets_3d').delete().eq('id', id);
+  throwIfDbError(delErr);
+
   return { deleted: true };
 }

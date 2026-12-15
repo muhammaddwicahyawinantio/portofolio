@@ -1,101 +1,57 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { Profile } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { isValidPdfMagicBytes, sanitizePdfFilename } from '../middleware/upload.js';
 import { AppError } from '../utils/AppError.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapProfile, payloadToSnake } from '../repositories/mappers.js';
 
-function serializeProfile(doc: any) {
-  if (!doc) return null;
-  const {
-    avatarMediaId,
-    heroImageMediaId,
-    aboutBackImageMediaId,
-    setupImageMediaId,
-    ...rest
-  } = doc;
-  const avatar =
-    avatarMediaId && typeof avatarMediaId === 'object' && avatarMediaId.url
-      ? { _id: avatarMediaId._id, url: avatarMediaId.url, alt: avatarMediaId.alt || '' }
-      : null;
-  const heroImage =
-    heroImageMediaId && typeof heroImageMediaId === 'object' && heroImageMediaId.url
-      ? { _id: heroImageMediaId._id, url: heroImageMediaId.url, alt: heroImageMediaId.alt || '' }
-      : null;
-  const aboutBackImage =
-    aboutBackImageMediaId && typeof aboutBackImageMediaId === 'object' && aboutBackImageMediaId.url
-      ? {
-          _id: aboutBackImageMediaId._id,
-          url: aboutBackImageMediaId.url,
-          alt: aboutBackImageMediaId.alt || '',
-        }
-      : null;
-  const setupImage =
-    setupImageMediaId && typeof setupImageMediaId === 'object' && setupImageMediaId.url
-      ? {
-          _id: setupImageMediaId._id,
-          url: setupImageMediaId.url,
-          alt: setupImageMediaId.alt || '',
-        }
-      : null;
-
-  return {
-    ...rest,
-    avatarMediaId: avatar ? avatar._id : avatarMediaId || null,
-    avatar,
-    heroImageMediaId: heroImage ? heroImage._id : heroImageMediaId || null,
-    heroImage,
-    aboutBackImageMediaId: aboutBackImage ? aboutBackImage._id : aboutBackImageMediaId || null,
-    aboutBackImage,
-    setupImageMediaId: setupImage ? setupImage._id : setupImageMediaId || null,
-    setupImage,
-  };
-}
+const PROFILE_SELECT =
+  '*, avatar:media!profiles_avatar_media_id_fkey(id, url, alt), heroImage:media!profiles_hero_image_media_id_fkey(id, url, alt), aboutBackImage:media!profiles_about_back_image_media_id_fkey(id, url, alt), setupImage:media!profiles_setup_image_media_id_fkey(id, url, alt)';
 
 export async function getPublicProfile() {
-  const doc = await Profile.findOne({ singletonKey: 'default' })
-    .populate('avatarMediaId', 'url alt')
-    .populate('heroImageMediaId', 'url alt')
-    .populate('aboutBackImageMediaId', 'url alt')
-    .populate('setupImageMediaId', 'url alt')
-    .lean();
+  const supabase = getSupabaseClient();
+  const { data: doc, error } = await supabase
+    .from('profiles')
+    .select(PROFILE_SELECT)
+    .eq('singleton_key', 'default')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!doc) {
     throw new AppError('Profile not configured yet', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return serializeProfile(doc);
+  return mapProfile(doc);
 }
 
 export async function upsertProfile(payload: Record<string, unknown>) {
-  const doc = await Profile.findOneAndUpdate(
-    { singletonKey: 'default' },
-    { ...payload, singletonKey: 'default' },
-    { returnDocument: 'after', upsert: true, runValidators: true, setDefaultsOnInsert: true }
-  )
-    .populate('avatarMediaId', 'url alt')
-    .populate('heroImageMediaId', 'url alt')
-    .populate('aboutBackImageMediaId', 'url alt')
-    .populate('setupImageMediaId', 'url alt')
-    .lean();
+  const supabase = getSupabaseClient();
+  const snake = payloadToSnake({ ...payload, singletonKey: 'default' });
+  const { data: doc, error } = await supabase
+    .from('profiles')
+    .upsert(snake, { onConflict: 'singleton_key' })
+    .select(PROFILE_SELECT)
+    .single();
+  throwIfDbError(error);
 
-  return serializeProfile(doc);
+  return mapProfile(doc);
 }
 
 export async function updateProfileLanguage(idEnabled: boolean) {
-  const doc = await Profile.findOneAndUpdate(
-    { singletonKey: 'default' },
-    { $set: { idEnabled } },
-    { returnDocument: 'after' }
-  )
-    .populate('avatarMediaId', 'url alt')
-    .populate('heroImageMediaId', 'url alt')
-    .populate('aboutBackImageMediaId', 'url alt')
-    .populate('setupImageMediaId', 'url alt')
-    .lean();
+  const supabase = getSupabaseClient();
+  const { data: doc, error } = await supabase
+    .from('profiles')
+    .update({ id_enabled: idEnabled })
+    .eq('singleton_key', 'default')
+    .select(PROFILE_SELECT)
+    .maybeSingle();
+  throwIfDbError(error);
 
   if (!doc) {
     throw new AppError('Profile not configured yet', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return serializeProfile(doc);
+  return mapProfile(doc);
 }
 
 function getCvDir() {
@@ -127,8 +83,15 @@ export async function uploadProfileCv(file?: Express.Multer.File) {
   const cvDir = getCvDir();
   await fs.mkdir(cvDir, { recursive: true });
 
-  const existing = await Profile.findOne({ singletonKey: 'default' }).lean();
-  const prevName = (existing as { cvFileName?: string } | null)?.cvFileName;
+  const supabase = getSupabaseClient();
+  const { data: existing, error } = await supabase
+    .from('profiles')
+    .select('cv_file_name')
+    .eq('singleton_key', 'default')
+    .maybeSingle();
+  throwIfDbError(error);
+
+  const prevName = existing?.cv_file_name as string | undefined;
 
   await fs.writeFile(path.join(cvDir, filename), file.buffer);
   if (prevName && prevName !== filename) {
@@ -142,8 +105,15 @@ export async function uploadProfileCv(file?: Express.Multer.File) {
 }
 
 export async function removeProfileCv() {
-  const existing = await Profile.findOne({ singletonKey: 'default' }).lean();
-  const prevName = (existing as { cvFileName?: string } | null)?.cvFileName;
+  const supabase = getSupabaseClient();
+  const { data: existing, error } = await supabase
+    .from('profiles')
+    .select('cv_file_name')
+    .eq('singleton_key', 'default')
+    .maybeSingle();
+  throwIfDbError(error);
+
+  const prevName = existing?.cv_file_name as string | undefined;
   await removeCvFileIfExists(prevName);
 
   return upsertProfile({

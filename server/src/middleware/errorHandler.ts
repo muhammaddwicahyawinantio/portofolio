@@ -31,7 +31,7 @@ export function errorHandler(err: ServerErrorLike, _req: Request, res: Response,
     });
   }
 
-  if (err?.name === 'CastError') {
+  if (err?.name === 'CastError' || err?.code === '22P02') {
     return res.status(400).json({
       data: null,
       error: {
@@ -41,8 +41,9 @@ export function errorHandler(err: ServerErrorLike, _req: Request, res: Response,
     });
   }
 
-  if (err?.code === 11000) {
-    const isBookingSlot = Boolean(err.keyPattern?.start);
+  if (err?.code === 11000 || err?.code === '23505') {
+    const isBookingSlot =
+      Boolean(err.keyPattern?.start) || String(err.message || '').includes('bookings_active_slot_uidx');
     return res.status(409).json({
       data: null,
       error: {
@@ -50,6 +51,16 @@ export function errorHandler(err: ServerErrorLike, _req: Request, res: Response,
         message: isBookingSlot
           ? 'This time slot is no longer available'
           : 'A record with this unique value already exists',
+      },
+    });
+  }
+
+  if (err?.code === '23503') {
+    return res.status(400).json({
+      data: null,
+      error: {
+        code: 'INVALID_REFERENCE',
+        message: 'Referenced resource does not exist',
       },
     });
   }

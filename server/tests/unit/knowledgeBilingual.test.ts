@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
-import { KnowledgeDoc } from '../../src/models/index.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { detectLanguage, buildSystemPrompt } from '../../src/services/chatGuardrails.js';
 import {
   resolveKnowledgeLocalized,
@@ -10,16 +10,13 @@ import {
 import { KNOWLEDGE_SEEDS, runSeedKnowledge } from '../../src/scripts/seedKnowledge.js';
 
 describe('Knowledge Base Bilingual Seeder & Retrieval', () => {
-  let mongod: MongoMemoryServer;
-
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
-    await connectDatabase(mongod.getUri());
+    setupMockSupabase();
+    await connectDatabase();
   }, 30_000);
 
   afterAll(async () => {
     await disconnectDatabase();
-    await mongod.stop();
   });
 
   it('contains no forbidden brand (DwiStudio), birth dates, WhatsApp numbers, or testimonials in seeds', () => {
@@ -55,14 +52,18 @@ describe('Knowledge Base Bilingual Seeder & Retrieval', () => {
   });
 
   it('runs seeder idempotently without duplicates and preserves admin-created documents', async () => {
-    // Legacy admin doc without titleEn/contentEn
-    await KnowledgeDoc.create({
+    const supabase = getSupabaseClient();
+    await supabase.from('knowledge_docs').insert({
       title: 'How to contact or book a meeting with Dwi',
+      title_en: '',
+      title_id: '',
       category: 'availability',
       content: 'Use the /contact page to book a 30-minute WITA meeting.',
+      content_en: '',
+      content_id: '',
       tags: ['contact', 'booking'],
       source: 'admin',
-      isActive: true,
+      is_active: true,
     });
 
     const first = await runSeedKnowledge();
@@ -72,46 +73,51 @@ describe('Knowledge Base Bilingual Seeder & Retrieval', () => {
     const second = await runSeedKnowledge();
     expect(second.upserted).toBe(15);
 
-    const totalSeed = await KnowledgeDoc.countDocuments({ source: 'seed' });
+    const { count: totalSeed } = await supabase
+      .from('knowledge_docs')
+      .select('id', { count: 'exact', head: true })
+      .eq('source', 'seed');
     expect(totalSeed).toBe(15);
 
-    const adminDoc = await KnowledgeDoc.findOne({
-      title: 'How to contact or book a meeting with Dwi',
-    }).lean() as any;
+    const { data: adminDoc } = await supabase
+      .from('knowledge_docs')
+      .select('*')
+      .eq('title', 'How to contact or book a meeting with Dwi')
+      .maybeSingle();
     expect(adminDoc).not.toBeNull();
     expect(adminDoc.source).toBe('admin');
-    expect(adminDoc.titleEn).toBe('How to contact or book a meeting with Dwi');
-    expect(adminDoc.contentEn).toBe('Use the /contact page to book a 30-minute WITA meeting.');
+    expect(adminDoc.title_en).toBe('How to contact or book a meeting with Dwi');
+    expect(adminDoc.content_en).toBe('Use the /contact page to book a 30-minute WITA meeting.');
   });
 
   it('supports cross-language retrieval and falls back when one language is empty', async () => {
-    // Add EN-only doc and ID-only doc
-    await KnowledgeDoc.create([
+    const supabase = getSupabaseClient();
+    await supabase.from('knowledge_docs').insert([
       {
         slug: 'en-only-test',
         title: 'Quantum Audit',
-        titleEn: 'Quantum Audit',
-        titleId: '',
+        title_en: 'Quantum Audit',
+        title_id: '',
         category: 'technical',
         content: 'Deep performance audit for React.',
-        contentEn: 'Deep performance audit for React.',
-        contentId: '',
+        content_en: 'Deep performance audit for React.',
+        content_id: '',
         keywords: 'audit, performa',
         source: 'admin',
-        isActive: true,
+        is_active: true,
       },
       {
         slug: 'id-only-test',
         title: 'Layanan Konsultasi',
-        titleEn: '',
-        titleId: 'Layanan Konsultasi',
+        title_en: '',
+        title_id: 'Layanan Konsultasi',
         category: 'services',
         content: 'Konsultasi arsitektur gratis.',
-        contentEn: '',
-        contentId: 'Konsultasi arsitektur gratis.',
+        content_en: '',
+        content_id: 'Konsultasi arsitektur gratis.',
         keywords: 'consultation, architecture',
         source: 'admin',
-        isActive: true,
+        is_active: true,
       },
     ]);
 

@@ -1,10 +1,13 @@
 import crypto from 'node:crypto';
 import sharp from 'sharp';
-import { Project, Work } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { getStorageAdapter } from './storage/index.js';
 import { AppError } from '../utils/AppError.js';
 import { slugify } from '../utils/slugify.js';
 import { isValidThumbnailMagicBytes } from '../middleware/upload.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { matchesSearchFields } from '../repositories/crud.repo.js';
+import { mapProject, mapWork, payloadToSnake } from '../repositories/mappers.js';
 
 function extractLocalStorageKey(url?: string, publicId?: string): string | null {
   if (publicId && publicId.startsWith('works/')) {
@@ -23,11 +26,7 @@ async function removeOldWorkImage(url?: string, publicId?: string) {
 }
 
 function mapProjectToWorkItem(project: any) {
-  const cover =
-    project.coverMediaId && typeof project.coverMediaId === 'object' && project.coverMediaId.url
-      ? project.coverMediaId
-      : null;
-
+  const cover = project.cover;
   return {
     _id: String(project._id),
     title: project.title,
@@ -56,10 +55,8 @@ function mapProjectToWorkItem(project: any) {
 }
 
 export async function listPublicWorks(query: { featured?: unknown; limit?: unknown } = {}) {
-  const filter: Record<string, unknown> = { status: 'published' };
-  if (query.featured === 'true' || query.featured === true) {
-    filter.featured = true;
-  }
+  const supabase = getSupabaseClient();
+  const isFeatured = query.featured === 'true' || query.featured === true;
 
   let limit = 0;
   if (query.limit !== undefined) {
@@ -67,42 +64,65 @@ export async function listPublicWorks(query: { featured?: unknown; limit?: unkno
     if (Number.isFinite(parsed) && parsed > 0) {
       limit = Math.min(Math.floor(parsed), 50);
     }
-  } else if (filter.featured) {
+  } else if (isFeatured) {
     limit = 5;
   }
 
-  const cursor = Project.find(filter)
-    .populate('coverMediaId', 'url alt')
-    .sort({ order: 1, year: -1 });
+  let req = supabase
+    .from('projects')
+    .select('*, cover:media!projects_cover_media_id_fkey(id, url, alt)')
+    .eq('status', 'published')
+    .order('order', { ascending: true })
+    .order('year', { ascending: false });
+
+  if (isFeatured) {
+    req = req.eq('featured', true);
+  }
   if (limit > 0) {
-    cursor.limit(limit);
+    req = req.limit(limit);
   }
 
-  const docs = await cursor.lean();
-  return docs.map(mapProjectToWorkItem);
+  const { data: docs, error } = await req;
+  throwIfDbError(error);
+
+  return (docs || []).map((row) => mapProjectToWorkItem(mapProject(row)));
 }
 
 export async function getPublicWorkBySlug(slug: string) {
-  const project = await Project.findOne({ slug: slug.toLowerCase(), status: 'published' })
-    .populate('coverMediaId', 'url alt')
-    .lean();
+  const supabase = getSupabaseClient();
+  const { data: project, error } = await supabase
+    .from('projects')
+    .select('*, cover:media!projects_cover_media_id_fkey(id, url, alt)')
+    .eq('slug', slug.toLowerCase())
+    .eq('status', 'published')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!project) {
     throw new AppError('Work not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return mapProjectToWorkItem(project);
+  return mapProjectToWorkItem(mapProject(project));
 }
 
 export async function listAdminWorks(query: { q?: unknown; category?: unknown } = {}) {
-  const filter: Record<string, unknown> = {};
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('works')
+    .select('*')
+    .order('order', { ascending: true })
+    .order('created_at', { ascending: false });
+  throwIfDbError(error);
+
+  let items = (rows || []).map((r) => mapWork(r)!);
   if (typeof query.category === 'string' && query.category.trim() && query.category !== 'all') {
-    filter.category = query.category.trim();
+    const cat = query.category.trim();
+    items = items.filter((w) => w.category === cat);
   }
   if (typeof query.q === 'string' && query.q.trim()) {
-    const regex = new RegExp(query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    filter.$or = [{ title: regex }, { category: regex }, { shortDescription: regex }];
+    const q = query.q.trim();
+    items = items.filter((w) => matchesSearchFields(w, q, ['title', 'category', 'shortDescription']));
   }
-
-  return Work.find(filter).sort({ order: 1, createdAt: -1 }).lean();
+  return items;
 }
 
 export async function createWork(payload: Record<string, any>) {
@@ -114,36 +134,59 @@ export async function createWork(payload: Record<string, any>) {
     });
   }
 
-  const existing = await Work.findOne({ slug }).lean();
+  const supabase = getSupabaseClient();
+  const { data: existing, error: existErr } = await supabase
+    .from('works')
+    .select('id')
+    .eq('slug', slug)
+    .maybeSingle();
+  throwIfDbError(existErr);
   if (existing) {
     throw new AppError(`Slug "${slug}" already exists`, { statusCode: 409, code: 'CONFLICT' });
   }
 
   let order = payload.order;
   if (order === undefined || order === null) {
-    const last = await Work.findOne().sort({ order: -1 }).select('order').lean();
+    const { data: last } = await supabase
+      .from('works')
+      .select('order')
+      .order('order', { ascending: false })
+      .limit(1)
+      .maybeSingle();
     order = last && typeof last.order === 'number' ? last.order + 1 : 0;
   }
 
-  const created = await Work.create({
-    ...payload,
-    slug,
-    order,
-  });
+  const snake = payloadToSnake({ ...payload, slug, order });
+  const { data: created, error } = await supabase.from('works').insert(snake).select('*').single();
+  throwIfDbError(error);
 
-  return created.toObject();
+  return mapWork(created);
 }
 
 export async function updateWork(id: string, payload: Record<string, any>) {
-  const current = await Work.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: current, error: curErr } = await supabase
+    .from('works')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(curErr);
+
   if (!current) {
     throw new AppError('Work not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
 
   const nextData: Record<string, any> = { ...payload };
   if (payload.slug !== undefined) {
-    const normalizedSlug = payload.slug ? slugify(payload.slug) : slugify(payload.title || current.title);
-    const conflict = await Work.findOne({ slug: normalizedSlug, _id: { $ne: id } }).lean();
+    const normalizedSlug = payload.slug
+      ? slugify(payload.slug)
+      : slugify(payload.title || current.title);
+    const { data: conflict } = await supabase
+      .from('works')
+      .select('id')
+      .eq('slug', normalizedSlug)
+      .neq('id', id)
+      .maybeSingle();
     if (conflict) {
       throw new AppError(`Slug "${normalizedSlug}" already exists`, {
         statusCode: 409,
@@ -157,18 +200,32 @@ export async function updateWork(id: string, payload: Record<string, any>) {
   const oldPublicId = current.image?.publicId;
   const newImageUrl = payload.image?.url;
 
-  Object.assign(current, nextData);
-  await current.save();
+  const snake = payloadToSnake(nextData);
+  const { data: updated, error } = await supabase
+    .from('works')
+    .update(snake)
+    .eq('id', id)
+    .select('*')
+    .single();
+  throwIfDbError(error);
 
   if (newImageUrl && oldImageUrl && newImageUrl !== oldImageUrl) {
     await removeOldWorkImage(oldImageUrl, oldPublicId);
   }
 
-  return current.toObject();
+  return mapWork(updated);
 }
 
 export async function deleteWork(id: string) {
-  const deleted = await Work.findByIdAndDelete(id).lean();
+  const supabase = getSupabaseClient();
+  const { data: deleted, error } = await supabase
+    .from('works')
+    .delete()
+    .eq('id', id)
+    .select('*')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!deleted) {
     throw new AppError('Work not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
@@ -178,23 +235,36 @@ export async function deleteWork(id: string) {
 }
 
 export async function reorderWorks(items: Array<{ id: string; order: number }>) {
-  const ops = items.map((item) => ({
-    updateOne: {
-      filter: { _id: item.id },
-      update: { $set: { order: item.order } },
-    },
-  }));
-
-  await Work.bulkWrite(ops);
-  return Work.find().sort({ order: 1, createdAt: -1 }).lean();
+  const supabase = getSupabaseClient();
+  await Promise.all(
+    items.map(async (item) => {
+      const { error } = await supabase.from('works').update({ order: item.order }).eq('id', item.id);
+      throwIfDbError(error);
+    })
+  );
+  const { data: rows, error } = await supabase
+    .from('works')
+    .select('*')
+    .order('order', { ascending: true })
+    .order('created_at', { ascending: false });
+  throwIfDbError(error);
+  return (rows || []).map(mapWork);
 }
 
 export async function togglePublishWork(id: string, published: boolean) {
-  const updated = await Work.findByIdAndUpdate(id, { $set: { published } }, { new: true }).lean();
+  const supabase = getSupabaseClient();
+  const { data: updated, error } = await supabase
+    .from('works')
+    .update({ published })
+    .eq('id', id)
+    .select('*')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!updated) {
     throw new AppError('Work not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return updated;
+  return mapWork(updated);
 }
 
 export async function uploadWorkImageFile(file?: Express.Multer.File, alt = '') {

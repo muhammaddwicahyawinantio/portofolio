@@ -1,8 +1,6 @@
-import {
-  Experience,
-  Education,
-  Skill,
-} from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapEducation, mapExperience, mapSkill } from '../repositories/mappers.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { getPublicProfile } from '../services/profile.service.js';
 import { listPublicProjects, getPublicProjectBySlug } from '../services/project.service.js';
@@ -43,19 +41,39 @@ export const getWorkBySlug = asyncHandler(async (req, res) => {
 });
 
 export const listExperiences = asyncHandler(async (_req, res) => {
-  const data = await Experience.find({ status: 'published' }).sort({ order: 1, startDate: -1 }).lean();
-  res.status(200).json({ data, error: null });
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('experiences')
+    .select('*')
+    .eq('status', 'published')
+    .order('order', { ascending: true })
+    .order('start_date', { ascending: false });
+  throwIfDbError(error);
+  res.status(200).json({ data: (rows || []).map(mapExperience), error: null });
 });
 
 export const listEducation = asyncHandler(async (_req, res) => {
-  const data = await Education.find({ status: 'published' }).sort({ order: 1 }).lean();
-  res.status(200).json({ data, error: null });
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('education')
+    .select('*')
+    .eq('status', 'published')
+    .order('order', { ascending: true });
+  throwIfDbError(error);
+  res.status(200).json({ data: (rows || []).map(mapEducation), error: null });
 });
 
 export const listSkills = asyncHandler(async (req, res) => {
-  const filter = req.query.marquee === 'true' ? { showInMarquee: true } : {};
-  const data = await Skill.find(filter).sort({ group: 1, order: 1 }).lean();
-  res.status(200).json({ data, error: null });
+  const supabase = getSupabaseClient();
+  let query = supabase.from('skills').select('*');
+  if (req.query.marquee === 'true') {
+    query = query.eq('show_in_marquee', true);
+  }
+  const { data: rows, error } = await query
+    .order('group', { ascending: true })
+    .order('order', { ascending: true });
+  throwIfDbError(error);
+  res.status(200).json({ data: (rows || []).map(mapSkill), error: null });
 });
 
 export const listCreative = asyncHandler(async (_req, res) => {

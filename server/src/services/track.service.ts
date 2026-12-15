@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import sharp from 'sharp';
-import { Track } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { getStorageAdapter } from './storage/index.js';
 import { AppError } from '../utils/AppError.js';
 import {
@@ -8,13 +8,30 @@ import {
   isValidThumbnailMagicBytes,
   sanitizeMp3Filename,
 } from '../middleware/upload.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapTrack, payloadToSnake } from '../repositories/mappers.js';
 
 export async function listPublicTracks() {
-  return Track.find({ published: true }).sort({ order: 1, createdAt: 1 }).lean();
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('tracks')
+    .select('*')
+    .eq('published', true)
+    .order('order', { ascending: true })
+    .order('created_at', { ascending: true });
+  throwIfDbError(error);
+  return (rows || []).map(mapTrack);
 }
 
 export async function listAdminTracks() {
-  return Track.find().sort({ order: 1, createdAt: 1 }).lean();
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('tracks')
+    .select('*')
+    .order('order', { ascending: true })
+    .order('created_at', { ascending: true });
+  throwIfDbError(error);
+  return (rows || []).map(mapTrack);
 }
 
 export async function createTrack(payload: {
@@ -23,19 +40,31 @@ export async function createTrack(payload: {
   order?: number;
   published?: boolean;
 }) {
+  const supabase = getSupabaseClient();
   let order = payload.order;
   if (order === undefined || order === 0) {
-    const last = await Track.findOne().sort({ order: -1 }).select('order').lean();
+    const { data: last } = await supabase
+      .from('tracks')
+      .select('order')
+      .order('order', { ascending: false })
+      .limit(1)
+      .maybeSingle();
     order = last ? (last.order ?? 0) + 1 : 0;
   }
 
-  const doc = await Track.create({
-    title: payload.title,
-    artist: payload.artist,
-    order,
-    published: payload.published ?? true,
-  });
-  return doc.toObject();
+  const { data: doc, error } = await supabase
+    .from('tracks')
+    .insert({
+      title: payload.title,
+      artist: payload.artist,
+      order,
+      published: payload.published ?? true,
+    })
+    .select('*')
+    .single();
+  throwIfDbError(error);
+
+  return mapTrack(doc);
 }
 
 export async function updateTrack(
@@ -47,31 +76,43 @@ export async function updateTrack(
     published?: boolean;
   }
 ) {
-  const doc = await Track.findByIdAndUpdate(id, payload, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).lean();
+  const supabase = getSupabaseClient();
+  const snake = payloadToSnake(payload);
+  const { data: doc, error } = await supabase
+    .from('tracks')
+    .update(snake)
+    .eq('id', id)
+    .select('*')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!doc) {
     throw new AppError('Track not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return doc;
+  return mapTrack(doc);
 }
 
 export async function reorderTracks(ids: string[]) {
   if (ids.length === 0) return [];
-  await Track.bulkWrite(
-    ids.map((id, index) => ({
-      updateOne: {
-        filter: { _id: id },
-        update: { $set: { order: index } },
-      },
-    }))
+  const supabase = getSupabaseClient();
+  await Promise.all(
+    ids.map(async (id, index) => {
+      const { error } = await supabase.from('tracks').update({ order: index }).eq('id', id);
+      throwIfDbError(error);
+    })
   );
   return listAdminTracks();
 }
 
 export async function uploadTrackAudio(id: string, file?: Express.Multer.File) {
-  const track = await Track.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: track, error: findErr } = await supabase
+    .from('tracks')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!track) {
     throw new AppError('Track not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
@@ -98,20 +139,34 @@ export async function uploadTrackAudio(id: string, file?: Express.Multer.File) {
     mimeType: 'audio/mpeg',
   });
 
-  if (track.audioStorageKey) {
-    await storage.remove(track.audioStorageKey);
+  if (track.audio_storage_key) {
+    await storage.remove(track.audio_storage_key);
   }
 
-  track.audioUrl = stored.url;
-  track.audioStorageKey = stored.storageKey;
-  track.audioSize = file.buffer.length;
-  await track.save();
+  const { data: updated, error: updErr } = await supabase
+    .from('tracks')
+    .update({
+      audio_url: stored.url,
+      audio_storage_key: stored.storageKey,
+      audio_size: file.buffer.length,
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
+  throwIfDbError(updErr);
 
-  return track.toObject();
+  return mapTrack(updated);
 }
 
 export async function uploadTrackCover(id: string, file?: Express.Multer.File) {
-  const track = await Track.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: track, error: findErr } = await supabase
+    .from('tracks')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!track) {
     throw new AppError('Track not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
@@ -154,29 +209,45 @@ export async function uploadTrackCover(id: string, file?: Express.Multer.File) {
     mimeType: 'image/webp',
   });
 
-  if (track.thumbnailStorageKey) {
-    await storage.remove(track.thumbnailStorageKey);
+  if (track.thumbnail_storage_key) {
+    await storage.remove(track.thumbnail_storage_key);
   }
 
-  track.thumbnailUrl = stored.url;
-  track.thumbnailStorageKey = stored.storageKey;
-  await track.save();
+  const { data: updated, error: updErr } = await supabase
+    .from('tracks')
+    .update({
+      thumbnail_url: stored.url,
+      thumbnail_storage_key: stored.storageKey,
+    })
+    .eq('id', id)
+    .select('*')
+    .single();
+  throwIfDbError(updErr);
 
-  return track.toObject();
+  return mapTrack(updated);
 }
 
 export async function deleteTrack(id: string) {
-  const track = await Track.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: track, error: findErr } = await supabase
+    .from('tracks')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+  throwIfDbError(findErr);
+
   if (!track) {
     throw new AppError('Track not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
 
   const storage = getStorageAdapter();
   await Promise.all([
-    track.audioStorageKey ? storage.remove(track.audioStorageKey) : Promise.resolve(),
-    track.thumbnailStorageKey ? storage.remove(track.thumbnailStorageKey) : Promise.resolve(),
+    track.audio_storage_key ? storage.remove(track.audio_storage_key) : Promise.resolve(),
+    track.thumbnail_storage_key ? storage.remove(track.thumbnail_storage_key) : Promise.resolve(),
   ]);
 
-  await track.deleteOne();
+  const { error: delErr } = await supabase.from('tracks').delete().eq('id', id);
+  throwIfDbError(delErr);
+
   return { deleted: true };
 }

@@ -1,16 +1,15 @@
 import type { Response } from 'express';
-import type { Model } from 'mongoose';
 import { env } from '../config/env.js';
+import { getSupabaseClient } from '../config/supabase.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
 import {
-  Profile,
-  Project,
-  Experience,
-  Education,
-  Skill,
-  KnowledgeDoc,
-  ChatSession,
-  ChatMessage,
-} from '../models/index.js';
+  mapEducation,
+  mapExperience,
+  mapKnowledgeDoc,
+  mapProfile,
+  mapProject,
+  mapSkill,
+} from '../repositories/mappers.js';
 import {
   buildSystemPrompt,
   detectLanguage,
@@ -61,21 +60,14 @@ export function resolveKnowledgeLocalized(
 }
 
 export async function retrieveRelevantKnowledge(query: string, limit = 3): Promise<Array<any>> {
-  const activeDocs = await KnowledgeDoc.find({ isActive: true })
-    .select({
-      slug: 1,
-      title: 1,
-      titleEn: 1,
-      titleId: 1,
-      category: 1,
-      content: 1,
-      contentEn: 1,
-      contentId: 1,
-      keywords: 1,
-      tags: 1,
-    })
-    .lean();
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('knowledge_docs')
+    .select('id, slug, title, title_en, title_id, category, content, content_en, content_id, keywords, tags')
+    .eq('is_active', true);
+  throwIfDbError(error);
 
+  const activeDocs = (rows || []).map(mapKnowledgeDoc);
   if (activeDocs.length === 0) return [];
 
   const keywords = extractKeywords(query);
@@ -106,50 +98,68 @@ export async function retrieveRelevantKnowledge(query: string, limit = 3): Promi
   return scored.map((entry) => entry.doc);
 }
 
-async function safeTextSearch(
-  model: Model<any>,
-  baseFilter: Record<string, unknown>,
-  query: string,
-  projection: Record<string, 1>,
-  limit = 3
-): Promise<any[]> {
-  try {
-    const hits = await model
-      .find(
-        { ...baseFilter, $text: { $search: query } },
-        { score: { $meta: 'textScore' }, ...projection }
-      )
-      .sort({ score: { $meta: 'textScore' } })
-      .limit(limit)
-      .lean();
-    if (hits.length > 0) return hits;
-  } catch {
-    // Fallback if text index not ready
-  }
-  return model.find(baseFilter).select(projection).limit(limit).lean();
+function rankByKeywords<T extends Record<string, any>>(items: T[], query: string, limit = 3): T[] {
+  const keywords = extractKeywords(query);
+  if (keywords.length === 0 || items.length <= limit) return items.slice(0, limit);
+
+  const scored = items
+    .map((item) => {
+      const hay = JSON.stringify(item).toLowerCase();
+      let score = 0;
+      for (const kw of keywords) {
+        if (hay.includes(kw)) score += 1;
+      }
+      return { item, score };
+    })
+    .sort((a, b) => b.score - a.score);
+
+  const hits = scored.filter((s) => s.score > 0).slice(0, limit).map((s) => s.item);
+  return hits.length > 0 ? hits : items.slice(0, limit);
 }
 
 export async function retrievePortfolioContext(userMessage: string, lang: 'id' | 'en' = 'en') {
-  const [profile, skills, education, projects, experiences, knowledge] = await Promise.all([
-    Profile.findOne({ singletonKey: 'default' }).lean(),
-    Skill.find().sort({ group: 1, order: 1 }).lean(),
-    Education.find({ status: 'published' }).sort({ order: 1 }).lean(),
-    safeTextSearch(
-      Project,
-      { status: 'published' },
-      userMessage,
-      { title: 1, slug: 1, summary: 1, stack: 1, year: 1, role: 1 },
-      3
-    ),
-    safeTextSearch(
-      Experience,
-      { status: 'published' },
-      userMessage,
-      { role: 1, company: 1, periodLabel: 1, summary: 1, stack: 1 },
-      3
-    ),
-    retrieveRelevantKnowledge(userMessage, 3),
-  ]);
+  const supabase = getSupabaseClient();
+  const [profileRes, skillsRes, educationRes, projectsRes, experiencesRes, knowledge] =
+    await Promise.all([
+      supabase.from('profiles').select('*').eq('singleton_key', 'default').maybeSingle(),
+      supabase
+        .from('skills')
+        .select('*')
+        .order('group', { ascending: true })
+        .order('order', { ascending: true }),
+      supabase.from('education').select('*').eq('status', 'published').order('order', { ascending: true }),
+      supabase
+        .from('projects')
+        .select('id, title, slug, summary, stack, year, role, order, status')
+        .eq('status', 'published')
+        .order('order', { ascending: true }),
+      supabase
+        .from('experiences')
+        .select('id, role, company, period_label, summary, stack, order, status')
+        .eq('status', 'published')
+        .order('order', { ascending: true }),
+      retrieveRelevantKnowledge(userMessage, 3),
+    ]);
+
+  throwIfDbError(profileRes.error);
+  throwIfDbError(skillsRes.error);
+  throwIfDbError(educationRes.error);
+  throwIfDbError(projectsRes.error);
+  throwIfDbError(experiencesRes.error);
+
+  const profile = mapProfile(profileRes.data);
+  const skills = (skillsRes.data || []).map(mapSkill).filter(Boolean) as any[];
+  const education = (educationRes.data || []).map(mapEducation).filter(Boolean) as any[];
+  const projects = rankByKeywords(
+    (projectsRes.data || []).map((r) => mapProject(r)).filter(Boolean) as any[],
+    userMessage,
+    3
+  );
+  const experiences = rankByKeywords(
+    (experiencesRes.data || []).map(mapExperience).filter(Boolean) as any[],
+    userMessage,
+    3
+  );
 
   const localizedKnowledge = knowledge.map((k: any) => {
     const resolved = resolveKnowledgeLocalized(k, lang);
@@ -240,51 +250,48 @@ async function persistConversation({
   latencyMs: number;
 }) {
   try {
+    const supabase = getSupabaseClient();
     const loc = lookupIpLocation(ip);
     const now = new Date();
-    await ChatSession.findOneAndUpdate(
-      { sessionId },
+    const nowIso = now.toISOString();
+
+    await supabase.from('chat_sessions').upsert(
       {
-        $set: {
-          ip,
-          country: loc.country,
-          region: loc.region,
-          city: loc.city,
-          userAgent: userAgent.slice(0, 400),
-          lang,
-          lastMessageAt: now,
-        },
-        $setOnInsert: {
-          sessionId,
-          createdAt: now,
-        },
+        session_id: sessionId,
+        ip,
+        country: loc.country,
+        region: loc.region,
+        city: loc.city,
+        user_agent: userAgent.slice(0, 400),
+        lang,
+        last_message_at: nowIso,
       },
-      { upsert: true }
+      { onConflict: 'session_id' }
     );
 
-    const userAt = new Date(now.getTime() - Math.min(latencyMs, 5000));
-    await ChatMessage.insertMany([
+    const userAtIso = new Date(now.getTime() - Math.min(latencyMs, 5000)).toISOString();
+    await supabase.from('chat_messages').insert([
       {
-        sessionId,
+        session_id: sessionId,
         role: 'user',
         content: userMessage.slice(0, 2000),
-        usedKnowledge: false,
+        used_knowledge: false,
         sources: [],
         model: '',
         lang,
-        latencyMs: 0,
-        createdAt: userAt,
+        latency_ms: 0,
+        created_at: userAtIso,
       },
       {
-        sessionId,
+        session_id: sessionId,
         role: 'assistant',
         content: (assistantReply || 'No response').slice(0, 4000),
-        usedKnowledge,
+        used_knowledge: usedKnowledge,
         sources,
         model,
         lang,
-        latencyMs,
-        createdAt: now,
+        latency_ms: latencyMs,
+        created_at: nowIso,
       },
     ]);
   } catch {

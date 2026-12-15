@@ -1,11 +1,10 @@
 import { z } from 'zod';
 
-const objectIdRegex = /^[0-9a-fA-F]{24}$/;
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const dateOnlyRegex = /^\d{4}-\d{2}-\d{2}$/;
 const timeHHMMRegex = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-export const objectIdSchema = z.string().regex(objectIdRegex, 'Invalid ObjectId');
+export const objectIdSchema = z.string().uuid('Invalid resource ID');
 export const idParamsSchema = z.object({ id: objectIdSchema });
 export const slugParamsSchema = z.object({ slug: z.string().min(1).max(160) });
 
@@ -256,7 +255,7 @@ export const asset3DCreateSchema = z.object({
 export const asset3DUpdateSchema = asset3DCreateSchema.partial();
 
 export const asset3DReorderSchema = z.object({
-  ids: z.array(z.string().regex(/^[a-f\d]{24}$/i, 'Invalid object id')).min(1).max(200),
+  ids: z.array(objectIdSchema).min(1).max(200),
 });
 
 export const trackCreateSchema = z.object({
@@ -269,7 +268,7 @@ export const trackCreateSchema = z.object({
 export const trackUpdateSchema = trackCreateSchema.partial();
 
 export const trackReorderSchema = z.object({
-  ids: z.array(z.string().regex(/^[a-f\d]{24}$/i, 'Invalid object id')).min(1).max(200),
+  ids: z.array(objectIdSchema).min(1).max(200),
 });
 
 export const chatRequestSchema = z.object({
@@ -339,7 +338,7 @@ export const workUpdateSchema = workCreateSchema.partial();
 export const workReorderSchema = z
   .array(
     z.object({
-      id: z.string().regex(/^[a-f\d]{24}$/i, 'Invalid object id'),
+      id: objectIdSchema,
       order: z.number().int().min(0),
     })
   )

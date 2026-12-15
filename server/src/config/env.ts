@@ -5,7 +5,9 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(5000),
   CLIENT_ORIGIN: z.string().default('http://localhost:5173'),
-  MONGODB_URI: z.string().default('mongodb://127.0.0.1:27017/portofoliodwi'),
+  SUPABASE_URL: z.string().default(''),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().default(''),
+  MONGODB_URI: z.string().default(''),
   JWT_SECRET: z
     .string()
     .min(16)
@@ -57,8 +59,11 @@ if (parsed.data.NODE_ENV === 'production') {
   ) {
     prodErrors.push('IP_HASH_SALT must be set to a non-default secret of at least 16 characters in production');
   }
-  if (!process.env.MONGODB_URI) {
-    prodErrors.push('MONGODB_URI must be explicitly set in production');
+  if (!process.env.SUPABASE_URL || !parsed.data.SUPABASE_URL) {
+    prodErrors.push('SUPABASE_URL must be explicitly set in production');
+  }
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY || !parsed.data.SUPABASE_SERVICE_ROLE_KEY) {
+    prodErrors.push('SUPABASE_SERVICE_ROLE_KEY must be explicitly set in production');
   }
   if (!process.env.CLIENT_ORIGIN) {
     prodErrors.push('CLIENT_ORIGIN must be explicitly set in production');

@@ -1,13 +1,13 @@
 import { Router } from 'express';
-import mongoose from 'mongoose';
+import { checkDatabaseHealth } from '../config/db.js';
 import authRoutes from './auth.routes.js';
 import publicRoutes from './public.routes.js';
 import adminRoutes from './admin.routes.js';
 
 const router = Router();
 
-router.get('/health', (_req, res) => {
-  const dbState = mongoose.connection.readyState === 1 ? 'connected' : 'disconnected';
+router.get('/health', async (_req, res) => {
+  const dbState = await checkDatabaseHealth();
   res.status(200).json({
     data: {
       status: 'ok',

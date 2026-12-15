@@ -1,7 +1,7 @@
 # Project Progress — portofoliodwi
 
-**Terakhir diperbarui:** 14 Desember 2026  
-**Stage aktif:** Rive WebGL2 Integration & Game Lab Refactor (`Sniper Scope`, `Studio Run`, `The Brave Knight`) — selesai & terverifikasi.
+**Terakhir diperbarui:** 15 Desember 2026  
+**Stage aktif:** Migrasi Backend ke Supabase PostgreSQL & Perbaikan UI `AboutSection` (`The Process`) — selesai & terverifikasi (Menunggu konfigurasi env Supabase & deploy Nimbus Go).
 
 ---
 L
@@ -42,7 +42,7 @@ L
 1. **Bahasa kode:** TypeScript (ES Modules) di `client/` (`.tsx`/`.ts`) dan `server/` (`.ts`) dengan `strict: true`.
 2. **Styling:** Tailwind CSS v4 (`tailwindcss` + `@tailwindcss/vite`) dikonfigurasi dari token Swiss Monochrome Editorial (`designstitch/dwi_cahya_editorial_design_system.md` + `--gray-300: #CFCFCF`).
 3. **Monorepo:** npm workspaces (`client`, `server`) dengan script cross-platform aman PowerShell.
-4. **Database:** MongoDB + Mongoose; 13 koleksi; unique partial index pada `Booking.start` untuk status aktif (`pending`/`approved`); TTL index 90 hari pada `ChatLog.createdAt`.
+4. **Database:** Supabase PostgreSQL (`@supabase/supabase-js`, backend-only via `SUPABASE_SERVICE_ROLE_KEY`); 16 tabel relasional + RLS + SQL migrations (`server/supabase/migrations/`); unique partial index pada `bookings(start)` untuk status aktif (`pending`/`approved`). (Migrasi dari MongoDB + Mongoose selesai; skrip migrasi data tersedia di `server/src/scripts/migrateMongoToSupabase.ts`).
 5. **Auth:** `bcryptjs` + JWT pada `httpOnly` cookie (`SameSite=Lax`) + Origin check pada mutasi admin.
 6. **Upload & Storage:** `multer` + `sharp` (WebP) di balik storage interface (`localDisk.js` default, siap ditukar `cloudinary.js`).
 7. **Email & LLM:** `nodemailer` + `.ics` (Mailpit di dev); LLM provider di balik adapter (`services/llm/`).

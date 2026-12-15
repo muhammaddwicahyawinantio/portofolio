@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
-import { KnowledgeDoc } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
 import { logger } from '../config/logger.js';
 
 export interface KnowledgeSeedEntry {
@@ -195,30 +196,28 @@ export const KNOWLEDGE_SEEDS: KnowledgeSeedEntry[] = [
 ];
 
 export async function migrateLegacyKnowledgeDocs(): Promise<number> {
-  const legacyDocs = await KnowledgeDoc.find({
-    $or: [
-      { titleEn: { $in: ['', null] } },
-      { contentEn: { $in: ['', null] } },
-    ],
-  });
+  const supabase = getSupabaseClient();
+  const { data: legacyDocs, error } = await supabase
+    .from('knowledge_docs')
+    .select('*')
+    .or('title_en.eq.,content_en.eq.');
+  throwIfDbError(error);
 
   let migrated = 0;
-  for (const doc of legacyDocs) {
-    let changed = false;
-    if (!doc.titleEn && doc.title) {
-      doc.titleEn = doc.title;
-      changed = true;
+  for (const doc of legacyDocs || []) {
+    const update: Record<string, unknown> = {};
+    if (!doc.title_en && doc.title) {
+      update.title_en = doc.title;
     }
-    if (!doc.contentEn && doc.content) {
-      doc.contentEn = doc.content;
-      changed = true;
+    if (!doc.content_en && doc.content) {
+      update.content_en = doc.content;
     }
     if (!doc.source) {
-      doc.source = 'admin';
-      changed = true;
+      update.source = 'admin';
     }
-    if (changed) {
-      await doc.save();
+    if (Object.keys(update).length > 0) {
+      const { error: updErr } = await supabase.from('knowledge_docs').update(update).eq('id', doc.id);
+      throwIfDbError(updErr);
       migrated++;
     }
   }
@@ -230,12 +229,19 @@ export async function runSeedKnowledge(): Promise<{
   upserted: number;
   skippedAdmin: number;
 }> {
+  const supabase = getSupabaseClient();
   const migrated = await migrateLegacyKnowledgeDocs();
   let upserted = 0;
   let skippedAdmin = 0;
 
   for (const item of KNOWLEDGE_SEEDS) {
-    const existing = await KnowledgeDoc.findOne({ slug: item.slug }).lean() as any;
+    const { data: existing, error: findErr } = await supabase
+      .from('knowledge_docs')
+      .select('id, source, is_active')
+      .eq('slug', item.slug)
+      .maybeSingle();
+    throwIfDbError(findErr);
+
     if (existing && existing.source === 'admin') {
       skippedAdmin++;
       continue;
@@ -246,26 +252,24 @@ export async function runSeedKnowledge(): Promise<{
       .map((s) => s.trim())
       .filter(Boolean);
 
-    await KnowledgeDoc.findOneAndUpdate(
-      { slug: item.slug },
+    const { error: upErr } = await supabase.from('knowledge_docs').upsert(
       {
-        $set: {
-          slug: item.slug,
-          category: item.category,
-          keywords: item.keywords,
-          tags,
-          title: item.titleEn,
-          titleEn: item.titleEn,
-          titleId: item.titleId,
-          content: item.contentEn,
-          contentEn: item.contentEn,
-          contentId: item.contentId,
-          source: 'seed',
-          isActive: existing ? existing.isActive : true,
-        },
+        slug: item.slug,
+        category: item.category,
+        keywords: item.keywords,
+        tags,
+        title: item.titleEn,
+        title_en: item.titleEn,
+        title_id: item.titleId,
+        content: item.contentEn,
+        content_en: item.contentEn,
+        content_id: item.contentId,
+        source: 'seed',
+        is_active: existing ? existing.is_active : true,
       },
-      { upsert: true, returnDocument: 'after' }
+      { onConflict: 'slug' }
     );
+    throwIfDbError(upErr);
     upserted++;
   }
 

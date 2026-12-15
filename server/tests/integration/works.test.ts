@@ -4,25 +4,24 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import sharp from 'sharp';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { env } from '../../src/config/env.js';
-import { User, Work } from '../../src/models/index.js';
 import { runSeed } from '../../src/scripts/seed.js';
 
-let mongod: MongoMemoryServer;
 let app: ReturnType<typeof createApp>;
 let agent: ReturnType<typeof request.agent>;
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await connectDatabase(mongod.getUri());
+  setupMockSupabase();
+  await connectDatabase();
 
   const passwordHash = await bcrypt.hash('TestAdminPass123!', 10);
-  await User.create({
+  await getSupabaseClient().from('users').insert({
     email: 'works-admin@test.local',
-    passwordHash,
+    password_hash: passwordHash,
     name: 'Test Owner',
     role: 'owner',
   });
@@ -38,7 +37,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await disconnectDatabase();
-  if (mongod) await mongod.stop();
 });
 
 describe('Works API (public + admin CRUD + upload)', () => {
@@ -157,6 +155,9 @@ describe('Works API (public + admin CRUD + upload)', () => {
     expect(detailOk.status).toBe(200);
     expect(detailOk.body.data.title).toBe('Karta Ledger Engine');
 
-    await Work.deleteMany({});
+    await getSupabaseClient()
+      .from('works')
+      .delete()
+      .neq('id', '00000000-0000-0000-0000-000000000000');
   });
 });

@@ -116,7 +116,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
       id="about"
       ref={sectionRef}
       aria-label="The Process"
-      className="dark-surface relative w-full h-screen bg-black text-white overflow-hidden select-none"
+      className="dark-surface relative w-full h-svh min-h-[600px] bg-black text-white overflow-hidden select-none"
     >
       {/* Full-bleed background video with entry parallax */}
       <video
@@ -130,13 +130,23 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
         className="absolute inset-0 w-full h-full object-cover scale-[1.36] will-change-transform"
       />
 
-      {/* Foreground Content Layer (no dark backdrop overlay over video) */}
-      <div className="relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-8 sm:py-10 lg:py-12 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)]">
-        {/* Top Bar: Morphing Title (left) + Stage Counter (right) */}
-        <div className="relative flex items-start justify-between gap-6">
+      {/* Monochrome scrim for WCAG AA text & progress bar legibility over bright video frames */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/45 to-black/85"
+      />
+
+      {/* Foreground Content Layer */}
+      <div className="relative z-10 w-full h-full flex flex-col justify-between px-5 sm:px-10 lg:px-14 py-6 sm:py-8 lg:py-10 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)]">
+        {/* Top Bar: Morphing Title (absolute so unscaled box never pushes counter or clips bottom) + Stage Counter (right) */}
+        <div className="relative flex items-start justify-end gap-6 min-h-[2.5rem] sm:min-h-[3rem] shrink-0">
           <h2
             ref={titleRef}
-            className="font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform text-[clamp(3.25rem,14vw,10.5rem)]"
+            className={
+              reducedMotion
+                ? 'font-display font-bold tracking-[-0.04em] leading-none text-white whitespace-nowrap mr-auto text-2xl sm:text-3xl lg:text-4xl'
+                : 'absolute left-0 top-0 font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform origin-top-left text-[clamp(2.75rem,11vw,9.5rem)]'
+            }
           >
             {t('home.process.title')}
           </h2>
@@ -169,7 +179,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
         </div>
 
         {/* Bottom Area: Progressive Line Fill + Asymmetric 2-Column Stage Grid */}
-        <div className="flex flex-col gap-6 sm:gap-8 mt-auto">
+        <div className="flex flex-col gap-4 sm:gap-6 mt-auto shrink-0">
           {/* 2-layer Progressive Line Fill (25% -> 50% -> 75% -> 100%) */}
           <div
             ref={progressWrapRef}
@@ -201,17 +211,17 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
             </div>
 
             {/* Right Column (~45% starting ~55-60%): Description + 2-Col Deliverables */}
-            <div className="md:col-span-6 lg:col-span-5 flex flex-col gap-5">
+            <div className="md:col-span-6 lg:col-span-5 flex flex-col gap-4">
               <p
                 ref={descRef}
-                className="font-body text-lg sm:text-xl lg:text-2xl leading-relaxed text-white"
+                className="font-body text-base sm:text-lg lg:text-xl leading-relaxed text-white"
               >
                 {stage.description}
               </p>
 
               <ul
                 ref={deliverablesRef}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm sm:text-base font-bold text-white/90"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1.5 text-sm sm:text-base font-bold text-white/90"
               >
                 {stage.deliverables.map((item) => (
                   <li key={item} className="list-none">

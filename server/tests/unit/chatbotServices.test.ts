@@ -1,8 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach, beforeAll, afterAll } from 'vitest';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { env } from '../../src/config/env.js';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
-import { ChatMessage, ChatSession } from '../../src/models/index.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { streamGroqChat, GroqClientError } from '../../src/services/groqClient.js';
 import { extractClientIp, lookupIpLocation } from '../../src/utils/ipLocation.js';
 import { cleanupExpiredChatLogs } from '../../src/services/chatRetention.service.js';
@@ -169,60 +169,58 @@ describe('ipLocation helpers', () => {
 });
 
 describe('chatRetention.cleanupExpiredChatLogs', () => {
-  let mongod: MongoMemoryServer;
-
   beforeAll(async () => {
-    mongod = await MongoMemoryServer.create();
-    await connectDatabase(mongod.getUri());
+    setupMockSupabase();
+    await connectDatabase();
   });
 
   afterAll(async () => {
     await disconnectDatabase();
-    await mongod.stop();
   });
 
   it('deletes sessions and messages older than retentionDays while keeping recent ones', async () => {
     const now = Date.now();
-    const oldDate = new Date(now - 35 * 24 * 60 * 60 * 1000);
-    const recentDate = new Date(now - 2 * 24 * 60 * 60 * 1000);
+    const oldDate = new Date(now - 35 * 24 * 60 * 60 * 1000).toISOString();
+    const recentDate = new Date(now - 2 * 24 * 60 * 60 * 1000).toISOString();
+    const supabase = getSupabaseClient();
 
-    await ChatSession.create([
+    await supabase.from('chat_sessions').insert([
       {
-        sessionId: 'expired-session',
+        session_id: 'expired-session',
         ip: '127.0.0.1',
         country: 'Local',
         region: '',
         city: 'Unknown',
-        createdAt: oldDate,
-        lastMessageAt: oldDate,
+        created_at: oldDate,
+        last_message_at: oldDate,
       },
       {
-        sessionId: 'active-session',
+        session_id: 'active-session',
         ip: '127.0.0.1',
         country: 'Local',
         region: '',
         city: 'Unknown',
-        createdAt: recentDate,
-        lastMessageAt: recentDate,
+        created_at: recentDate,
+        last_message_at: recentDate,
       },
     ]);
 
-    await ChatMessage.create([
+    await supabase.from('chat_messages').insert([
       {
-        sessionId: 'expired-session',
+        session_id: 'expired-session',
         role: 'user',
         content: 'Old question',
-        usedKnowledge: false,
+        used_knowledge: false,
         sources: [],
-        createdAt: oldDate,
+        created_at: oldDate,
       },
       {
-        sessionId: 'active-session',
+        session_id: 'active-session',
         role: 'user',
         content: 'Recent question',
-        usedKnowledge: true,
+        used_knowledge: true,
         sources: [{ id: 'kb-1', title: 'Stack', category: 'Tech' }],
-        createdAt: recentDate,
+        created_at: recentDate,
       },
     ]);
 
@@ -230,11 +228,11 @@ describe('chatRetention.cleanupExpiredChatLogs', () => {
     expect(result.deletedSessions).toBe(1);
     expect(result.deletedMessages).toBe(1);
 
-    const remainingSessions = await ChatSession.find().lean();
-    const remainingMessages = await ChatMessage.find().lean();
+    const { data: remainingSessions } = await supabase.from('chat_sessions').select('*');
+    const { data: remainingMessages } = await supabase.from('chat_messages').select('*');
     expect(remainingSessions).toHaveLength(1);
-    expect(remainingSessions[0].sessionId).toBe('active-session');
+    expect(remainingSessions![0].session_id).toBe('active-session');
     expect(remainingMessages).toHaveLength(1);
-    expect(remainingMessages[0].sessionId).toBe('active-session');
+    expect(remainingMessages![0].session_id).toBe('active-session');
   });
 });

@@ -1,27 +1,37 @@
-import mongoose from 'mongoose';
-import { env } from './env.js';
+import { getSupabaseClient } from './supabase.js';
 import { logger } from './logger.js';
 
-export async function connectDatabase(uri = env.MONGODB_URI) {
-  if (mongoose.connection.readyState === 1) {
-    return mongoose.connection;
+let dbConnected = false;
+
+export async function connectDatabase() {
+  const supabase = getSupabaseClient();
+  const { error } = await supabase.from('profiles').select('id').limit(1);
+  if (error) {
+    dbConnected = false;
+    throw new Error(`Supabase PostgreSQL check failed: ${error.message}`);
   }
-
-  mongoose.set('strictQuery', true);
-
-  await mongoose.connect(uri, {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5000,
-    autoIndex: env.NODE_ENV !== 'production',
-  });
-
-  logger.info('MongoDB connected');
-  return mongoose.connection;
+  dbConnected = true;
+  logger.info('Supabase PostgreSQL connected');
+  return supabase;
 }
 
 export async function disconnectDatabase() {
-  if (mongoose.connection.readyState !== 0) {
-    await mongoose.disconnect();
-    logger.info('MongoDB disconnected');
+  dbConnected = false;
+  logger.info('Supabase PostgreSQL disconnected');
+}
+
+export async function checkDatabaseHealth(): Promise<'connected' | 'disconnected'> {
+  try {
+    const supabase = getSupabaseClient();
+    const { error } = await supabase.from('profiles').select('id').limit(1);
+    dbConnected = !error;
+    return dbConnected ? 'connected' : 'disconnected';
+  } catch {
+    dbConnected = false;
+    return 'disconnected';
   }
+}
+
+export function isDatabaseConnected(): boolean {
+  return dbConnected;
 }

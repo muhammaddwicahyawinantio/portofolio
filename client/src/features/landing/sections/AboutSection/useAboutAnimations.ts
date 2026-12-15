@@ -119,18 +119,14 @@ export function useAboutAnimations({
           );
 
           const introX = Math.max(0, (secRect.width - titleRect.width) / 2 - (titleRect.left - secRect.left));
-          const introY = secRect.height * 0.62 - (titleRect.top - secRect.top + titleRect.height / 2);
-          const endX =
-            secRect.left +
-            (secRect.width - titleRect.width * smallFontScale) / 2 -
-            titleRect.left;
+          const introY = secRect.height * 0.54 - (titleRect.top - secRect.top + titleRect.height / 2);
 
           const morphTl = gsap.timeline({ paused: true });
           morphTl
             .fromTo(
               title,
               { x: introX, y: introY, scale: 1, transformOrigin: 'left top' },
-              { x: endX, y: 0, scale: smallFontScale, ease: EASINGS.heavyInOut, duration: 0.45 },
+              { x: 0, y: 0, scale: smallFontScale, ease: EASINGS.heavyInOut, duration: 0.45 },
               0.55
             )
             .fromTo(

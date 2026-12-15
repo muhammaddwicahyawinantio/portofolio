@@ -1,8 +1,10 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { User } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { env } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapUser } from '../repositories/mappers.js';
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -17,7 +19,14 @@ export function getSessionCookieOptions() {
 }
 
 export async function loginUser({ email, password }: { email: string; password: string }) {
-  const user = await User.findOne({ email: email.toLowerCase() }).select('+passwordHash');
+  const supabase = getSupabaseClient();
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('*')
+    .eq('email', email.toLowerCase())
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!user) {
     throw new AppError('Invalid email or password', {
       statusCode: 401,
@@ -25,7 +34,7 @@ export async function loginUser({ email, password }: { email: string; password: 
     });
   }
 
-  const isMatch = await bcrypt.compare(password, user.passwordHash);
+  const isMatch = await bcrypt.compare(password, user.password_hash);
   if (!isMatch) {
     throw new AppError('Invalid email or password', {
       statusCode: 401,
@@ -33,15 +42,22 @@ export async function loginUser({ email, password }: { email: string; password: 
     });
   }
 
-  user.lastLoginAt = new Date();
-  await user.save();
+  const nowIso = new Date().toISOString();
+  const { data: updatedUser, error: updateError } = await supabase
+    .from('users')
+    .update({ last_login_at: nowIso })
+    .eq('id', user.id)
+    .select('*')
+    .single();
+  throwIfDbError(updateError);
 
+  const mapped = mapUser(updatedUser)!;
   const token = jwt.sign(
     {
-      sub: user._id.toString(),
-      email: user.email,
-      name: user.name,
-      role: user.role,
+      sub: mapped._id,
+      email: mapped.email,
+      name: mapped.name,
+      role: mapped.role,
     },
     env.JWT_SECRET,
     { expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions['expiresIn'] }
@@ -50,19 +66,26 @@ export async function loginUser({ email, password }: { email: string; password: 
   return {
     token,
     user: {
-      _id: user._id,
-      email: user.email,
-      name: user.name,
-      role: user.role,
-      lastLoginAt: user.lastLoginAt,
+      _id: mapped._id,
+      email: mapped.email,
+      name: mapped.name,
+      role: mapped.role,
+      lastLoginAt: mapped.lastLoginAt,
     },
   };
 }
 
 export async function getUserById(userId: string) {
-  const user = await User.findById(userId).lean();
+  const supabase = getSupabaseClient();
+  const { data: user, error } = await supabase
+    .from('users')
+    .select('id, email, name, role, last_login_at, created_at, updated_at')
+    .eq('id', userId)
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!user) {
     throw new AppError('User not found', { statusCode: 401, code: 'UNAUTHORIZED' });
   }
-  return user;
+  return mapUser(user);
 }

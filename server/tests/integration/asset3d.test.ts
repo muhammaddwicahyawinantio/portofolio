@@ -3,14 +3,13 @@ import path from 'node:path';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { env } from '../../src/config/env.js';
-import { User, Asset3D } from '../../src/models/index.js';
 import { runSeed } from '../../src/scripts/seed.js';
 
-let mongod: MongoMemoryServer;
 let app: ReturnType<typeof createApp>;
 let agent: ReturnType<typeof request.agent>;
 
@@ -23,13 +22,13 @@ function buildValidGlbBuffer(byteLength = 32): Buffer {
 }
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await connectDatabase(mongod.getUri());
+  setupMockSupabase();
+  await connectDatabase();
 
   const passwordHash = await bcrypt.hash('TestAdminPass123!', 10);
-  await User.create({
+  await getSupabaseClient().from('users').insert({
     email: 'asset3d-admin@test.local',
-    passwordHash,
+    password_hash: passwordHash,
     name: 'Test Owner',
     role: 'owner',
   });
@@ -49,14 +48,13 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await disconnectDatabase();
-  if (mongod) {
-    await mongod.stop();
-  }
 });
 
 describe('Asset3D API & GLB Upload Validation', () => {
   it('seeds 6 published 3D assets idempotently and serves them publicly', async () => {
-    const count = await Asset3D.countDocuments();
+    const { count } = await getSupabaseClient()
+      .from('assets_3d')
+      .select('id', { count: 'exact', head: true });
     expect(count).toBe(6);
 
     const res = await request(app).get('/api/assets-3d');

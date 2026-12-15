@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
 import sharp from 'sharp';
-import { Media, Profile, Project, CreativeItem } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { getStorageAdapter } from './storage/index.js';
 import { AppError } from '../utils/AppError.js';
 import { parsePagination, buildPaginationMeta } from '../utils/pagination.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapMedia } from '../repositories/mappers.js';
 
 const MAX_IMAGE_WIDTH = 2000;
 const WEBP_QUALITY = 82;
@@ -48,63 +50,89 @@ export async function uploadImage({
   const storage = getStorageAdapter();
   const stored = await storage.put({ buffer: processedBuffer, key, mimeType: 'image/webp' });
 
-  const media = await Media.create({
-    filename,
-    originalName: file.originalname || filename,
-    mimeType: 'image/webp',
-    sizeBytes: info.size,
-    width: info.width,
-    height: info.height,
-    url: stored.url,
-    storageKey: stored.storageKey,
-    provider: storage.provider,
-    alt,
-    uploadedBy,
-  });
+  const supabase = getSupabaseClient();
+  const { data: media, error } = await supabase
+    .from('media')
+    .insert({
+      filename,
+      original_name: file.originalname || filename,
+      mime_type: 'image/webp',
+      size_bytes: info.size,
+      width: info.width,
+      height: info.height,
+      url: stored.url,
+      storage_key: stored.storageKey,
+      provider: storage.provider,
+      alt,
+      uploaded_by: uploadedBy,
+    })
+    .select('*')
+    .single();
+  throwIfDbError(error);
 
-  return media.toObject();
+  return mapMedia(media);
 }
 
-export async function listMedia(query: { page?: string | number; limit?: string | number; q?: string } = {}) {
+export async function listMedia(
+  query: { page?: string | number; limit?: string | number; q?: string } = {}
+) {
+  const supabase = getSupabaseClient();
   const { page, limit, skip } = parsePagination(query);
-  const filter: Record<string, unknown> = {};
+
+  let req = supabase.from('media').select('*', { count: 'exact' }).order('created_at', { ascending: false });
+
   if (typeof query.q === 'string' && query.q.trim()) {
-    const regex = new RegExp(query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
-    filter.$or = [{ originalName: regex }, { alt: regex }, { filename: regex }];
+    const term = query.q.trim().replace(/[%_,]/g, '');
+    if (term) {
+      req = req.or(`original_name.ilike.%${term}%,alt.ilike.%${term}%,filename.ilike.%${term}%`);
+    }
   }
 
-  const [items, total] = await Promise.all([
-    Media.find(filter).sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
-    Media.countDocuments(filter),
-  ]);
+  const { data: items, error, count } = await req.range(skip, skip + limit - 1);
+  throwIfDbError(error);
 
-  return { data: items, meta: buildPaginationMeta({ page, limit, total }) };
+  return {
+    data: (items || []).map(mapMedia),
+    meta: buildPaginationMeta({ page, limit, total: count ?? 0 }),
+  };
 }
 
 export async function updateMedia(id: string, { alt }: { alt: string }) {
-  const updated = await Media.findByIdAndUpdate(id, { alt }, { returnDocument: 'after' }).lean();
+  const supabase = getSupabaseClient();
+  const { data: updated, error } = await supabase
+    .from('media')
+    .update({ alt })
+    .eq('id', id)
+    .select('*')
+    .maybeSingle();
+  throwIfDbError(error);
+
   if (!updated) {
     throw new AppError('Media not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
-  return updated;
+  return mapMedia(updated);
 }
 
 export async function deleteMedia(id: string) {
-  const media = await Media.findById(id);
+  const supabase = getSupabaseClient();
+  const { data: media, error } = await supabase.from('media').select('*').eq('id', id).maybeSingle();
+  throwIfDbError(error);
+
   if (!media) {
     throw new AppError('Media not found', { statusCode: 404, code: 'NOT_FOUND' });
   }
 
   const storage = getStorageAdapter();
-  await storage.remove(media.storageKey);
+  await storage.remove(media.storage_key);
 
-  await Promise.all([
-    Profile.updateMany({ avatarMediaId: media._id }, { $set: { avatarMediaId: null } }),
-    Project.updateMany({ coverMediaId: media._id }, { $set: { coverMediaId: null } }),
-    Project.updateMany({ galleryMediaIds: media._id }, { $pull: { galleryMediaIds: media._id } }),
-    CreativeItem.updateMany({ coverMediaId: media._id }, { $set: { coverMediaId: null } }),
-    media.deleteOne(),
-  ]);
+  // Clean up gallery array references via RPC before deleting media (ON DELETE SET NULL handles scalar FKs)
+  const { error: rpcError } = await supabase.rpc('remove_gallery_media_ref', {
+    target_media_id: media.id,
+  });
+  throwIfDbError(rpcError);
+
+  const { error: delError } = await supabase.from('media').delete().eq('id', media.id);
+  throwIfDbError(delError);
 
   return { deleted: true };
 }

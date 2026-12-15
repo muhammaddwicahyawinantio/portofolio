@@ -1,22 +1,21 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
-import { ChatMessage, ChatSession, User } from '../../src/models/index.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { runSeed } from '../../src/scripts/seed.js';
 
-let mongod: MongoMemoryServer;
 const app = createApp();
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await connectDatabase(mongod.getUri());
+  setupMockSupabase();
+  await connectDatabase();
   const passwordHash = await bcrypt.hash('TestAdminPass123!', 10);
-  await User.create({
+  await getSupabaseClient().from('users').insert({
     email: 'admin@test.local',
-    passwordHash,
+    password_hash: passwordHash,
     name: 'Test Owner',
     role: 'owner',
   });
@@ -25,7 +24,6 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await disconnectDatabase();
-  await mongod.stop();
 });
 
 async function loginAsAdmin() {
@@ -55,18 +53,26 @@ describe('POST /api/chat & Admin Chat Sessions', () => {
     expect(res.text).toContain('event: token');
     expect(res.text).toContain('event: done');
 
-    const session = await ChatSession.findOne({ sessionId: 'test-session-01' }).lean();
+    const { data: session } = await getSupabaseClient()
+      .from('chat_sessions')
+      .select('*')
+      .eq('session_id', 'test-session-01')
+      .maybeSingle();
     expect(session).not.toBeNull();
     expect(session?.ip).toBe('127.0.0.1');
     expect(session?.country).toBe('Local');
     expect(session?.lang).toBe('id');
 
-    const messages = await ChatMessage.find({ sessionId: 'test-session-01' }).sort({ createdAt: 1 }).lean();
-    expect(messages.length).toBe(2);
-    expect(messages[0].role).toBe('user');
-    expect(messages[1].role).toBe('assistant');
-    expect(messages[1].usedKnowledge).toBe(true);
-    expect(messages[1].sources.length).toBeGreaterThan(0);
+    const { data: messages } = await getSupabaseClient()
+      .from('chat_messages')
+      .select('*')
+      .eq('session_id', 'test-session-01')
+      .order('created_at', { ascending: true });
+    expect((messages || []).length).toBe(2);
+    expect(messages![0].role).toBe('user');
+    expect(messages![1].role).toBe('assistant');
+    expect(messages![1].used_knowledge).toBe(true);
+    expect(messages![1].sources.length).toBeGreaterThan(0);
   });
 
   it('blocks prompt injection attempts cleanly via guardrail', async () => {
@@ -79,9 +85,12 @@ describe('POST /api/chat & Admin Chat Sessions', () => {
     expect(res.text).toContain('event: done');
     expect(res.text).toContain('"flaggedGuardrail":true');
 
-    const messages = await ChatMessage.find({ sessionId: 'test-session-02' }).lean();
+    const { data: messages } = await getSupabaseClient()
+      .from('chat_messages')
+      .select('*')
+      .eq('session_id', 'test-session-02');
     expect(messages).toHaveLength(2);
-    expect(messages[1].usedKnowledge).toBe(false);
+    expect(messages![1].used_knowledge).toBe(false);
   });
 
   it('requires admin auth for /api/admin/chat-sessions and supports list, filter, detail, and delete', async () => {
@@ -110,13 +119,24 @@ describe('POST /api/chat & Admin Chat Sessions', () => {
       .delete('/api/admin/chat-sessions/test-session-02')
       .set('Cookie', cookie);
     expect(deleteOne.status).toBe(200);
-    expect(await ChatSession.findOne({ sessionId: 'test-session-02' })).toBeNull();
+    const { data: deletedSess } = await getSupabaseClient()
+      .from('chat_sessions')
+      .select('id')
+      .eq('session_id', 'test-session-02')
+      .maybeSingle();
+    expect(deletedSess).toBeNull();
 
     const deleteAll = await request(app)
       .delete('/api/admin/chat-sessions')
       .set('Cookie', cookie);
     expect(deleteAll.status).toBe(200);
-    expect(await ChatSession.countDocuments()).toBe(0);
-    expect(await ChatMessage.countDocuments()).toBe(0);
+    const { count: sessCount } = await getSupabaseClient()
+      .from('chat_sessions')
+      .select('id', { count: 'exact', head: true });
+    const { count: msgCount } = await getSupabaseClient()
+      .from('chat_messages')
+      .select('id', { count: 'exact', head: true });
+    expect(sessCount).toBe(0);
+    expect(msgCount).toBe(0);
   });
 });

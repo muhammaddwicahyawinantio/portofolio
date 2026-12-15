@@ -1,13 +1,13 @@
-import {
-  Experience,
-  Education,
-  Skill,
-  CreativeItem,
-  KnowledgeDoc,
-} from '../models/index.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { slugify } from '../utils/slugify.js';
-import { createCrudService } from '../services/crud.service.js';
+import { createCrudRepository } from '../repositories/crud.repo.js';
+import {
+  mapCreativeItem,
+  mapEducation,
+  mapExperience,
+  mapKnowledgeDoc,
+  mapSkill,
+} from '../repositories/mappers.js';
 import { getOverviewStats } from '../services/overview.service.js';
 import {
   listAdminProjects,
@@ -71,26 +71,41 @@ import {
   listChatSessions,
 } from '../services/chatLogs.service.js';
 
-const experienceService = createCrudService(Experience, {
+const experienceService = createCrudRepository({
+  table: 'experiences',
+  resourceName: 'Experience',
+  mapper: mapExperience,
   searchFields: ['role', 'company', 'summary'],
 });
-const educationService = createCrudService(Education, {
+const educationService = createCrudRepository({
+  table: 'education',
+  resourceName: 'Education',
+  mapper: mapEducation,
   searchFields: ['institution', 'title', 'description'],
 });
-const skillService = createCrudService(Skill, {
+const skillService = createCrudRepository({
+  table: 'skills',
+  resourceName: 'Skill',
+  mapper: mapSkill,
   searchFields: ['name', 'group'],
   defaultSort: { group: 1, order: 1 },
 });
-const creativeService = createCrudService(CreativeItem, {
+const creativeService = createCrudRepository({
+  table: 'creative_items',
+  resourceName: 'CreativeItem',
+  mapper: mapCreativeItem,
   searchFields: ['title', 'slug', 'summary'],
 });
-const knowledgeService = createCrudService(KnowledgeDoc, {
+const knowledgeService = createCrudRepository({
+  table: 'knowledge_docs',
+  resourceName: 'KnowledgeDoc',
+  mapper: mapKnowledgeDoc,
   searchFields: ['title', 'titleEn', 'titleId', 'content', 'contentEn', 'contentId', 'keywords', 'slug', 'tags'],
   defaultSort: { updatedAt: -1 },
 });
 
 function buildCrudControllers(
-  service: ReturnType<typeof createCrudService>,
+  service: ReturnType<typeof createCrudRepository>,
   { autoSlugField, onMutate }: { autoSlugField?: string; onMutate?: () => void } = {}
 ) {
   return {

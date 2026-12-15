@@ -4,14 +4,13 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcryptjs';
 import sharp from 'sharp';
-import { MongoMemoryServer } from 'mongodb-memory-server';
 import { createApp } from '../../src/app.js';
 import { connectDatabase, disconnectDatabase } from '../../src/config/db.js';
+import { getSupabaseClient } from '../../src/config/supabase.js';
+import { setupMockSupabase } from '../helpers/mockSupabase.js';
 import { env } from '../../src/config/env.js';
-import { User, Track } from '../../src/models/index.js';
 import { seedDummyMusic } from '../../src/scripts/seedMusic.js';
 
-let mongod: MongoMemoryServer;
 let app: ReturnType<typeof createApp>;
 let agent: ReturnType<typeof request.agent>;
 
@@ -23,13 +22,13 @@ function buildValidMp3Buffer(bytes = 64): Buffer {
 }
 
 beforeAll(async () => {
-  mongod = await MongoMemoryServer.create();
-  await connectDatabase(mongod.getUri());
+  setupMockSupabase();
+  await connectDatabase();
 
   const passwordHash = await bcrypt.hash('TestAdminPass123!', 10);
-  await User.create({
+  await getSupabaseClient().from('users').insert({
     email: 'music-admin@test.local',
-    passwordHash,
+    password_hash: passwordHash,
     name: 'Test Owner',
     role: 'owner',
   });
@@ -48,14 +47,13 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await disconnectDatabase();
-  if (mongod) {
-    await mongod.stop();
-  }
 });
 
 describe('Track API, MP3/Thumbnail Validation & Dummy Music Seed', () => {
   it('seeds 4 dummy tracks idempotently and serves MP3 with Content-Type and Range support', async () => {
-    const count = await Track.countDocuments();
+    const { count } = await getSupabaseClient()
+      .from('tracks')
+      .select('id', { count: 'exact', head: true });
     expect(count).toBe(4);
 
     const res = await request(app).get('/api/tracks');
@@ -171,9 +169,9 @@ describe('Track API, MP3/Thumbnail Validation & Dummy Music Seed', () => {
 
     // 8. --remove deletes ONLY dummy tracks, keeping real tracks untouched
     await seedDummyMusic({ remove: true });
-    const remaining = await Track.find().lean();
+    const { data: remaining } = await getSupabaseClient().from('tracks').select('*');
     expect(remaining).toHaveLength(1);
-    expect(remaining[0]?._id.toString()).toBe(trackId);
+    expect(remaining![0]?.id).toBe(trackId);
 
     // 9. Delete real track & verify files removed
     const delRes = await agent.delete(`/api/admin/tracks/${trackId}`);

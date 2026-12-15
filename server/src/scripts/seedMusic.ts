@@ -3,8 +3,9 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { logger } from '../config/logger.js';
-import { Track } from '../models/index.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
 import { getStorageAdapter } from '../services/storage/index.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -52,22 +53,33 @@ async function readOptionalFile(filePath: string): Promise<Buffer | null> {
 
 export async function seedDummyMusic({ remove = false }: { remove?: boolean } = {}) {
   const storage = getStorageAdapter();
+  const supabase = getSupabaseClient();
 
   if (remove) {
-    const dummyDocs = await Track.find({ seedKey: { $exists: true, $ne: null } });
-    for (const doc of dummyDocs) {
-      if (doc.audioStorageKey) await storage.remove(doc.audioStorageKey);
-      if (doc.thumbnailStorageKey) await storage.remove(doc.thumbnailStorageKey);
-      await doc.deleteOne();
+    const { data: dummyDocs, error } = await supabase
+      .from('tracks')
+      .select('id, audio_storage_key, thumbnail_storage_key')
+      .not('seed_key', 'is', null);
+    throwIfDbError(error);
+
+    for (const doc of dummyDocs || []) {
+      if (doc.audio_storage_key) await storage.remove(doc.audio_storage_key);
+      if (doc.thumbnail_storage_key) await storage.remove(doc.thumbnail_storage_key);
+      await supabase.from('tracks').delete().eq('id', doc.id);
     }
-    logger.info({ removedCount: dummyDocs.length }, 'Dummy music tracks removed');
-    return { removed: dummyDocs.length, seeded: 0 };
+    logger.info({ removedCount: (dummyDocs || []).length }, 'Dummy music tracks removed');
+    return { removed: (dummyDocs || []).length, seeded: 0 };
   }
 
   let seeded = 0;
 
   for (const item of DUMMY_TRACKS) {
-    const existing = await Track.findOne({ seedKey: item.seedKey }).select('_id').lean();
+    const { data: existing, error: findErr } = await supabase
+      .from('tracks')
+      .select('id')
+      .eq('seed_key', item.seedKey)
+      .maybeSingle();
+    throwIfDbError(findErr);
     if (existing) continue;
 
     const mp3Path = path.join(SEED_MUSIC_DIR, `${item.slug}.mp3`);
@@ -110,18 +122,19 @@ export async function seedDummyMusic({ remove = false }: { remove?: boolean } = 
       logger.warn({ webpPath }, `Dummy thumbnail missing for "${item.title}", seeding with thumbnailUrl: null`);
     }
 
-    await Track.create({
+    const { error: insErr } = await supabase.from('tracks').insert({
       title: item.title,
       artist: item.artist,
-      thumbnailUrl,
-      thumbnailStorageKey,
-      audioUrl,
-      audioStorageKey,
-      audioSize,
+      thumbnail_url: thumbnailUrl,
+      thumbnail_storage_key: thumbnailStorageKey,
+      audio_url: audioUrl,
+      audio_storage_key: audioStorageKey,
+      audio_size: audioSize,
       order: item.order,
       published: true,
-      seedKey: item.seedKey,
+      seed_key: item.seedKey,
     });
+    throwIfDbError(insErr);
     seeded += 1;
   }
 

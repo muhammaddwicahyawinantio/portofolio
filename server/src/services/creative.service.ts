@@ -1,7 +1,9 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CreativeItem } from '../models/index.js';
+import { getSupabaseClient } from '../config/supabase.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { mapCreativeItem } from '../repositories/mappers.js';
 import { AppError } from '../utils/AppError.js';
 
 export interface PublicGameCatalogItem {
@@ -138,13 +140,18 @@ export async function listPublicCreativeItems(): Promise<unknown[]> {
     return cachedCreativeItems;
   }
 
-  const items = await CreativeItem.find({
-    status: 'published',
-    slug: { $nin: [...LEGACY_DELETED_GAME_SLUGS] },
-  })
-    .populate('coverMediaId', 'url alt')
-    .sort({ order: 1 })
-    .lean();
+  const supabase = getSupabaseClient();
+  const { data: rows, error } = await supabase
+    .from('creative_items')
+    .select('*, cover:media!creative_items_cover_media_id_fkey(id, url, alt)')
+    .eq('status', 'published')
+    .order('order', { ascending: true });
+  throwIfDbError(error);
+
+  const legacySet = new Set<string>(LEGACY_DELETED_GAME_SLUGS);
+  const items = (rows || [])
+    .filter((row) => !legacySet.has(row.slug))
+    .map(mapCreativeItem);
 
   cachedCreativeItems = items;
   cachedCreativeExpiresAt = now + CREATIVE_CACHE_TTL_MS;

@@ -2,24 +2,13 @@ import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import sharp from 'sharp';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
+import { getSupabaseClient } from '../config/supabase.js';
 import { logger } from '../config/logger.js';
+import { throwIfDbError } from '../repositories/dbErrors.js';
+import { payloadToSnake } from '../repositories/mappers.js';
+import { DEFAULT_WEEKLY_RULES } from '../services/booking.service.js';
 import { localDiskStorage } from '../services/storage/localDisk.js';
 import { seedDummyMusic } from './seedMusic.js';
-import {
-  User,
-  Profile,
-  Project,
-  Media,
-  Experience,
-  Education,
-  Skill,
-  CreativeItem,
-  Asset3D,
-  Work,
-  Availability,
-  KnowledgeDoc,
-  DEFAULT_WEEKLY_RULES,
-} from '../models/index.js';
 
 function buildMonochromeCreativeSvg(index: string, kind: 'game' | '3d', title: string, dark: boolean) {
   const bg = dark ? '#161616' : '#f1f1f1';
@@ -89,53 +78,59 @@ function buildMonochromeProjectSvg(index: string, code: string, category: string
 const BCRYPT_ROUNDS = 12;
 
 export async function runSeed() {
+  const supabase = getSupabaseClient();
   const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD || '';
 
   if (adminEmail && adminPassword) {
-    const existingAdmin = await User.findOne({ email: adminEmail });
+    const { data: existingAdmin, error: userFindErr } = await supabase
+      .from('users')
+      .select('id')
+      .eq('email', adminEmail)
+      .maybeSingle();
+    throwIfDbError(userFindErr);
+
     if (!existingAdmin) {
       const passwordHash = await bcrypt.hash(adminPassword, BCRYPT_ROUNDS);
-      await User.create({
+      const { error: userCreateErr } = await supabase.from('users').insert({
         email: adminEmail,
-        passwordHash,
+        password_hash: passwordHash,
         name: 'M. Dwi Cahya Winantio',
         role: 'owner',
       });
+      throwIfDbError(userCreateErr);
       logger.info({ email: adminEmail }, 'Seeded admin user');
     }
   } else {
     logger.warn('ADMIN_EMAIL / ADMIN_PASSWORD not set; skipping admin user creation');
   }
 
-  await Profile.findOneAndUpdate(
-    { singletonKey: 'default' },
-    {
-      $setOnInsert: {
-        singletonKey: 'default',
-        fullName: 'M. Dwi Cahya Winantio',
-        headline: 'Full Stack Developer',
-        subheadline:
-          'Building fast, clean, and expressive web applications — from Banjarmasin to clients anywhere.',
-        bioShort:
-          'Full-stack developer based in Banjarmasin working across Laravel, React, Node.js, and interactive web interfaces.',
-        bioParagraphs: [
-          'Full-stack developer based in Banjarmasin, Indonesia, building reliable web applications from backend APIs and database design to responsive, motion-driven interfaces.',
-          '[VERIFY] Update your full biography paragraphs anytime from the Admin Dashboard.',
-        ],
-        location: 'Banjarmasin, ID',
-        timezone: 'Asia/Makassar',
-        openForWork: true,
-        availabilityLabel: 'Available for freelance',
-        email: adminEmail || 'hello@dwiscript.my.id',
-        socials: [
-          { label: 'GitHub', url: 'https://github.com', icon: 'github' },
-          { label: 'LinkedIn', url: 'https://linkedin.com', icon: 'linkedin' },
-        ],
-      },
-    },
-    { upsert: true, returnDocument: 'after' }
+  const { error: profErr } = await supabase.from('profiles').upsert(
+    payloadToSnake({
+      singletonKey: 'default',
+      fullName: 'M. Dwi Cahya Winantio',
+      headline: 'Full Stack Developer',
+      subheadline:
+        'Building fast, clean, and expressive web applications — from Banjarmasin to clients anywhere.',
+      bioShort:
+        'Full-stack developer based in Banjarmasin working across Laravel, React, Node.js, and interactive web interfaces.',
+      bioParagraphs: [
+        'Full-stack developer based in Banjarmasin, Indonesia, building reliable web applications from backend APIs and database design to responsive, motion-driven interfaces.',
+        '[VERIFY] Update your full biography paragraphs anytime from the Admin Dashboard.',
+      ],
+      location: 'Banjarmasin, ID',
+      timezone: 'Asia/Makassar',
+      openForWork: true,
+      availabilityLabel: 'Available for freelance',
+      email: adminEmail || 'hello@dwiscript.my.id',
+      socials: [
+        { label: 'GitHub', url: 'https://github.com', icon: 'github' },
+        { label: 'LinkedIn', url: 'https://linkedin.com', icon: 'linkedin' },
+      ],
+    }),
+    { onConflict: 'singleton_key', ignoreDuplicates: true }
   );
+  throwIfDbError(profErr);
 
   const seedExperiences = [
     {
@@ -167,11 +162,16 @@ export async function runSeed() {
   ];
 
   for (const exp of seedExperiences) {
-    await Experience.findOneAndUpdate(
-      { role: exp.role, company: exp.company },
-      { $setOnInsert: exp },
-      { upsert: true }
-    );
+    const { data: existingExp } = await supabase
+      .from('experiences')
+      .select('id')
+      .eq('company', exp.company)
+      .eq('order', exp.order)
+      .maybeSingle();
+    if (!existingExp) {
+      const { error } = await supabase.from('experiences').insert(payloadToSnake(exp));
+      throwIfDbError(error);
+    }
   }
 
   const seedEducation = [
@@ -196,11 +196,16 @@ export async function runSeed() {
   ];
 
   for (const edu of seedEducation) {
-    await Education.findOneAndUpdate(
-      { institution: edu.institution, title: edu.title },
-      { $setOnInsert: edu },
-      { upsert: true }
-    );
+    const { data: existingEdu } = await supabase
+      .from('education')
+      .select('id')
+      .eq('institution', edu.institution)
+      .eq('order', edu.order)
+      .maybeSingle();
+    if (!existingEdu) {
+      const { error } = await supabase.from('education').insert(payloadToSnake(edu));
+      throwIfDbError(error);
+    }
   }
 
   const seedSkills = [
@@ -223,21 +228,17 @@ export async function runSeed() {
   ];
 
   for (const skill of seedSkills) {
-    await Skill.findOneAndUpdate(
-      { name: skill.name, group: skill.group },
-      { $setOnInsert: skill },
-      { upsert: true }
-    );
+    const { error } = await supabase
+      .from('skills')
+      .upsert(payloadToSnake(skill), { onConflict: 'name,group', ignoreDuplicates: true });
+    throwIfDbError(error);
   }
 
   const legacyGameSlugs = ['pixel-runner', 'block-stacker', 'dodge', 'vector-dodge'];
-  await CreativeItem.deleteMany({ slug: { $in: legacyGameSlugs } });
+  await supabase.from('creative_items').delete().in('slug', legacyGameSlugs);
   for (const oldSlug of legacyGameSlugs) {
     const oldStorageKey = `seed/creative-${oldSlug}.webp`;
-    const oldMedia = await Media.findOne({ storageKey: oldStorageKey });
-    if (oldMedia) {
-      await Media.deleteOne({ _id: oldMedia._id });
-    }
+    await supabase.from('media').delete().eq('storage_key', oldStorageKey);
     await localDiskStorage.remove(oldStorageKey);
   }
 
@@ -318,11 +319,18 @@ export async function runSeed() {
   ];
 
   for (const item of seedCreative) {
-    let coverMediaId: unknown = null;
+    let coverMediaId: string | null = null;
     if (!item.thumbnailUrl) {
       const storageKey = `seed/creative-${item.slug}.webp`;
-      let mediaDoc = await Media.findOne({ storageKey });
-      if (!mediaDoc) {
+      const { data: existingMedia } = await supabase
+        .from('media')
+        .select('id')
+        .eq('storage_key', storageKey)
+        .maybeSingle();
+
+      if (existingMedia) {
+        coverMediaId = existingMedia.id;
+      } else {
         const svg = buildMonochromeCreativeSvg(
           String(item.order).padStart(2, '0'),
           item.kind,
@@ -335,71 +343,75 @@ export async function runSeed() {
           key: storageKey,
           mimeType: 'image/webp',
         });
-        mediaDoc = await Media.create({
-          filename: `creative-${item.slug}.webp`,
-          originalName: `creative-${item.slug}.webp`,
-          mimeType: 'image/webp',
-          sizeBytes: webpBuffer.length,
-          width: 640,
-          height: 800,
-          url: stored.url,
-          storageKey: stored.storageKey,
-          provider: localDiskStorage.provider,
-          alt: `${item.title} ${item.kind} preview`,
-        });
+        const { data: mediaDoc, error: mErr } = await supabase
+          .from('media')
+          .insert({
+            filename: `creative-${item.slug}.webp`,
+            original_name: `creative-${item.slug}.webp`,
+            mime_type: 'image/webp',
+            size_bytes: webpBuffer.length,
+            width: 640,
+            height: 800,
+            url: stored.url,
+            storage_key: stored.storageKey,
+            provider: localDiskStorage.provider,
+            alt: `${item.title} ${item.kind} preview`,
+          })
+          .select('id')
+          .single();
+        throwIfDbError(mErr);
+        coverMediaId = mediaDoc?.id ?? null;
       }
-      coverMediaId = mediaDoc._id;
     }
 
-    await CreativeItem.findOneAndUpdate(
-      { slug: item.slug },
-      {
-        $setOnInsert: {
-          title: item.title,
-          slug: item.slug,
-          kind: item.kind,
-          summary: item.summary,
-          routePath: item.routePath,
-          thumbnailUrl: item.thumbnailUrl ?? '',
-          coverMediaId,
-          order: item.order,
-          status: item.status,
-        },
-      },
-      { upsert: true }
+    const { error: cErr } = await supabase.from('creative_items').upsert(
+      payloadToSnake({
+        title: item.title,
+        slug: item.slug,
+        kind: item.kind,
+        summary: item.summary,
+        routePath: item.routePath,
+        thumbnailUrl: item.thumbnailUrl ?? '',
+        coverMediaId,
+        order: item.order,
+        status: item.status,
+      }),
+      { onConflict: 'slug', ignoreDuplicates: true }
     );
+    throwIfDbError(cErr);
   }
 
-  await Availability.findOneAndUpdate(
-    { singletonKey: 'default' },
-    {
-      $setOnInsert: {
-        singletonKey: 'default',
-        timezone: 'Asia/Makassar',
-        slotDurationMin: 30,
-        bufferMin: 0,
-        maxDaysAhead: 30,
-        weeklyRules: DEFAULT_WEEKLY_RULES,
-        blockedDates: [],
-      },
-    },
-    { upsert: true }
+  const { error: avErr } = await supabase.from('availability').upsert(
+    payloadToSnake({
+      singletonKey: 'default',
+      timezone: 'Asia/Makassar',
+      slotDurationMin: 30,
+      bufferMin: 0,
+      maxDaysAhead: 30,
+      weeklyRules: DEFAULT_WEEKLY_RULES,
+      blockedDates: [],
+    }),
+    { onConflict: 'singleton_key', ignoreDuplicates: true }
   );
+  throwIfDbError(avErr);
 
-  await KnowledgeDoc.findOneAndUpdate(
-    { title: 'How to contact or book a meeting with Dwi' },
+  const { error: kdErr } = await supabase.from('knowledge_docs').upsert(
     {
-      $setOnInsert: {
-        title: 'How to contact or book a meeting with Dwi',
-        category: 'availability',
-        content:
-          'Visitors can send a direct message or book a 30-minute meeting on the /contact page. Dwi is based in Banjarmasin, Indonesia (WITA / Asia/Makassar, UTC+8).',
-        tags: ['contact', 'booking', 'wita', 'meeting'],
-        isActive: true,
-      },
+      slug: 'how-to-contact-or-book-a-meeting-with-dwi',
+      title: 'How to contact or book a meeting with Dwi',
+      title_en: 'How to contact or book a meeting with Dwi',
+      category: 'availability',
+      content:
+        'Visitors can send a direct message or book a 30-minute meeting on the /contact page. Dwi is based in Banjarmasin, Indonesia (WITA / Asia/Makassar, UTC+8).',
+      content_en:
+        'Visitors can send a direct message or book a 30-minute meeting on the /contact page. Dwi is based in Banjarmasin, Indonesia (WITA / Asia/Makassar, UTC+8).',
+      tags: ['contact', 'booking', 'wita', 'meeting'],
+      is_active: true,
+      source: 'seed',
     },
-    { upsert: true }
+    { onConflict: 'slug', ignoreDuplicates: true }
   );
+  throwIfDbError(kdErr);
 
   const seedProjects = [
     {
@@ -519,12 +531,22 @@ export async function runSeed() {
   ];
 
   for (const item of seedProjects) {
-    const existingProject = await Project.findOne({ slug: item.slug });
+    const { data: existingProject } = await supabase
+      .from('projects')
+      .select('id')
+      .eq('slug', item.slug)
+      .maybeSingle();
     if (existingProject) continue;
 
     const storageKey = `seed/${item.slug}.webp`;
-    let mediaDoc = await Media.findOne({ storageKey });
-    if (!mediaDoc) {
+    const { data: existingMedia } = await supabase
+      .from('media')
+      .select('id')
+      .eq('storage_key', storageKey)
+      .maybeSingle();
+
+    let mediaId = existingMedia?.id;
+    if (!mediaId) {
       const svg = buildMonochromeProjectSvg(
         String(item.order).padStart(2, '0'),
         item.code,
@@ -537,18 +559,24 @@ export async function runSeed() {
         key: storageKey,
         mimeType: 'image/webp',
       });
-      mediaDoc = await Media.create({
-        filename: `${item.slug}.webp`,
-        originalName: `${item.slug}.webp`,
-        mimeType: 'image/webp',
-        sizeBytes: webpBuffer.length,
-        width: 1480,
-        height: 1000,
-        url: stored.url,
-        storageKey: stored.storageKey,
-        provider: localDiskStorage.provider,
-        alt: `${item.title} preview`,
-      });
+      const { data: mediaDoc, error: mErr } = await supabase
+        .from('media')
+        .insert({
+          filename: `${item.slug}.webp`,
+          original_name: `${item.slug}.webp`,
+          mime_type: 'image/webp',
+          size_bytes: webpBuffer.length,
+          width: 1480,
+          height: 1000,
+          url: stored.url,
+          storage_key: stored.storageKey,
+          provider: localDiskStorage.provider,
+          alt: `${item.title} preview`,
+        })
+        .select('id')
+        .single();
+      throwIfDbError(mErr);
+      mediaId = mediaDoc?.id;
     }
 
     const {
@@ -566,22 +594,25 @@ export async function runSeed() {
       featured,
       status,
     } = item;
-    await Project.create({
-      title,
-      slug,
-      summary,
-      content,
-      category,
-      tags,
-      stack,
-      year,
-      role,
-      links,
-      order,
-      featured,
-      status,
-      coverMediaId: mediaDoc._id,
-    });
+    const { error: pErr } = await supabase.from('projects').insert(
+      payloadToSnake({
+        title,
+        slug,
+        summary,
+        content,
+        category,
+        tags,
+        stack,
+        year,
+        role,
+        links,
+        order,
+        featured,
+        status,
+        coverMediaId: mediaId,
+      })
+    );
+    throwIfDbError(pErr);
   }
 
   // Idempotent seed for 6 placeholder 3D assets (2 per category)
@@ -649,15 +680,16 @@ export async function runSeed() {
   ];
 
   for (const asset of seedAssets3D) {
-    await Asset3D.updateOne(
-      { slug: asset.slug },
-      { $setOnInsert: asset },
-      { upsert: true }
-    );
+    const { error } = await supabase
+      .from('assets_3d')
+      .upsert(payloadToSnake(asset), { onConflict: 'slug', ignoreDuplicates: true });
+    throwIfDbError(error);
   }
 
-  // Works & Projects now share the single `projects` collection; clear any legacy `works` docs
-  await Work.deleteMany({});
+  await supabase
+    .from('works')
+    .delete()
+    .neq('id', '00000000-0000-0000-0000-000000000000');
 
   await seedDummyMusic();
 
