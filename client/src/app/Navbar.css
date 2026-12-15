@@ -1,0 +1,236 @@
+.nv-wrap {
+  position: fixed;
+  z-index: 45;
+  top: calc(24px + env(safe-area-inset-top, 0px));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.nv {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  width: auto;
+  max-width: calc(100vw - 16px);
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: auto;
+  background: rgba(250, 250, 250, 0.8);
+  -webkit-backdrop-filter: blur(12px) saturate(1.5);
+  backdrop-filter: blur(12px) saturate(1.5);
+  box-shadow:
+    0 10px 30px -8px rgba(0, 0, 0, 0.18),
+    0 4px 10px -4px rgba(0, 0, 0, 0.08);
+  color: #0a0a0a;
+  will-change: width, transform;
+}
+
+.nv > * {
+  flex: none;
+}
+
+.nv.is-collapsed {
+  cursor: pointer;
+  justify-content: center;
+}
+
+.nv.is-collapsed .nv-logo,
+.nv.is-collapsed .nv-items {
+  pointer-events: none;
+}
+
+.nv.is-hidden-chrome {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.nv:focus-visible {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 3px;
+}
+
+.nv-logo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 8px;
+  color: inherit;
+  text-decoration: none;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+
+.nv-av {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.nv-av img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+}
+
+.nv-items {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 14px;
+}
+
+.nv-item {
+  padding: 6px 12px;
+  font: 500 12px 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5a5a5a;
+  text-decoration: none;
+  transition: color 0.3s;
+}
+
+.nv-item:hover,
+.nv-item:focus-visible,
+.nv-item.is-active {
+  color: #0a0a0a;
+  outline: none;
+}
+
+.nv-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: #0a0a0a;
+  color: #fafafa;
+}
+
+.nv-cta:hover,
+.nv-cta:focus-visible,
+.nv-cta.is-active {
+  color: #ffffff;
+  background: #222222;
+}
+
+.nv-cta svg {
+  transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.nv-cta:hover svg {
+  transform: translate(2px, -2px);
+}
+
+.nv-caret {
+  font-size: 8px;
+  margin-left: 5px;
+}
+
+.nv-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* Submenu Creative rendered outside the pill because the pill uses overflow: hidden */
+.nv-sub {
+  position: fixed;
+  z-index: 46;
+  min-width: 200px;
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow:
+    0 24px 48px -18px rgba(0, 0, 0, 0.3),
+    0 0 0 1px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.3s,
+    transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0.3s;
+  pointer-events: none;
+}
+
+.nv-sub.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  pointer-events: auto;
+}
+
+.nv-sub a {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #222222;
+  text-decoration: none;
+  font: 400 12px 'JetBrains Mono', ui-monospace, monospace;
+}
+
+.nv-sub a:hover,
+.nv-sub a:focus-visible,
+.nv-sub a.is-active {
+  background: #f2f2f2;
+  color: #0a0a0a;
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .nv-wrap {
+    top: calc(12px + env(safe-area-inset-top, 0px));
+  }
+  .nv-logo span:last-child,
+  .nv-caret {
+    display: none;
+  }
+  .nv-logo {
+    padding: 0 6px 0 8px;
+  }
+  .nv-items {
+    padding-right: 8px;
+    gap: 0;
+  }
+  .nv-item {
+    padding: 6px 6px;
+    font-size: clamp(9px, 2.5vw, 11px);
+    letter-spacing: 0.06em;
+  }
+  .nv-cta {
+    display: inline-flex;
+    margin-left: 4px;
+    padding: 5px 10px;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nv-item,
+  .nv-cta svg,
+  .nv-sub {
+    transition: none !important;
+  }
+}

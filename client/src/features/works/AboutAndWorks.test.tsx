@@ -41,6 +41,8 @@ describe('AboutPage', () => {
             openForWork: true,
             availabilityLabel: 'Available',
             bioParagraphs: ['Editorial bio paragraph from API.'],
+            cvUrl: '/cv-dwi.pdf',
+            cvFileName: 'cv-dwi.pdf',
             socials: [],
           },
         };
@@ -85,35 +87,51 @@ describe('AboutPage', () => {
     renderRoute(<AboutPage />, '/about');
 
     expect(await screen.findByText('Editorial bio paragraph from API.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /(Open|Lihat) CV/i })).toHaveAttribute(
+      'href',
+      '/cv-dwi.pdf'
+    );
     expect(await screen.findByText(/Detailed enterprise architecture work\./i)).toBeInTheDocument();
     expect(await screen.findByText(/S1 Teknik Informatika — UNISKA/i)).toBeInTheDocument();
-    expect(await screen.findByText('React')).toBeInTheDocument();
+    expect(
+      screen.getByText(/I continuously explore and adapt to the ever-evolving technology landscape/i)
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/Hover or click any tile to inspect/i)).not.toBeInTheDocument();
+
+    // ToolMesh hover / click shows tool text tooltip
+    const tileBtn = await screen.findByRole('button', { name: /Frontend: React/i });
+    fireEvent.click(tileBtn);
+    expect(screen.getByRole('status')).toHaveTextContent(/React/i);
   });
 });
 
 describe('WorksPage & ProjectDetailPage', () => {
-  it('renders projects and toggles between Grid and List layouts', async () => {
+  it('renders works infinite slider from /api/works', async () => {
     mockedApiRequest.mockResolvedValue({
       data: [
         {
-          _id: 'p1',
+          _id: 'w1',
           title: 'Realtime Ledger',
           slug: 'realtime-ledger',
-          summary: 'Fast ledger engine',
-          category: 'web-app',
-          year: 2026,
+          shortDescription: 'Fast ledger engine',
+          description: 'Fast ledger engine description',
+          category: 'Dashboard',
+          year: '2026',
+          image: { url: 'https://example.com/ledger.webp', alt: 'Ledger' },
+          tone: '#cfcfcf',
           stack: ['React', 'Node.js'],
+          liveUrl: '',
+          repoUrl: '',
+          featured: true,
+          published: true,
+          order: 0,
         },
       ],
     });
 
     renderRoute(<WorksPage />, '/works');
-    expect(await screen.findByText('Realtime Ledger')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /Works \(1\)/i })).toBeInTheDocument();
-
-    const listBtn = screen.getByRole('button', { name: /list/i });
-    fireEvent.click(listBtn);
-    expect(listBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(await screen.findByText('Project 1 of 1: Realtime Ledger')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Selected works' })).toBeInTheDocument();
   });
 
   it('renders project detail case study and next project link', async () => {

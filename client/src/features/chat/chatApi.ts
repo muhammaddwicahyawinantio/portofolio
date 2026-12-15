@@ -17,10 +17,23 @@ export function getChatSessionId() {
   }
 }
 
+export interface ChatKnowledgeSource {
+  id: string;
+  title: string;
+  category: string;
+}
+
+export interface ChatMetaPayload {
+  sessionId: string;
+  usedKnowledge: boolean;
+  sources: ChatKnowledgeSource[];
+}
+
 export interface StreamChatOptions {
   message: string;
   history?: Array<{ role: string; content: string }>;
-  onMeta?: (data: any) => void;
+  lang?: 'en' | 'id';
+  onMeta?: (data: ChatMetaPayload) => void;
   onToken?: (text: string) => void;
   onDone?: (data: any) => void;
   onError?: (msg: string) => void;
@@ -30,6 +43,7 @@ export interface StreamChatOptions {
 export async function streamChatMessage({
   message,
   history = [],
+  lang = 'en',
   onMeta,
   onToken,
   onDone,
@@ -46,6 +60,7 @@ export async function streamChatMessage({
       sessionId: getChatSessionId(),
       message,
       history: history.slice(-6),
+      lang,
     }),
     signal,
   });

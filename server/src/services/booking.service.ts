@@ -127,12 +127,25 @@ export async function getAvailableSlots(dateStr: string) {
 }
 
 export async function createBooking(payload: {
-  start: string;
+  start?: string | null;
   visitorTimezone: string;
   name: string;
   email: string;
   topic: string;
 }) {
+  if (!payload.start) {
+    const inquiry = await Booking.create({
+      start: null,
+      end: null,
+      visitorTimezone: payload.visitorTimezone,
+      name: payload.name,
+      email: payload.email,
+      topic: payload.topic,
+      status: 'pending',
+    });
+    return inquiry.toObject();
+  }
+
   const config = await getAvailabilityConfig();
   const zone = config.timezone || 'Asia/Makassar';
 
@@ -181,13 +194,20 @@ export async function listBookings(query: BookingListQuery = {}) {
   const { page, limit, skip } = parsePagination(query);
   const filter: Record<string, any> = {};
 
-  if (query.status && query.status !== 'all') {
+  if (typeof query.status === 'string' && query.status && query.status !== 'all') {
     filter.status = query.status;
   }
-  if (query.from || query.to) {
-    filter.start = {};
-    if (query.from) filter.start.$gte = new Date(query.from);
-    if (query.to) filter.start.$lte = new Date(query.to);
+  if (typeof query.from === 'string' || typeof query.to === 'string') {
+    const range: Record<string, Date> = {};
+    if (typeof query.from === 'string' && query.from) {
+      const fromDate = new Date(query.from);
+      if (!Number.isNaN(fromDate.getTime())) range.$gte = fromDate;
+    }
+    if (typeof query.to === 'string' && query.to) {
+      const toDate = new Date(query.to);
+      if (!Number.isNaN(toDate.getTime())) range.$lte = toDate;
+    }
+    if (Object.keys(range).length > 0) filter.start = range;
   }
 
   const [items, total] = await Promise.all([

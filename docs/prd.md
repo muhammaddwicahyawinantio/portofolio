@@ -57,7 +57,7 @@ Kompas penilaian Awwwards: **Design 40% · Usability 30% · Creativity 20% · Co
 ### In-Scope (v1.0)
 - **Public routes:** `/`, `/about`, `/works`, `/works/:slug`, `/contact`, `/creative/game`, `/creative/3d`, `*` (404).
 - **Global UX:** Sticky navbar dengan dropdown `Creative`, page transition wipe monokrom, Lenis smooth scroll tersinkronisasi dengan GSAP ScrollTrigger, custom cursor (desktop pointer fine), floating AI chatbot widget di semua halaman publik, dukungan `prefers-reduced-motion`.
-- **Interactive features:** 3D MacBook hero + scroll zoom, horizontal parallax projects track, filter & grid/list toggle di `/works`, contact form, booking meeting (WITA, anti double-booking, email + `.ics`), 1-bit canvas mini-game (`Vector Dodge`), 3D Three.js playground (`Sculpt Study`), AI chatbot SSE streaming.
+- **Interactive features:** 3D MacBook hero + scroll zoom, horizontal parallax projects track, filter & infinite slider di `/works`, contact form, booking meeting (WITA, anti double-booking, email + `.ics`), 3 interactive games di `/game` (`Sniper Scope` 2D canvas + `Studio Run` & `The Brave Knight` berbasis Rive WebGL2 dengan download progress & fullscreen), 3D Three.js playground (`/3d`), AI chatbot SSE streaming.
 - **Admin Dashboard (`/admin`):** Auth JWT httpOnly cookie + full CRUD untuk 12 modul (`Overview`, `Projects`, `Experience`, `Education`, `Skills`, `Profile/Settings`, `Creative`, `Messages`, `Bookings`, `Availability`, `Chatbot Knowledge & Logs`, `Media Library`).
 - **SEO & Perf:** Meta/OG per halaman, JSON-LD `Person`, `sitemap.xml`, prerender route publik di Phase 8, lazy-load 3D & game.
 
@@ -91,10 +91,10 @@ Kompas penilaian Awwwards: **Design 40% · Usability 30% · Creativity 20% · Co
   - *AC:* Data dari `GET /api/experiences`, `GET /api/education`, `GET /api/skills`; mendukung navigasi keyboard penuh.
 
 ### 5.3 Works (`/works`) & Project Detail (`/works/:slug`)
-- **US-08 Arsip Karya:** Saya dapat memfilter proyek berdasarkan kategori (`All`, `Web App`, `Landing`, `3D`, `Dashboard`, dll.) dan beralih antara tampilan `Grid` (asymmetric 2-col masonry) dan `List`.
-  - *AC:* Data dari `GET /api/projects`; jumlah proyek `(N)` dinamis sesuai data published; hover pada kartu menampilkan scale-in gambar + nudge judul + custom cursor `VIEW` (desktop).
-- **US-09 Detail Proyek:** Saat mengklik proyek, halaman bertransisi ke `/works/:slug` yang menampilkan cover hero, metadata (tahun, role, stack, kategori), tautan Live & Repo, narasi case study, galeri gambar, dan navigasi ke proyek berikutnya.
-  - *AC:* Data dari `GET /api/projects/:slug`; jika slug tidak ditemukan tampilkan state 404 yang rapi; meta OG & `<title>` diperbarui dinamis.
+- **US-08 Infinite Vertical Slider + Minimap:** Di `/works`, saya melihat slider vertikal fullscreen infinite dengan gutter putih 20px, parallax gambar, dan minimap fixed kanan-bawah (jendela thumbnail + jendela info: nomor, judul, kategori, tahun, deskripsi singkat).
+  - *AC:* Data dari `GET /api/works`; mendukung wheel, pointer drag (mouse/touch + momentum), keyboard (`↑`/`↓`/`PageUp`/`PageDown`), auto-snap idle, `prefers-reduced-motion`, dan `aria-live` `"Project X of N"`.
+- **US-09 Detail Proyek Overlay (`/works/:slug`):** Saat mengklik panel aktif (atau mengakses `/works/:slug`), overlay slide-up terbuka menampilkan kategori, tahun, judul, deskripsi, stack chips, gambar, dan tautan Live/Repo (disembunyikan jika kosong).
+  - *AC:* Data dari `GET /api/works/:slug` atau state slider; `Escape` / tombol Close menutup overlay dan mengembalikan fokus ke panel pemicu.
 
 ### 5.4 Contact & Booking (`/contact`)
 - **US-10 Kirim Pesan:** Saya dapat memilih tab `Send message`, mengisi nama, email, subjek, dan pesan, lalu mengirimnya ke admin.
@@ -105,7 +105,7 @@ Kompas penilaian Awwwards: **Design 40% · Usability 30% · Creativity 20% · Co
 ### 5.5 Creative (`/creative/game` & `/creative/3d`)
 - **US-12 Dropdown Creative:** Klik `Creative ▾` di navbar membuka menu dengan 2 item: `Game (/creative/game)` dan `3D (/creative/3d)`.
   - *AC:* Mendukung keyboard (`Escape`, `ArrowDown/Up`, `Tab`), click-outside, dan `aria-expanded`.
-- **US-13 Mini Game (`/creative/game`):** Bermain `Vector Dodge` berbasis vanilla JS `<canvas>` 2D, 60fps, kontrol keyboard (`←/→`, `Space`, `R`) + tombol touch di mobile, skor & high score tersimpan di `localStorage`, tombol keluar `← Creative`.
+- **US-13 Interactive Games (`/game`):** Memilih dan memainkan 3 game interaktif (`Sniper Scope` canvas 2D full-color + Web Audio, `Studio Run` Rive WebGL2 `/rive-game/studio-run.riv`, dan `The Brave Knight` Rive WebGL2 `/rive-game/the-brave-knight.riv`) lengkap dengan thumbnail 16:9, filter genre (`?tab=`), deep-link (`?play=`), indikator loading saat mengunduh aset `.riv`, caching multi-layer (`Memory` + `CacheStorage`), dan tombol `Fullscreen`.
   - *AC:* Lazy-loaded; animasi berhenti saat unmount atau tab tidak aktif.
 - **US-14 3D Playground (`/creative/3d`):** Berinteraksi dengan objek 3D monokrom Three.js (drag to rotate / orbit terbatas), HUD sudut (FPS, toggle kualitas `LOW`/`HIGH`), tombol keluar `← Creative`.
   - *AC:* Lazy-loaded; WebGL resources di-dispose saat unmount; fallback statis + pesan informatif bila WebGL tidak tersedia.

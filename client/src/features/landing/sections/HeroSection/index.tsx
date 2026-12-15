@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import HelixRibbonHero, { type HelixProject } from '../../../../components/ui/helix-ribbon-hero.js';
 import { ScrollTrigger, useGSAP } from '../../../../lib/gsap.js';
 import { useReducedMotion } from '../../../../lib/reducedMotion.js';
+import { getLocalized } from '../../../../lib/i18n.js';
 import { useChromeVisibility } from '../../../../app/chromeContext.js';
 import { MACBOOK_INTRO } from '../../../../constants/motion.js';
 import type { Profile, ProjectItem } from '../../../../types/domain.ts';
@@ -24,7 +26,7 @@ const FALLBACK_HELIX_IMAGES = [
 const HERO_NAV_LINKS = [
   { label: 'Works', href: '/works' },
   { label: 'About', href: '/about' },
-  { label: 'Creative', href: '/creative/3d' },
+  { label: 'Creative', href: '/3d' },
   { label: 'Contact', href: '/contact' },
 ];
 
@@ -34,6 +36,7 @@ export interface HeroSectionProps {
 }
 
 export function HeroSection({ profile, projects = [] }: HeroSectionProps) {
+  const { t, i18n } = useTranslation();
   const wrapperRef = useRef<HTMLDivElement | null>(null);
   const { setChromeVisible } = useChromeVisibility();
   const reducedMotion = useReducedMotion();
@@ -76,7 +79,7 @@ export function HeroSection({ profile, projects = [] }: HeroSectionProps) {
       src:
         project.cover?.url ||
         FALLBACK_HELIX_IMAGES[index % FALLBACK_HELIX_IMAGES.length],
-      title: project.title,
+      title: getLocalized(project.title, i18n.language),
     }));
 
     if (mapped.length >= 12) return mapped;
@@ -89,17 +92,14 @@ export function HeroSection({ profile, projects = [] }: HeroSectionProps) {
       });
     }
     return padded;
-  }, [projects]);
+  }, [projects, i18n.language]);
 
   const portraitUrl =
     profile?.heroImage?.url ||
     profile?.avatar?.url ||
     'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=640&q=80';
 
-  const bioText =
-    profile?.bioShort ||
-    profile?.subheadline ||
-    'M. Dwi Cahya Winantio is a full-stack developer based in Banjarmasin building precision web applications, APIs, and motion-driven interfaces.';
+  const bioText = t('home.hero.bio');
 
   return (
     <div
@@ -113,9 +113,11 @@ export function HeroSection({ profile, projects = [] }: HeroSectionProps) {
     >
       <HelixRibbonHero
         heroOnly
-        screens={1}
-        greeting="Hey, I'm"
-        name="M. Dwi Cahya"
+        screens={1.4}
+        headlineScale={0.9}
+        typewriterBio
+        greeting={t('home.hero.greeting')}
+        name="M. DWI CAHYA WINANTIO"
         portrait={portraitUrl}
         portraitAlt={profile?.heroImage?.alt || profile?.fullName || 'M. Dwi Cahya Winantio'}
         projects={helixProjects}
@@ -123,10 +125,12 @@ export function HeroSection({ profile, projects = [] }: HeroSectionProps) {
         brandLogo="/logo.webp"
         showNav={false}
         links={HERO_NAV_LINKS}
-        cta={{ label: 'Book a call', href: '/contact?tab=booking' }}
-        count="( Selected Works )"
+        cta={{ label: t('home.hero.cta'), href: '/contact?tab=booking' }}
+        secondaryCta={{ label: t('home.hero.secondaryCta'), href: '/works' }}
+        cvCta={profile?.cvUrl ? { label: t('home.hero.openCv'), href: profile.cvUrl } : null}
+        count={t('home.hero.count')}
         bio={bioText}
-        scrollHint="Scroll down"
+        scrollHint={t('home.hero.scrollHint')}
         background="#FAFAFA"
         foreground="#0A0A0A"
       />

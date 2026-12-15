@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 const educationSchema = new mongoose.Schema(
   {
     institution: { type: String, required: true, trim: true },
-    title: { type: String, required: true, trim: true },
+    title: { type: mongoose.Schema.Types.Mixed, required: true },
     kind: {
       type: String,
       required: true,
@@ -11,7 +11,7 @@ const educationSchema = new mongoose.Schema(
       default: 'degree',
     },
     periodLabel: { type: String, required: true, trim: true },
-    description: { type: String, default: '', maxlength: 500 },
+    description: { type: mongoose.Schema.Types.Mixed, default: '' },
     order: { type: Number, required: true, default: 0 },
     status: { type: String, required: true, enum: ['draft', 'published'], default: 'published' },
   },

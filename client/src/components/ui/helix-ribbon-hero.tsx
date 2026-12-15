@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 
 /**
  * HelixRibbonHero — a portfolio hero on a flat colour field. The name lands
@@ -40,7 +40,10 @@ export interface HelixRibbonHeroProps {
   brandLogo?: string;
   showNav?: boolean;
   links?: { label: string; href: string }[];
+  /** CTA buttons. */
   cta?: { label: string; href: string };
+  secondaryCta?: { label: string; href: string };
+  cvCta?: { label: string; href: string } | null;
   /** Small label beside the headline. */
   count?: string;
   bio?: string;
@@ -54,6 +57,16 @@ export interface HelixRibbonHeroProps {
   fontHref?: string | null;
   /** When true, renders only the opening hero & split-apart scroll exit (omits helix ribbon & closing grid). */
   heroOnly?: boolean;
+  /** Optional scale multiplier for headline & portrait (default 1). */
+  headlineScale?: number;
+  /** Scroll-driven typewriter animation for bio before headline splits apart. */
+  typewriterBio?: boolean;
+  /** Top-right editorial motto. */
+  editorialMotto?: string;
+  /** Upper-right editorial subcopy beside the portrait. */
+  editorialAside?: string;
+  /** Bottom-left editorial index label. */
+  sectionIndex?: string;
   className?: string;
 }
 
@@ -117,7 +130,7 @@ const DEFAULT_PROJECTS: HelixProject[] = [
 const DEFAULT_LINKS = [
   { label: "Works", href: "/works" },
   { label: "About", href: "/about" },
-  { label: "Creative", href: "/creative/3d" },
+  { label: "Creative", href: "/3d" },
   { label: "Contact", href: "/contact" },
 ];
 
@@ -194,23 +207,52 @@ const CSS = [
   ".hrh-scene{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-screw,.hrh-group{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d}",
   ".hrh-slice{position:absolute;left:0;top:0;transform-origin:0 0;background-repeat:no-repeat;backface-visibility:hidden;filter:grayscale(100%)}",
-  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,'Inter Tight',Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.005em;text-transform:uppercase}",
+  ".hrh-line{position:absolute;left:0;top:0;white-space:nowrap;font-family:Anton,'Inter Tight',Impact,'Arial Narrow',sans-serif;font-weight:400;line-height:1;letter-spacing:-0.01em;text-transform:uppercase;z-index:2}",
+  ".hrh-line-stack{display:flex;flex-direction:column;line-height:0.94}",
+  ".hrh-line-eyebrow{font-style:italic;letter-spacing:0.01em}",
   ".hrh-ch{display:inline-block}",
-  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;background:#141414}",
+  ".hrh-port{position:absolute;left:0;top:0;overflow:hidden;z-index:1;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,#000 66%,transparent 100%);mask-image:linear-gradient(to bottom,#000 66%,transparent 100%)}",
   ".hrh-root:not([data-ready=true]) .hrh-view,.hrh-root:not([data-ready=true]) .hrh-count,.hrh-root:not([data-ready=true]) .hrh-fade{visibility:hidden}",
   ".hrh-root[data-ready=true] .hrh-ch{animation:hrh-rise .7s cubic-bezier(.2,.75,.2,1) both}",
   ".hrh-root[data-ready=true] .hrh-port{animation:hrh-port .8s cubic-bezier(.2,.75,.2,1) .32s both}",
-  ".hrh-port img{width:100%;height:100%;object-fit:cover}",
+  ".hrh-port img{width:100%;height:100%;object-fit:cover;object-position:center top;filter:grayscale(100%) contrast(1.08)}",
   ".hrh-root[data-ready=true] .hrh-fade{animation:hrh-fade .7s ease-out .55s both}",
+  ".hrh-ed-bg{position:absolute;inset:0;pointer-events:none;z-index:0;overflow:hidden}",
+  ".hrh-geo{position:absolute;border-radius:9999px;background:radial-gradient(circle at 35% 35%,rgba(10,10,10,0.065),rgba(10,10,10,0.015) 65%,transparent 75%)}",
+  ".hrh-geo-tl{width:clamp(220px,30vw,440px);height:clamp(220px,30vw,440px);left:-8%;top:-12%}",
+  ".hrh-geo-c{width:clamp(280px,36vw,520px);height:clamp(280px,36vw,520px);left:54%;top:48%;transform:translate(-50%,-50%)}",
+  ".hrh-star{position:absolute;left:clamp(13px,3.2vw,48px);top:42%;transform:translate(-50%,-50%);color:var(--hrh-fg);opacity:.85}",
+  ".hrh-dots{position:absolute;right:clamp(12px,2.2vw,32px);top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:10px}",
+  ".hrh-dots-line{width:1px;height:28px;background:rgba(10,10,10,0.18)}",
+  ".hrh-dot{width:5px;height:5px;border-radius:9999px;border:1px solid rgba(10,10,10,0.45)}",
+  ".hrh-dot.is-on{background:var(--hrh-fg);border-color:var(--hrh-fg)}",
+  ".hrh-ed-top{position:absolute;left:0;right:0;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(18px,2.4vw,30px) clamp(20px,3.5vw,56px);font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--hrh-fg)}",
+  ".hrh-ed-top-l{display:flex;align-items:center;gap:16px}",
+  ".hrh-ed-rule{display:inline-block;width:clamp(40px,8vw,120px);height:1px;background:rgba(10,10,10,0.18)}",
+  ".hrh-ed-aside{position:absolute;right:clamp(24px,5vw,84px);top:clamp(96px,18vh,180px);z-index:4;max-width:290px;display:flex;align-items:flex-start;gap:14px;font-size:clamp(13.5px,1.05vw,15.5px);line-height:1.5;color:#4A4A4A}",
+  ".hrh-ed-aside-line{width:28px;height:1px;background:rgba(10,10,10,0.35);margin-top:9px;flex-shrink:0}",
+  ".hrh-ed-aside strong{display:block;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--hrh-fg);margin-bottom:5px}",
   ".hrh-nav{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:var(--hrh-g);padding-top:calc(var(--hrh-g) * .7);padding-bottom:calc(var(--hrh-g) * .7);background:var(--hrh-bg);font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1}",
   ".hrh-nav a{color:inherit;text-decoration:none;display:inline-flex;align-items:center;gap:4px}",
   ".hrh-nav a:hover{opacity:.7}",
   ".hrh-links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:.7em;white-space:nowrap}",
   ".hrh-links span{opacity:.75}",
-  ".hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:var(--hrh-g)}",
-  ".hrh-bio{margin:0;max-width:24em;font-size:clamp(14px,1.3vw,19px);font-weight:600;line-height:1.22;letter-spacing:-0.01em}",
-  ".hrh-hint{font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
-  ".hrh-count{position:absolute;left:0;top:0;z-index:3;font-size:13px;font-weight:700;letter-spacing:.02em;text-transform:uppercase;line-height:1;white-space:nowrap}",
+  ".hrh-foot{position:absolute;left:0;right:0;bottom:0;z-index:4;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:20px;padding:clamp(18px,2.4vw,30px) clamp(20px,3.5vw,56px)}",
+  ".hrh-bio-wrap{display:flex;flex-direction:column;gap:14px;max-width:38em}",
+  ".hrh-bio-row{display:flex;align-items:stretch;gap:12px}",
+  ".hrh-bio-bar{width:2px;background:var(--hrh-fg);flex-shrink:0;opacity:.85}",
+  ".hrh-bio{margin:0;font-size:clamp(13.5px,1.15vw,16.5px);font-weight:500;line-height:1.5;letter-spacing:-0.01em;color:#4A4A4A}",
+  ".hrh-ctas{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding-top:2px}",
+  ".hrh-cta-primary{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:9999px;background:var(--hrh-fg);color:var(--hrh-bg);text-decoration:none;font-size:12.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:transform .2s cubic-bezier(.16,1,.3,1),opacity .2s}",
+  ".hrh-cta-primary:hover{transform:translateY(-1px);opacity:.9}",
+  ".hrh-cta-secondary{display:inline-flex;align-items:center;gap:10px;color:var(--hrh-fg);text-decoration:none;font-size:12.5px;font-weight:600;letter-spacing:.01em;white-space:nowrap;transition:opacity .2s}",
+  ".hrh-cta-secondary:hover{opacity:.72}",
+  ".hrh-cta-play{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:9999px;border:1px solid rgba(10,10,10,0.28);background:rgba(255,255,255,0.75);color:var(--hrh-fg);flex-shrink:0}",
+  ".hrh-ed-idx{display:flex;align-items:center;gap:14px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:.12em;color:var(--hrh-fg)}",
+  ".hrh-caret{display:inline-block;width:2px;height:1em;margin-left:3px;vertical-align:-0.12em;background:currentColor;animation:hrh-blink .85s steps(2,end) infinite}",
+  ".hrh-scroll-pill{display:inline-flex;align-items:center;gap:10px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}",
+  ".hrh-scroll-icon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:32px;border-radius:9999px;border:1.5px solid var(--hrh-fg)}",
+  ".hrh-count{position:absolute;left:0;top:0;z-index:3;display:inline-flex;align-items:center;gap:7px;font-family:'JetBrains Mono',ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;line-height:1;white-space:nowrap;color:var(--hrh-fg)}",
   ".hrh-grid{position:absolute;inset:0;z-index:5;pointer-events:none}",
   ".hrh-card{position:absolute;left:0;top:0;opacity:0}",
   ".hrh-card-img{position:relative;overflow:hidden;background:#141414}",
@@ -219,7 +261,9 @@ const CSS = [
   "@keyframes hrh-rise{from{transform:translateY(60%);filter:blur(12px);opacity:0}60%{opacity:1}to{transform:none;filter:blur(0);opacity:1}}",
   "@keyframes hrh-port{from{clip-path:inset(0 0 100% 0);filter:blur(8px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}",
   "@keyframes hrh-fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}",
-  "@media (max-width:719px){.hrh-links{display:none}}",
+  "@keyframes hrh-blink{50%{opacity:0}}",
+  "@media (max-width:899px){.hrh-ed-aside,.hrh-dots,.hrh-ed-idx{display:none}.hrh-foot{grid-template-columns:1fr;justify-items:start;gap:16px}.hrh-scroll-pill{justify-self:start;flex-direction:row;gap:8px;padding-top:2px}}",
+  "@media (max-width:719px){.hrh-links,.hrh-star,.hrh-ed-top-r{display:none}.hrh-ed-top{font-size:10px}.hrh-ed-rule{display:none}.hrh-count{font-size:10px;letter-spacing:.1em}.hrh-line-stack{text-align:center;align-items:center}.hrh-foot{padding:14px 16px;gap:10px}.hrh-bio-wrap{gap:10px;width:100%}.hrh-bio{font-size:12px;line-height:1.38}.hrh-ctas{flex-wrap:nowrap;justify-content:flex-start;gap:8px;width:100%}.hrh-cta-primary{padding:7px 12px;font-size:11px;gap:5px}.hrh-cta-secondary{font-size:11px;gap:5px}.hrh-cta-play{width:26px;height:26px}}",
   "@media (prefers-reduced-motion:reduce){.hrh-root[data-ready=true] .hrh-ch,.hrh-root[data-ready=true] .hrh-port,.hrh-root[data-ready=true] .hrh-fade{animation:none}}",
 ].join("\n");
 
@@ -246,6 +290,8 @@ export default function HelixRibbonHero({
   showNav = true,
   links = DEFAULT_LINKS,
   cta = { label: "Book a call", href: "/contact?tab=booking" },
+  secondaryCta = { label: "View My Work", href: "/works" },
+  cvCta = null,
   count = "( Selected Works )",
   bio = "M. Dwi Cahya Winantio is a full-stack developer based in Banjarmasin building precision web applications, APIs, and motion-driven interfaces.",
   scrollHint = "Scroll down",
@@ -254,6 +300,10 @@ export default function HelixRibbonHero({
   autoPlay = false,
   fontHref = FONT_HREF,
   heroOnly = false,
+  headlineScale = 1,
+  typewriterBio = false,
+  editorialMotto = "BUILD · DESIGN · INNOVATE",
+  editorialAside = "A Full Stack Developer focused on building modern web applications, scalable systems, and seamless user experiences.",
   className,
 }: HelixRibbonHeroProps) {
   const rootRef = React.useRef<HTMLElement | null>(null);
@@ -266,6 +316,10 @@ export default function HelixRibbonHero({
   const portRef = React.useRef<HTMLDivElement | null>(null);
   const countRef = React.useRef<HTMLDivElement | null>(null);
   const footRef = React.useRef<HTMLDivElement | null>(null);
+  const asideRef = React.useRef<HTMLDivElement | null>(null);
+  const topMetaRef = React.useRef<HTMLDivElement | null>(null);
+  const bioTextRef = React.useRef<HTMLSpanElement | null>(null);
+  const caretRef = React.useRef<HTMLSpanElement | null>(null);
   const gridRef = React.useRef<HTMLDivElement | null>(null);
 
   // The ribbon's lower end leaves the screen last, while the grid lands, so
@@ -274,6 +328,9 @@ export default function HelixRibbonHero({
   const tiles = projects.slice(0, 6);
   const [ready, setReady] = React.useState(false);
   const [reduced] = React.useState(() => prefersReduced());
+  const [isMobile, setIsMobile] = React.useState(() =>
+    typeof window !== "undefined" ? window.innerWidth < 720 : false
+  );
 
   // Lay out once the faces are in (or after 2.5 s without them), so the
   // headline is measured once and its intro plays once.
@@ -356,6 +413,7 @@ export default function HelixRibbonHero({
 
     let cur = 0;
     let goal = 0;
+    let lastTyped = -1;
     const shade = new Float32Array(slices.length).fill(-1);
 
     const draw = (force?: boolean) => {
@@ -363,11 +421,24 @@ export default function HelixRibbonHero({
       const { W, H } = L;
       if (!W) return;
       const calm = reduced;
+      const gatedType = heroOnly && typewriterBio && !calm;
+
+      if (gatedType && bioTextRef.current) {
+        const typeP = seg(p, 0.02, 0.54);
+        const nextLen = Math.floor(typeP * bio.length);
+        if (nextLen !== lastTyped) {
+          lastTyped = nextLen;
+          bioTextRef.current.textContent = bio.slice(0, nextLen);
+          if (caretRef.current) {
+            caretRef.current.style.opacity = nextLen < bio.length ? "1" : "0";
+          }
+        }
+      }
 
       // headline + chrome
       const hd = heroOnly
         ? (() => {
-            const t = easeInOut(seg(p, 0.06, 0.92));
+            const t = easeInOut(seg(p, gatedType ? 0.54 : 0.06, gatedType ? 0.99 : 0.96));
             return { l1: t, l2: -t, gone: t >= 1 };
           })()
         : headline(p);
@@ -387,12 +458,27 @@ export default function HelixRibbonHero({
       setHead(l2, calm ? 0 : hd.l2 * shift);
       const bioT = calm
         ? 1 - out
-        : seg(p, heroOnly ? 0 : PHASE.bio[0], heroOnly ? 0.35 : PHASE.bio[1]);
+        : seg(
+            p,
+            heroOnly ? (gatedType ? 0.62 : 0) : PHASE.bio[0],
+            heroOnly ? (gatedType ? 0.78 : 0.35) : PHASE.bio[1]
+          );
       foot.style.opacity = String(1 - bioT);
       foot.style.transform = "translateY(" + px(bioT * 40) + ")";
+      if (asideRef.current) {
+        asideRef.current.style.opacity = String(1 - bioT);
+        asideRef.current.style.transform = "translateY(" + px(-bioT * 24) + ")";
+      }
+      if (topMetaRef.current) {
+        topMetaRef.current.style.opacity = String(1 - bioT);
+      }
       const cT = calm
         ? 1 - out
-        : seg(p, heroOnly ? 0.05 : PHASE.split[0], heroOnly ? 0.42 : PHASE.split[0] + 0.08);
+        : seg(
+            p,
+            heroOnly ? (gatedType ? 0.58 : 0.05) : PHASE.split[0],
+            heroOnly ? (gatedType ? 0.74 : 0.42) : PHASE.split[0] + 0.08
+          );
       countEl.style.opacity = String(1 - cT);
       countEl.style.transform = "translateX(" + px(-cT * 30) + ")";
 
@@ -515,6 +601,7 @@ export default function HelixRibbonHero({
       L.W = W;
       L.H = H;
       const mobile = W < 720;
+      setIsMobile(mobile);
       const g = parseFloat(getComputedStyle(foot).paddingLeft) || 24;
       L.g = g;
 
@@ -557,51 +644,66 @@ export default function HelixRibbonHero({
           (back ? " translateX(" + px(sw + 2) + ") rotateY(180deg)" : "");
       }
 
-      // headline
+      // headline — Bold Editorial lockup: oversized name + overlapping B&W portrait
       L.zHead = -L.R * 0.45;
       const s = L.persp / (L.persp - L.zHead);
       l1.style.fontSize = "100px";
       l2.style.fontSize = "100px";
-      const w1 = l1.offsetWidth;
       const w2 = l2.offsetWidth;
       const cap = 0.86;
       const base = 0.925;
-      const lead1 = l1.querySelector("[data-lead]") as HTMLElement | null;
-      const o2 = lead1 ? lead1.offsetWidth / 100 : 0.5;
-      const pw = cap * 0.8;
-      const gap = 0.06;
-      const lg = cap * 0.1;
-      const bw = Math.max(w1 / 100 + gap + pw, o2 + w2 / 100);
-      const bh = cap * 2 + lg;
-      const f = Math.min(
-        ((mobile ? 0.9 : 0.8) * W) / bw,
-        ((mobile ? 0.36 : 0.47) * H) / bh
-      );
-      const capH = cap * f;
-      const left = -(bw * f) / 2 + (mobile ? 0 : W * 0.015);
-      const topY = H * (mobile ? -0.08 : -0.06) - (bh * f) / 2;
-      const place = (el: HTMLElement, x: number, capTop: number) => {
-        el.style.fontSize = px(f / s);
-        el.dataset.x = String(x / s);
-        el.dataset.y = String((capTop - base * f + capH) / s);
-      };
-      place(l1, left, topY);
-      place(l2, left + o2 * f, topY + capH + lg * f);
+      const nameUnits = Math.max(w2 / 100, 3.5);
+      const eyebrowScale = mobile ? 0.44 : 0.48;
+      const lg = cap * (mobile ? 0.06 : 0.08);
+      const nameLines = mobile && name.trim().includes(" ") ? 2 : 1;
+      const bh = cap * (nameLines + eyebrowScale) + lg;
+      const f =
+        Math.min(
+          ((mobile ? 0.88 : 0.68) * W) / nameUnits,
+          ((mobile ? 0.28 : 0.32) * H) / bh
+        ) * headlineScale;
+      const f1 = f * eyebrowScale;
+      const capH1 = cap * f1;
+      const capH2 = cap * f * (nameLines === 2 ? 1.94 : 1);
+      const totalW = nameUnits * f;
+      const left = -totalW / 2;
+      // Portrait integrated into the headline composition:
+      // on mobile: portrait centered above, headline below; on desktop: overlapping middle-right
+      const portH = mobile
+        ? Math.min(H * 0.22, W * 0.44)
+        : cap * f * 2.95;
+      const portW = portH * 0.76;
+      const mobileGap = Math.max(10, H * 0.015);
+      const mobileHeadH = capH1 + lg * f + capH2;
+      const mobileBlockH = portH + mobileGap + mobileHeadH + 22;
+      const topY = mobile
+        ? -H * 0.14 - mobileBlockH / 2 + portH + mobileGap
+        : H * 0.02 - mobileHeadH / 2;
+
+      l1.style.fontSize = px(f1 / s);
+      l1.dataset.x = String(mobile ? -l1.offsetWidth / 2 : left / s);
+      l1.dataset.y = String((topY - base * f1 + capH1) / s);
+
+      const y2Top = topY + capH1 + lg * f;
+      l2.style.fontSize = px(f / s);
+      l2.dataset.x = String(mobile ? -l2.offsetWidth / 2 : left / s);
+      l2.dataset.y = String((y2Top - base * f + cap * f) / s);
+
       L.l1x = left;
-      L.l2x = left + o2 * f;
-      port.style.width = px((pw * f) / s);
-      port.style.height = px(capH / s);
-      port.dataset.x = String((left + (w1 / 100 + gap) * f) / s);
-      port.dataset.y = String(topY / s);
-      const ch = countEl.offsetHeight;
-      const baseline2 = topY + capH * 2 + lg * f;
-      if (mobile) {
-        countEl.style.left = px(W / 2 + left);
-        countEl.style.top = px(H / 2 + baseline2 + 22);
-      } else {
-        countEl.style.left = px(W / 2 + left);
-        countEl.style.top = px(H / 2 + baseline2 - ch);
-      }
+      L.l2x = left;
+
+      const portX = mobile ? -portW / 2 : left + totalW * 0.43;
+      const portY = mobile ? topY - mobileGap - portH : y2Top - portH * 0.52;
+      port.style.width = px(portW / s);
+      port.style.height = px(portH / s);
+      port.dataset.x = String(portX / s);
+      port.dataset.y = String(portY / s);
+
+      const baseline2 = y2Top + capH2;
+      countEl.style.left = px(
+        mobile ? W / 2 - countEl.offsetWidth / 2 : W / 2 + left
+      );
+      countEl.style.top = px(H / 2 + baseline2 + (mobile ? 12 : 20));
 
       // grid
       const cols = mobile ? 2 : 3;
@@ -686,14 +788,22 @@ export default function HelixRibbonHero({
     window.addEventListener("touchstart", onUser, { passive: true });
     window.addEventListener("keydown", onUser);
     window.addEventListener("scroll", onScroll, { passive: true });
+    let disposed = false;
     const ro = new ResizeObserver(() => layout());
     ro.observe(stage);
     layout();
+    document.fonts?.ready?.then(() => {
+      if (!disposed) {
+        layout();
+        draw(true);
+      }
+    });
     cur = auto ? 0 : target();
     draw(true);
     root.setAttribute("data-ready", "true");
     raf = requestAnimationFrame(tick);
     return () => {
+      disposed = true;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io?.disconnect();
@@ -702,7 +812,7 @@ export default function HelixRibbonHero({
       window.removeEventListener("keydown", onUser);
       window.removeEventListener("scroll", onScroll);
     };
-  }, [ready, reduced, autoPlay, heroOnly, greeting, name, ribbon.length, tiles.length]);
+  }, [ready, reduced, autoPlay, heroOnly, headlineScale, typewriterBio, bio, greeting, name, ribbon.length, tiles.length]);
 
   const letters = (text: string, delay0: number) =>
     Array.from(text).map((c, i) => (
@@ -720,6 +830,10 @@ export default function HelixRibbonHero({
     ));
   const firstWord = greeting.split(" ")[0];
   const restWords = greeting.slice(firstWord.length);
+  const nameTokens = name.trim().split(/\s+/);
+  const splitMobileName = isMobile && nameTokens.length > 1;
+  const nameLine1 = splitMobileName ? nameTokens.slice(0, -1).join(" ") : name;
+  const nameLine2 = splitMobileName ? nameTokens[nameTokens.length - 1]! : "";
 
   return (
     <section
@@ -735,11 +849,44 @@ export default function HelixRibbonHero({
       {fontHref && <link rel="stylesheet" href={fontHref} />}
       <style>{CSS}</style>
       <div ref={stageRef} className="hrh-stage" style={{ height, width: "100%" }}>
+        {/* Editorial geometric monochrome fields & margin markers */}
+        <div className="hrh-ed-bg" aria-hidden="true">
+          <div className="hrh-geo hrh-geo-tl" />
+          <div className="hrh-geo hrh-geo-c" />
+          <svg
+            className="hrh-star"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            <path d="M12 0L14.2 9.8L24 12L14.2 14.2L12 24L9.8 14.2L0 12L9.8 9.8Z" />
+          </svg>
+          <div className="hrh-dots">
+            <span className="hrh-dots-line" />
+            <span className="hrh-dot is-on" />
+            <span className="hrh-dot" />
+            <span className="hrh-dot" />
+            <span className="hrh-dot" />
+            <span className="hrh-dots-line" />
+          </div>
+        </div>
+
+        {!showNav && (
+          <div ref={topMetaRef} className="hrh-ed-top hrh-fade">
+            <div className="hrh-ed-top-l">
+              <span>PORTFOLIO</span>
+              <span className="hrh-ed-rule" aria-hidden="true" />
+            </div>
+            <span className="hrh-ed-top-r">{editorialMotto}</span>
+          </div>
+        )}
+
         <div ref={viewRef} className="hrh-view">
           <div className="hrh-scene">
             <h1
               ref={l1Ref}
-              className="hrh-line"
+              className="hrh-line hrh-line-eyebrow"
               style={{ margin: 0 }}
               aria-label={greeting + " " + name}
             >
@@ -761,8 +908,19 @@ export default function HelixRibbonHero({
                 draggable={false}
               />
             </div>
-            <div ref={l2Ref} className="hrh-line" aria-hidden="true">
-              {letters(name, 0.3)}
+            <div
+              ref={l2Ref}
+              className={"hrh-line" + (splitMobileName ? " hrh-line-stack" : "")}
+              aria-hidden="true"
+            >
+              {splitMobileName ? (
+                <>
+                  <span>{letters(nameLine1, 0.28)}</span>
+                  <span>{letters(nameLine2, 0.44)}</span>
+                </>
+              ) : (
+                letters(name, 0.3)
+              )}
             </div>
             {!heroOnly && (
               <div
@@ -790,9 +948,27 @@ export default function HelixRibbonHero({
         </div>
 
         <div ref={countRef} className="hrh-count">
+          <svg
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="hrh-fade"
+            aria-hidden="true"
+          >
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+          </svg>
           <span className="hrh-fade" style={{ display: "block" }}>
             {count}
           </span>
+        </div>
+
+        <div ref={asideRef} className="hrh-ed-aside hrh-fade">
+          <span className="hrh-ed-aside-line" aria-hidden="true" />
+          <div>
+            <strong>TURNING IDEAS INTO DIGITAL EXPERIENCES.</strong>
+            <span>{editorialAside}</span>
+          </div>
         </div>
 
         {!heroOnly && (
@@ -822,8 +998,65 @@ export default function HelixRibbonHero({
         )}
 
         <div ref={footRef} className="hrh-foot">
-          <p className="hrh-bio hrh-fade">{bio}</p>
-          <span className="hrh-hint hrh-fade">{scrollHint}</span>
+          <div className="hrh-bio-wrap hrh-fade">
+            <div className="hrh-bio-row">
+              <span className="hrh-bio-bar" aria-hidden="true" />
+              <p className="hrh-bio">
+                {heroOnly && typewriterBio && !reduced ? (
+                  <>
+                    <span className="sr-only">{bio}</span>
+                    <span ref={bioTextRef} aria-hidden="true" />
+                    <span ref={caretRef} className="hrh-caret" aria-hidden="true" />
+                  </>
+                ) : (
+                  bio
+                )}
+              </p>
+            </div>  
+            {!showNav && (
+              <div className="hrh-ctas">
+                <a href={cta.href} className="hrh-cta-primary">
+                  <span>{cta.label}</span>
+                  <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+                <a href={secondaryCta.href} className="hrh-cta-secondary">
+                  <span className="hrh-cta-play" aria-hidden="true">
+                    <svg width="10" height="12" viewBox="0 0 10 12" fill="currentColor">
+                      <path d="M1 1.5l8 4.5-8 4.5z" />
+                    </svg>
+                  </span>
+                  <span>{secondaryCta.label}</span>
+                </a>
+                {cvCta?.href && (
+                  <a
+                    href={cvCta.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hrh-cta-secondary"
+                  >
+                    <span className="hrh-cta-play" aria-hidden="true">
+                      <FileText size={13} />
+                    </span>
+                    <span>{cvCta.label}</span>
+                  </a>
+                )}
+              </div>
+            )}
+            <div className="hrh-ed-idx">
+              <span className="hrh-ed-rule" aria-hidden="true" />
+            </div>
+          </div>
+
+          <div className="hrh-scroll-pill hrh-fade" aria-hidden="true">
+            <span className="hrh-scroll-icon">
+              <svg width="10" height="12" viewBox="0 0 10 12" fill="none" stroke="currentColor" strokeWidth="1.5">
+                <path d="M5 1v9M2 7l3 3 3-3" />
+              </svg>
+            </span>
+            <span>{scrollHint}</span>
+          </div>
+
+          <div aria-hidden="true" />
         </div>
 
         {showNav && (

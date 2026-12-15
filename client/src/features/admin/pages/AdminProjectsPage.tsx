@@ -4,13 +4,15 @@ import { adminApi } from '../api.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { SlideOverDrawer } from '../components/SlideOverDrawer.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
+import { LocalizedField } from '../components/LocalizedField.jsx';
+import { getLocalized, normalizeBilingual } from '../../../lib/i18n.js';
 import { useToast } from '../components/toastContext.js';
 
 const EMPTY_FORM = {
-  title: '',
+  title: { en: '', id: '' },
   slug: '',
-  summary: '',
-  content: '',
+  summary: { en: '', id: '' },
+  content: { en: '', id: '' },
   category: 'web-app',
   coverMediaId: null,
   coverUrl: '',
@@ -60,6 +62,7 @@ export function AdminProjectsPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'projects'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
       queryClient.invalidateQueries({ queryKey: ['public', 'projects'] });
+      queryClient.invalidateQueries({ queryKey: ['public', 'works'] });
       toast.success(editing ? 'Project updated' : 'Project created');
       setDrawerOpen(false);
     },
@@ -73,6 +76,7 @@ export function AdminProjectsPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'media'] });
       queryClient.invalidateQueries({ queryKey: ['public', 'projects'] });
+      queryClient.invalidateQueries({ queryKey: ['public', 'works'] });
       toast.success('Project deleted');
       setDeleteTarget(null);
     },
@@ -95,10 +99,10 @@ export function AdminProjectsPage() {
   function openEdit(item: any) {
     setEditing(item);
     setForm({
-      title: item.title || '',
+      title: normalizeBilingual(item.title),
       slug: item.slug || '',
-      summary: item.summary || '',
-      content: item.content || '',
+      summary: normalizeBilingual(item.summary),
+      content: normalizeBilingual(item.content),
       category: item.category || 'web-app',
       coverMediaId: item.coverMediaId || null,
       coverUrl: item.cover?.url || '',
@@ -120,7 +124,7 @@ export function AdminProjectsPage() {
     if (!file) return;
     setUploading(true);
     try {
-      const res = await adminApi.uploadMedia(file, form.title || file.name);
+      const res = await adminApi.uploadMedia(file, getLocalized(form.title, 'en') || file.name);
       setForm((prev) => ({
         ...prev,
         coverMediaId: res.data._id,
@@ -158,43 +162,47 @@ export function AdminProjectsPage() {
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="type-headline-lg text-ink">Projects</h1>
+      <header className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
+          <div className="w-full sm:w-56">
+            <input
+              type="search"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search title or tag..."
+              aria-label="Search projects"
+              className="adm-input"
+            />
+          </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder="Search title or tag..."
-            aria-label="Search projects"
-            className="w-56 bg-surface border border-line rounded-full px-4 py-2 text-sm text-ink placeholder:text-gray-500 focus:border-ink"
-          />
+          <div className="w-full sm:w-44">
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Filter by status"
+              className="adm-select"
+            >
+              <option value="all">ALL STATUS</option>
+              <option value="published">PUBLISHED</option>
+              <option value="draft">DRAFT</option>
+            </select>
+          </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by status"
-            className="bg-surface border border-line rounded-full px-4 py-2 type-mono-sm uppercase text-ink focus:border-ink"
-          >
-            <option value="all">ALL STATUS</option>
-            <option value="published">PUBLISHED</option>
-            <option value="draft">DRAFT</option>
-          </select>
-
-          <Button onClick={openCreate}>+ New project</Button>
+          <Button onClick={openCreate} className="w-full sm:w-auto">
+            + New project
+          </Button>
         </div>
       </header>
 
-      <section aria-label="Projects table" className="bg-surface border border-line rounded overflow-hidden flex flex-col">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <section aria-label="Projects table" className="adm-pane overflow-hidden flex flex-col">
+        <div className="overflow-x-auto adm-scroll">
+          <table className="w-full min-w-[620px] text-left border-collapse">
             <thead>
               <tr className="border-b border-line bg-bg">
                 <th className="px-4 py-3 type-mono-sm uppercase text-gray-700">PROJECT</th>
@@ -226,14 +234,14 @@ export function AdminProjectsPage() {
                         {p.cover?.url ? (
                           <img
                             src={p.cover.url}
-                            alt={p.title}
+                            alt={getLocalized(p.title, 'en')}
                             className="w-12 h-9 object-cover rounded-sm border border-line shrink-0"
                           />
                         ) : (
                           <div className="w-12 h-9 rounded-sm border border-line bg-bg shrink-0" />
                         )}
                         <div className="flex flex-col">
-                          <span className="text-sm font-medium text-ink">{p.title}</span>
+                          <span className="text-sm font-medium text-ink">{getLocalized(p.title, 'en')}</span>
                           <span className="type-mono-sm text-gray-500">/{p.slug}</span>
                         </div>
                       </div>
@@ -257,14 +265,14 @@ export function AdminProjectsPage() {
                         <button
                           type="button"
                           onClick={() => openEdit(p)}
-                          className="px-3 py-1 rounded-sm border border-line bg-surface type-mono-sm uppercase text-ink hover:bg-ink hover:text-bg"
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--adm-line-2)] bg-[var(--adm-glass-2)] adm-mono text-[11px] uppercase hover:bg-[var(--adm-pill)] hover:text-[var(--adm-on-pill)] transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(p)}
-                          className="px-3 py-1 rounded-sm border border-line bg-surface type-mono-sm uppercase text-gray-700 hover:bg-ink hover:text-bg"
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--adm-line-2)] bg-transparent adm-mono text-[11px] uppercase adm-muted hover:bg-[var(--adm-pill)] hover:text-[var(--adm-on-pill)] transition-colors"
                         >
                           Del
                         </button>
@@ -306,7 +314,7 @@ export function AdminProjectsPage() {
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         eyebrow={editing ? 'EDIT PROJECT' : 'NEW PROJECT'}
-        title={form.title || 'Untitled Project'}
+        title={getLocalized(form.title, 'en') || 'Untitled Project'}
         footer={
           <>
             <Button variant="subtle" size="sm" onClick={() => setDrawerOpen(false)}>
@@ -324,19 +332,13 @@ export function AdminProjectsPage() {
         }
       >
         <form id="project-editor-form" onSubmit={handleSubmit} className="flex flex-col gap-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="flex flex-col gap-1">
-              <label htmlFor="p-title" className="type-mono-sm uppercase text-gray-700">
-                TITLE
-              </label>
-              <input
-                id="p-title"
-                required
-                value={form.title}
-                onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))}
-                className="w-full bg-bg border border-line rounded px-3 py-2 text-sm text-ink"
-              />
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+            <LocalizedField
+              label="TITLE"
+              required
+              value={form.title}
+              onChange={(next) => setForm((f) => ({ ...f, title: next }))}
+            />
             <div className="flex flex-col gap-1">
               <label htmlFor="p-slug" className="type-mono-sm uppercase text-gray-700">
                 SLUG (AUTO IF EMPTY)
@@ -350,31 +352,20 @@ export function AdminProjectsPage() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="p-summary" className="type-mono-sm uppercase text-gray-700">
-              SUMMARY
-            </label>
-            <input
-              id="p-summary"
-              required
-              value={form.summary}
-              onChange={(e) => setForm((f) => ({ ...f, summary: e.target.value }))}
-              className="w-full bg-bg border border-line rounded px-3 py-2 text-sm text-ink"
-            />
-          </div>
+          <LocalizedField
+            label="SUMMARY"
+            required
+            value={form.summary}
+            onChange={(next) => setForm((f) => ({ ...f, summary: next }))}
+          />
 
-          <div className="flex flex-col gap-1">
-            <label htmlFor="p-content" className="type-mono-sm uppercase text-gray-700">
-              CASE STUDY CONTENT (MARKDOWN)
-            </label>
-            <textarea
-              id="p-content"
-              rows={5}
-              value={form.content}
-              onChange={(e) => setForm((f) => ({ ...f, content: e.target.value }))}
-              className="w-full bg-bg border border-line rounded px-3 py-2 text-sm text-ink"
-            />
-          </div>
+          <LocalizedField
+            label="CASE STUDY CONTENT (MARKDOWN)"
+            multiline
+            rows={5}
+            value={form.content}
+            onChange={(next) => setForm((f) => ({ ...f, content: next }))}
+          />
 
           <div className="flex flex-col gap-1">
             <span className="type-mono-sm uppercase text-gray-700">COVER IMAGE</span>

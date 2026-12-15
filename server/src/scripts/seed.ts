@@ -4,6 +4,7 @@ import sharp from 'sharp';
 import { connectDatabase, disconnectDatabase } from '../config/db.js';
 import { logger } from '../config/logger.js';
 import { localDiskStorage } from '../services/storage/localDisk.js';
+import { seedDummyMusic } from './seedMusic.js';
 import {
   User,
   Profile,
@@ -13,6 +14,8 @@ import {
   Education,
   Skill,
   CreativeItem,
+  Asset3D,
+  Work,
   Availability,
   KnowledgeDoc,
   DEFAULT_WEEKLY_RULES,
@@ -227,22 +230,35 @@ export async function runSeed() {
     );
   }
 
+  const legacyGameSlugs = ['pixel-runner', 'block-stacker', 'dodge', 'vector-dodge'];
+  await CreativeItem.deleteMany({ slug: { $in: legacyGameSlugs } });
+  for (const oldSlug of legacyGameSlugs) {
+    const oldStorageKey = `seed/creative-${oldSlug}.webp`;
+    const oldMedia = await Media.findOne({ storageKey: oldStorageKey });
+    if (oldMedia) {
+      await Media.deleteOne({ _id: oldMedia._id });
+    }
+    await localDiskStorage.remove(oldStorageKey);
+  }
+
   const seedCreative: Array<{
     title: string;
     slug: string;
     kind: 'game' | '3d';
     summary: string;
     routePath: string;
+    thumbnailUrl?: string;
     order: number;
     status: 'published';
     dark: boolean;
   }> = [
     {
-      title: 'Pixel Runner',
-      slug: 'pixel-runner',
+      title: 'Sniper Scope',
+      slug: 'sniper-scope',
       kind: 'game',
-      summary: 'Canvas game',
-      routePath: '/creative/game',
+      summary: 'Interactive rifle scope simulation',
+      routePath: '/game?play=sniper-scope',
+      thumbnailUrl: '/game-thumbs/thumbnail-snipergame.png',
       order: 1,
       status: 'published',
       dark: true,
@@ -252,17 +268,18 @@ export async function runSeed() {
       slug: 'orbit-field',
       kind: '3d',
       summary: 'WebGL scene',
-      routePath: '/creative/3d',
+      routePath: '/3d',
       order: 2,
       status: 'published',
       dark: false,
     },
     {
-      title: 'Block Stacker',
-      slug: 'block-stacker',
+      title: 'Studio Run',
+      slug: 'studio-run',
       kind: 'game',
-      summary: 'Canvas game',
-      routePath: '/creative/game',
+      summary: 'WebGL2 interactive runner game',
+      routePath: '/game?play=studio-run',
+      thumbnailUrl: '/game-thumbs/thumbnail-studio-run.png',
       order: 3,
       status: 'published',
       dark: true,
@@ -272,17 +289,18 @@ export async function runSeed() {
       slug: 'glass-cube',
       kind: '3d',
       summary: 'Three.js',
-      routePath: '/creative/3d',
+      routePath: '/3d',
       order: 4,
       status: 'published',
       dark: false,
     },
     {
-      title: 'Dodge',
-      slug: 'dodge',
+      title: 'The Brave Knight',
+      slug: 'the-brave-knight',
       kind: 'game',
-      summary: 'Canvas game',
-      routePath: '/creative/game',
+      summary: 'WebGL2 boss-fight action game',
+      routePath: '/game?play=the-brave-knight',
+      thumbnailUrl: '/game-thumbs/thumbnail-the-brave-knight.png',
       order: 5,
       status: 'published',
       dark: true,
@@ -292,7 +310,7 @@ export async function runSeed() {
       slug: 'light-study',
       kind: '3d',
       summary: 'Three.js',
-      routePath: '/creative/3d',
+      routePath: '/3d',
       order: 6,
       status: 'published',
       dark: false,
@@ -300,45 +318,50 @@ export async function runSeed() {
   ];
 
   for (const item of seedCreative) {
-    const storageKey = `seed/creative-${item.slug}.webp`;
-    let mediaDoc = await Media.findOne({ storageKey });
-    if (!mediaDoc) {
-      const svg = buildMonochromeCreativeSvg(
-        String(item.order).padStart(2, '0'),
-        item.kind,
-        item.title,
-        item.dark
-      );
-      const webpBuffer = await sharp(Buffer.from(svg)).webp({ quality: 88 }).toBuffer();
-      const stored = await localDiskStorage.put({
-        buffer: webpBuffer,
-        key: storageKey,
-        mimeType: 'image/webp',
-      });
-      mediaDoc = await Media.create({
-        filename: `creative-${item.slug}.webp`,
-        originalName: `creative-${item.slug}.webp`,
-        mimeType: 'image/webp',
-        sizeBytes: webpBuffer.length,
-        width: 640,
-        height: 800,
-        url: stored.url,
-        storageKey: stored.storageKey,
-        provider: localDiskStorage.provider,
-        alt: `${item.title} ${item.kind} preview`,
-      });
+    let coverMediaId: unknown = null;
+    if (!item.thumbnailUrl) {
+      const storageKey = `seed/creative-${item.slug}.webp`;
+      let mediaDoc = await Media.findOne({ storageKey });
+      if (!mediaDoc) {
+        const svg = buildMonochromeCreativeSvg(
+          String(item.order).padStart(2, '0'),
+          item.kind,
+          item.title,
+          item.dark
+        );
+        const webpBuffer = await sharp(Buffer.from(svg)).webp({ quality: 88 }).toBuffer();
+        const stored = await localDiskStorage.put({
+          buffer: webpBuffer,
+          key: storageKey,
+          mimeType: 'image/webp',
+        });
+        mediaDoc = await Media.create({
+          filename: `creative-${item.slug}.webp`,
+          originalName: `creative-${item.slug}.webp`,
+          mimeType: 'image/webp',
+          sizeBytes: webpBuffer.length,
+          width: 640,
+          height: 800,
+          url: stored.url,
+          storageKey: stored.storageKey,
+          provider: localDiskStorage.provider,
+          alt: `${item.title} ${item.kind} preview`,
+        });
+      }
+      coverMediaId = mediaDoc._id;
     }
 
     await CreativeItem.findOneAndUpdate(
       { slug: item.slug },
       {
-        $set: {
+        $setOnInsert: {
           title: item.title,
           slug: item.slug,
           kind: item.kind,
           summary: item.summary,
           routePath: item.routePath,
-          coverMediaId: mediaDoc._id,
+          thumbnailUrl: item.thumbnailUrl ?? '',
+          coverMediaId,
           order: item.order,
           status: item.status,
         },
@@ -560,6 +583,83 @@ export async function runSeed() {
       coverMediaId: mediaDoc._id,
     });
   }
+
+  // Idempotent seed for 6 placeholder 3D assets (2 per category)
+  const seedAssets3D = [
+    {
+      title: 'Monolith Automaton',
+      slug: 'monolith-automaton',
+      description: 'Low-poly articulated humanoid rig with clean monochrome topology.',
+      category: 'Characters',
+      tags: ['rigged', 'character', 'low-poly'],
+      glbUrl: null,
+      order: 0,
+      published: true,
+    },
+    {
+      title: 'Courier Drone 02',
+      slug: 'courier-drone-02',
+      description: 'Compact autonomous scout character with twin thruster pods.',
+      category: 'Characters',
+      tags: ['drone', 'character', 'hard-surface'],
+      glbUrl: null,
+      order: 1,
+      published: true,
+    },
+    {
+      title: 'Tactile Synth Console',
+      slug: 'tactile-synth-console',
+      description: 'Minimalist hardware synthesizer prop with rotary encoders and OLED readout.',
+      category: 'Props',
+      tags: ['hardware', 'prop', 'pbr'],
+      glbUrl: null,
+      order: 2,
+      published: true,
+    },
+    {
+      title: 'Brutalist Desk Lamp',
+      slug: 'brutalist-desk-lamp',
+      description: 'Cantilevered anodized aluminum lamp study for architectural interiors.',
+      category: 'Props',
+      tags: ['lighting', 'prop', 'industrial'],
+      glbUrl: null,
+      order: 3,
+      published: true,
+    },
+    {
+      title: 'Swiss Grid Atrium',
+      slug: 'swiss-grid-atrium',
+      description: 'Modular gallery courtyard environment with diffused skylight geometry.',
+      category: 'Environments',
+      tags: ['architecture', 'environment', 'modular'],
+      glbUrl: null,
+      order: 4,
+      published: true,
+    },
+    {
+      title: 'Orbital Relay Dock',
+      slug: 'orbital-relay-dock',
+      description: 'Zero-gravity docking bay diorama with structural truss framing.',
+      category: 'Environments',
+      tags: ['sci-fi', 'environment', 'diorama'],
+      glbUrl: null,
+      order: 5,
+      published: true,
+    },
+  ];
+
+  for (const asset of seedAssets3D) {
+    await Asset3D.updateOne(
+      { slug: asset.slug },
+      { $setOnInsert: asset },
+      { upsert: true }
+    );
+  }
+
+  // Works & Projects now share the single `projects` collection; clear any legacy `works` docs
+  await Work.deleteMany({});
+
+  await seedDummyMusic();
 
   logger.info('Database seed complete (idempotent)');
 }

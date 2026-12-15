@@ -144,8 +144,7 @@ export function LatestWorksSection({ projects = [] }: { projects?: ProjectItem[]
       {/* Top Header Row: Title-to-Header Morph target + VIEW ALL & 01–05 */}
       <div className="relative z-30 flex items-center justify-between pb-gutter-md border-b border-dark-outline">
         <div ref={titleRef} className="will-change-transform">
-          <span className="block type-mono-sm uppercase text-gray-500 mb-1">02 / SELECTED WORK</span>
-          <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-bg">
+         <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-bg">
             LATEST WORKS
           </h2>
         </div>

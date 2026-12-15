@@ -21,24 +21,35 @@ export class ApiError extends Error {
 
 export interface ApiRequestOptions extends Omit<RequestInit, 'body'> {
   body?: unknown;
+  timeoutMs?: number;
 }
+
+const DEFAULT_TIMEOUT_MS = 15_000;
 
 export async function apiRequest<T = any>(
   path: string,
   options: ApiRequestOptions = {}
 ): Promise<ApiEnvelope<T>> {
-  const { body, headers = {}, ...rest } = options;
+  const { body, headers = {}, timeoutMs = DEFAULT_TIMEOUT_MS, signal, ...rest } = options;
   const isFormData = typeof FormData !== 'undefined' && body instanceof FormData;
+  const controller = !signal && typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
 
-  const response = await fetch(`${API_BASE}${path}`, {
-    credentials: 'include',
-    headers: {
-      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-      ...headers,
-    },
-    body: body && !isFormData && typeof body !== 'string' ? JSON.stringify(body) : (body as BodyInit | undefined),
-    ...rest,
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}${path}`, {
+      credentials: 'include',
+      headers: {
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        ...headers,
+      },
+      body: body && !isFormData && typeof body !== 'string' ? JSON.stringify(body) : (body as BodyInit | undefined),
+      signal: signal ?? controller?.signal,
+      ...rest,
+    });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 
   const payload = (await response.json().catch(() => ({
     data: null,

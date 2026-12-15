@@ -27,18 +27,22 @@ describe('LandingPage Awwwards Choreography', () => {
 
     expect(sections).toEqual([
       'MacBook Workspace Intro',
-      "Hey, I'm M. Dwi Cahya",
+      "Hey, I'M M. DWI CAHYA WINANTIO",
       'Latest Works Showcase',
       'The Process',
       'Creative Experiments',
     ]);
 
-    expect(await screen.findByRole('heading', { name: /M\. Dwi Cahya/i })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /M\. DWI CAHYA WINANTIO/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /VIEW ALL/i })).toHaveAttribute('href', '/works');
     expect(screen.getByRole('heading', { name: /LATEST WORKS/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /The Process/i })).toBeInTheDocument();
     expect(screen.getByText('[ RESEARCH ]')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: /^CREATIVE PLAYGROUND$/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tampilkan Sniper Scope/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tampilkan Studio Run/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tampilkan The Brave Knight/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Pixel Runner/i })).not.toBeInTheDocument();
   });
 
   it('syncs LatestWorks strictly with live projects (renders image + title only, empty when deleted)', () => {

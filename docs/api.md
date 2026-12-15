@@ -92,6 +92,18 @@ Detail 1 proyek `published` beserta referensi proyek berikutnya (`nextProject`).
 - **Response `200`:** `{ "data": { "project": { "...full project + gallery[]" }, "nextProject": { "title": "...", "slug": "...", "year": 2025 } }, "error": null }`
 - **Errors:** `404 NOT_FOUND`.
 
+### 3.3a `GET /api/works`
+Daftar karya `published: true` urut `order:asc` untuk `/works` (Infinite Vertical Slider) dan section `Latest Works` di Landing.
+- **Auth:** Public
+- **Query:** `featured` (`true` opsional), `limit` (opsional, mis. `5` untuk Landing).
+- **Response `200`:** `{ "data": [{ "_id": "...", "title": "MOSH MADNESS", "slug": "mosh-madness", "category": "E-commerce", "year": "2026", "shortDescription": "...", "description": "...", "image": { "url": "...", "width": 1800, "height": 1125, "alt": "..." }, "tone": "#cfcfcf", "stack": ["Next.js", "Tailwind CSS"], "liveUrl": "...", "repoUrl": "", "featured": true, "published": true, "order": 0 }], "error": null }`
+
+### 3.3b `GET /api/works/:slug`
+Detail 1 karya `published: true` untuk deep-link overlay `/works/:slug`.
+- **Auth:** Public
+- **Response `200`:** `{ "data": { "...full work document" }, "error": null }`
+- **Errors:** `404 NOT_FOUND`.
+
 ### 3.4 `GET /api/experiences`
 Daftar pengalaman kerja `published` urut `order:asc`.
 - **Auth:** Public
@@ -109,9 +121,17 @@ Daftar skill urut `group:asc, order:asc`.
 - **Response `200`:** `{ "data": [{ "_id": "...", "name": "React", "group": "frontend", "level": "core", "icon": "react", "showInMarquee": true }], "error": null }`
 
 ### 3.7 `GET /api/creative`
-Daftar item kreatif `published` urut `order:asc`.
+Daftar item kreatif `published` urut `order:asc` (dengan in-memory TTL cache 60s & `Cache-Control: public, max-age=60, stale-while-revalidate=300`, otomatis diinvalidasi saat mutasi `/api/admin/creative`).
 - **Auth:** Public
-- **Response `200`:** `{ "data": [{ "_id": "...", "title": "Vector Dodge", "slug": "vector-dodge", "kind": "game", "summary": "...", "routePath": "/creative/game", "cover": null }], "error": null }`
+- **Response `200`:** `{ "data": [{ "_id": "...", "title": "Sniper Scope", "slug": "sniper-scope", "kind": "game", "summary": "Interactive rifle scope simulation", "routePath": "/game?play=sniper-scope", "thumbnailUrl": "/game-thumbs/thumbnail-snipergame.png", "coverMediaId": null }], "error": null }`
+
+### 3.7a `GET /api/games`
+Katalog metadata 3 game interaktif (`Sniper Scope`, `Studio Run`, `The Brave Knight`) beserta path thumbnail & endpoint bundle terenkripsi (`Cache-Control: public, max-age=300, stale-while-revalidate=600`).
+- **Auth:** Public
+- **Response `200`:** `{ "data": [{ "id": "sniper-scope", "title": "Sniper Scope", "slug": "sniper-scope", "category": "Shooter", "runtime": "sniper-canvas", "thumbnailUrl": "/game-thumbs/thumbnail-snipergame.png", "routePath": "/game?play=sniper-scope", "order": 1 }, ...], "error": null }`
+
+### 3.7b `GET /api/games/:slug/bundle`
+Endpoint streaming binary terenkripsi XOR (`X-Payload-Seed`, `Cache-Control: private, no-store`) untuk aset game WebGL2. Menolak akses langsung dari browser (`Sec-Fetch-Dest: document`) dan mewajibkan header `X-Game-Client: dwiscript-stage`.
 
 ### 3.8 `GET /api/availability`
 Mengambil slot 30 menit yang tersedia pada tanggal tertentu (WITA).
@@ -291,7 +311,7 @@ AI Chatbot mengenai portfolio M. Dwi Cahya Winantio.
 | Method | Path | Query / Body | Response | Errors |
 |---|---|---|---|---|
 | `GET` | `/api/admin/creative` | `page`, `limit`, `kind` | `200` list + `meta` | `401` |
-| `POST` | `/api/admin/creative` | `{ title, slug?, kind, summary?, routePath, coverMediaId?, order?, status? }` | `201` created | `400`, `409` |
+| `POST` | `/api/admin/creative` | `{ title, slug?, kind, summary?, routePath, thumbnailUrl?, coverMediaId?, order?, status? }` | `201` created | `400`, `409` |
 | `PATCH` | `/api/admin/creative/:id` | Partial update | `200` updated | `400`, `404`, `409` |
 | `DELETE` | `/api/admin/creative/:id` | — | `200` `{ deleted: true }` | `400`, `404` |
 
@@ -337,3 +357,14 @@ AI Chatbot mengenai portfolio M. Dwi Cahya Winantio.
 | `POST` | `/api/admin/media` | `multipart/form-data`: `file` (image ≤ 5MB), `alt?` | `201` `{ _id, url, width, height, sizeBytes, alt }` | `400 INVALID_UPLOAD` |
 | `PATCH` | `/api/admin/media/:id` | `{ alt }` | `200` updated | `400`, `404` |
 | `DELETE` | `/api/admin/media/:id` | Hapus dari storage & DB (tolak/peringatkan jika masih dipakai? hapus file + null-kan referensi) | `200` `{ deleted: true }` | `400`, `404` |
+
+### 5.14 Works Slider CMS (`/api/admin/works`)
+| Method | Path | Query / Body | Response | Errors |
+|---|---|---|---|---|
+| `GET` | `/api/admin/works` | `q`, `category` | `200` list sorted `order:asc` | `401` |
+| `POST` | `/api/admin/works` | `{ title, slug?, category, year, shortDescription?, description?, image, tone?, stack?, liveUrl?, repoUrl?, featured?, published?, order? }` | `201` created | `400`, `409` |
+| `PUT` | `/api/admin/works/:id` | Full/partial update work; hapus file lokal lama jika `image.url` diganti | `200` updated | `400`, `404`, `409` |
+| `DELETE` | `/api/admin/works/:id` | Hapus work & file gambar lokal jika ada | `200` `{ deleted: true }` | `400`, `404` |
+| `PATCH` | `/api/admin/works/reorder` | `[{ id, order }]` | `200` updated list | `400` |
+| `PATCH` | `/api/admin/works/:id/publish` | `{ published }` | `200` updated work | `400`, `404` |
+| `POST` | `/api/admin/works/upload` | `multipart/form-data`: `file` (JPG/PNG/WebP ≤ 5MB) | `201` `{ url, publicId, width, height, alt }` | `400 INVALID_UPLOAD` |

@@ -3,9 +3,7 @@ import {
   Education,
   Skill,
   CreativeItem,
-  Message,
   KnowledgeDoc,
-  ChatLog,
 } from '../models/index.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { slugify } from '../utils/slugify.js';
@@ -18,7 +16,13 @@ import {
   updateProject,
   deleteProject,
 } from '../services/project.service.js';
-import { getPublicProfile, upsertProfile } from '../services/profile.service.js';
+import {
+  getPublicProfile,
+  removeProfileCv,
+  uploadProfileCv,
+  upsertProfile,
+  updateProfileLanguage,
+} from '../services/profile.service.js';
 import {
   getAvailabilityConfig,
   upsertAvailabilityConfig,
@@ -32,6 +36,40 @@ import {
   updateMedia,
   deleteMedia,
 } from '../services/media.service.js';
+import {
+  listAdminWorks,
+  createWork,
+  updateWork,
+  deleteWork,
+  reorderWorks,
+  togglePublishWork,
+  uploadWorkImageFile,
+} from '../services/work.service.js';
+import {
+  listAdminAssets3D,
+  createAsset3D,
+  updateAsset3D,
+  reorderAssets3D,
+  uploadAsset3DGlb,
+  uploadAsset3DPoster,
+  deleteAsset3D,
+} from '../services/asset3d.service.js';
+import {
+  listAdminTracks,
+  createTrack,
+  updateTrack,
+  reorderTracks,
+  uploadTrackAudio,
+  uploadTrackCover,
+  deleteTrack,
+} from '../services/track.service.js';
+import { invalidateCreativeCache } from '../services/creative.service.js';
+import {
+  deleteAllChatSessions,
+  deleteChatSession,
+  getChatSessionDetail,
+  listChatSessions,
+} from '../services/chatLogs.service.js';
 
 const experienceService = createCrudService(Experience, {
   searchFields: ['role', 'company', 'summary'],
@@ -46,22 +84,14 @@ const skillService = createCrudService(Skill, {
 const creativeService = createCrudService(CreativeItem, {
   searchFields: ['title', 'slug', 'summary'],
 });
-const messageService = createCrudService(Message, {
-  searchFields: ['name', 'email', 'subject', 'body'],
-  defaultSort: { createdAt: -1 },
-});
 const knowledgeService = createCrudService(KnowledgeDoc, {
-  searchFields: ['title', 'content', 'tags'],
+  searchFields: ['title', 'titleEn', 'titleId', 'content', 'contentEn', 'contentId', 'keywords', 'slug', 'tags'],
   defaultSort: { updatedAt: -1 },
-});
-const chatLogService = createCrudService(ChatLog, {
-  searchFields: ['userMessage', 'assistantReply', 'sessionId'],
-  defaultSort: { createdAt: -1 },
 });
 
 function buildCrudControllers(
   service: ReturnType<typeof createCrudService>,
-  { autoSlugField }: { autoSlugField?: string } = {}
+  { autoSlugField, onMutate }: { autoSlugField?: string; onMutate?: () => void } = {}
 ) {
   return {
     list: asyncHandler(async (req, res) => {
@@ -74,14 +104,17 @@ function buildCrudControllers(
         body.slug = slugify(body[autoSlugField]);
       }
       const data = await service.create(body);
+      onMutate?.();
       res.status(201).json({ data, error: null });
     }),
     update: asyncHandler(async (req, res) => {
       const data = await service.update(req.validated?.params.id, req.validated?.body);
+      onMutate?.();
       res.status(200).json({ data, error: null });
     }),
     remove: asyncHandler(async (req, res) => {
       const data = await service.remove(req.validated?.params.id);
+      onMutate?.();
       res.status(200).json({ data, error: null });
     }),
   };
@@ -118,9 +151,61 @@ export const projects = {
 export const experiences = buildCrudControllers(experienceService);
 export const education = buildCrudControllers(educationService);
 export const skills = buildCrudControllers(skillService);
-export const creative = buildCrudControllers(creativeService, { autoSlugField: 'title' });
-export const messages = buildCrudControllers(messageService);
-export const knowledge = buildCrudControllers(knowledgeService);
+export const creative = buildCrudControllers(creativeService, {
+  autoSlugField: 'title',
+  onMutate: invalidateCreativeCache,
+});
+function normalizeKnowledgePayload(raw: Record<string, unknown>, isCreate: boolean) {
+  const body = { ...raw };
+  const titleEn = typeof body.titleEn === 'string' ? body.titleEn.trim() : '';
+  const titleId = typeof body.titleId === 'string' ? body.titleId.trim() : '';
+  const legacyTitle = typeof body.title === 'string' ? body.title.trim() : '';
+  const contentEn = typeof body.contentEn === 'string' ? body.contentEn.trim() : '';
+  const contentId = typeof body.contentId === 'string' ? body.contentId.trim() : '';
+  const legacyContent = typeof body.content === 'string' ? body.content.trim() : '';
+
+  if (titleEn || titleId || legacyTitle) {
+    body.title = titleEn || legacyTitle || titleId;
+    if (!titleEn && legacyTitle) body.titleEn = legacyTitle;
+  }
+  if (contentEn || contentId || legacyContent) {
+    body.content = contentEn || legacyContent || contentId;
+    if (!contentEn && legacyContent) body.contentEn = legacyContent;
+  }
+  if (typeof body.slug === 'string') {
+    const cleanSlug = body.slug.trim();
+    if (!cleanSlug) {
+      const baseTitle = String(body.titleEn || body.titleId || body.title || '');
+      if (baseTitle) body.slug = slugify(baseTitle);
+      else delete body.slug;
+    } else {
+      body.slug = cleanSlug;
+    }
+  } else if (isCreate) {
+    const baseTitle = String(body.titleEn || body.titleId || body.title || '');
+    if (baseTitle) body.slug = slugify(baseTitle);
+  }
+  if (isCreate) {
+    body.source = 'admin';
+  }
+  return body;
+}
+
+const baseKnowledge = buildCrudControllers(knowledgeService);
+export const knowledge = {
+  list: baseKnowledge.list,
+  create: asyncHandler(async (req, res) => {
+    const body = normalizeKnowledgePayload(req.validated?.body || {}, true);
+    const data = await knowledgeService.create(body);
+    res.status(201).json({ data, error: null });
+  }),
+  update: asyncHandler(async (req, res) => {
+    const body = normalizeKnowledgePayload(req.validated?.body || {}, false);
+    const data = await knowledgeService.update(req.validated?.params.id, body);
+    res.status(200).json({ data, error: null });
+  }),
+  remove: baseKnowledge.remove,
+};
 
 export const profile = {
   get: asyncHandler(async (_req, res) => {
@@ -129,6 +214,18 @@ export const profile = {
   }),
   put: asyncHandler(async (req, res) => {
     const data = await upsertProfile(req.validated.body);
+    res.status(200).json({ data, error: null });
+  }),
+  setLanguage: asyncHandler(async (req, res) => {
+    const data = await updateProfileLanguage(req.validated.body.idEnabled);
+    res.status(200).json({ data, error: null });
+  }),
+  uploadCv: asyncHandler(async (req, res) => {
+    const data = await uploadProfileCv(req.file);
+    res.status(200).json({ data, error: null });
+  }),
+  removeCv: asyncHandler(async (_req, res) => {
+    const data = await removeProfileCv();
     res.status(200).json({ data, error: null });
   }),
 };
@@ -159,20 +256,22 @@ export const availability = {
   }),
 };
 
-export const chatlogs = {
+export const chatSessions = {
   list: asyncHandler(async (req, res) => {
-    const result = await chatLogService.list(req.query);
+    const result = await listChatSessions(req.query);
     res.status(200).json({ ...result, error: null });
   }),
-  remove: asyncHandler(async (req, res) => {
-    const data = await chatLogService.remove(req.validated.params.id);
+  detail: asyncHandler(async (req, res) => {
+    const data = await getChatSessionDetail(String(req.params.sessionId || ''));
     res.status(200).json({ data, error: null });
   }),
-  bulkRemove: asyncHandler(async (req, res) => {
-    const before = typeof req.query.before === 'string' ? req.query.before : null;
-    const filter = before ? { createdAt: { $lt: new Date(before) } } : {};
-    const result = await ChatLog.deleteMany(filter);
-    res.status(200).json({ data: { deletedCount: result.deletedCount }, error: null });
+  remove: asyncHandler(async (req, res) => {
+    const data = await deleteChatSession(String(req.params.sessionId || ''));
+    res.status(200).json({ data, error: null });
+  }),
+  bulkRemove: asyncHandler(async (_req, res) => {
+    const data = await deleteAllChatSessions();
+    res.status(200).json({ data, error: null });
   }),
 };
 
@@ -196,5 +295,98 @@ export const media = {
   remove: asyncHandler(async (req, res) => {
     const data = await deleteMedia(req.validated.params.id);
     res.status(200).json({ data, error: null });
+  }),
+};
+
+export const assets3D = {
+  list: asyncHandler(async (_req, res) => {
+    const data = await listAdminAssets3D();
+    res.status(200).json({ data, error: null });
+  }),
+  create: asyncHandler(async (req, res) => {
+    const data = await createAsset3D(req.validated.body);
+    res.status(201).json({ data, error: null });
+  }),
+  update: asyncHandler(async (req, res) => {
+    const data = await updateAsset3D(req.validated.params.id, req.validated.body);
+    res.status(200).json({ data, error: null });
+  }),
+  reorder: asyncHandler(async (req, res) => {
+    const data = await reorderAssets3D(req.validated.body.ids);
+    res.status(200).json({ data, error: null });
+  }),
+  uploadGlb: asyncHandler(async (req, res) => {
+    const data = await uploadAsset3DGlb(req.validated.params.id, req.file);
+    res.status(200).json({ data, error: null });
+  }),
+  uploadPoster: asyncHandler(async (req, res) => {
+    const data = await uploadAsset3DPoster(req.validated.params.id, req.file);
+    res.status(200).json({ data, error: null });
+  }),
+  remove: asyncHandler(async (req, res) => {
+    const data = await deleteAsset3D(req.validated.params.id);
+    res.status(200).json({ data, error: null });
+  }),
+};
+
+export const tracks = {
+  list: asyncHandler(async (_req, res) => {
+    const data = await listAdminTracks();
+    res.status(200).json({ data, error: null });
+  }),
+  create: asyncHandler(async (req, res) => {
+    const data = await createTrack(req.validated.body);
+    res.status(201).json({ data, error: null });
+  }),
+  update: asyncHandler(async (req, res) => {
+    const data = await updateTrack(req.validated.params.id, req.validated.body);
+    res.status(200).json({ data, error: null });
+  }),
+  reorder: asyncHandler(async (req, res) => {
+    const data = await reorderTracks(req.validated.body.ids);
+    res.status(200).json({ data, error: null });
+  }),
+  uploadAudio: asyncHandler(async (req, res) => {
+    const data = await uploadTrackAudio(req.validated.params.id, req.file);
+    res.status(200).json({ data, error: null });
+  }),
+  uploadThumbnail: asyncHandler(async (req, res) => {
+    const data = await uploadTrackCover(req.validated.params.id, req.file);
+    res.status(200).json({ data, error: null });
+  }),
+  remove: asyncHandler(async (req, res) => {
+    const data = await deleteTrack(req.validated.params.id);
+    res.status(200).json({ data, error: null });
+  }),
+};
+
+export const works = {
+  list: asyncHandler(async (req, res) => {
+    const data = await listAdminWorks(req.query);
+    res.status(200).json({ data, error: null });
+  }),
+  create: asyncHandler(async (req, res) => {
+    const data = await createWork(req.validated.body);
+    res.status(201).json({ data, error: null });
+  }),
+  update: asyncHandler(async (req, res) => {
+    const data = await updateWork(req.validated.params.id, req.validated.body);
+    res.status(200).json({ data, error: null });
+  }),
+  remove: asyncHandler(async (req, res) => {
+    const data = await deleteWork(req.validated.params.id);
+    res.status(200).json({ data, error: null });
+  }),
+  reorder: asyncHandler(async (req, res) => {
+    const data = await reorderWorks(req.validated.body);
+    res.status(200).json({ data, error: null });
+  }),
+  publish: asyncHandler(async (req, res) => {
+    const data = await togglePublishWork(req.validated.params.id, req.validated.body.published);
+    res.status(200).json({ data, error: null });
+  }),
+  upload: asyncHandler(async (req, res) => {
+    const data = await uploadWorkImageFile(req.file, req.body?.alt || '');
+    res.status(201).json({ data, error: null });
   }),
 };

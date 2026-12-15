@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { X } from 'lucide-react';
 import { ToastContext } from './toastContext.js';
+import { CALM } from '../ui/motion.js';
 
 interface ToastItem {
   id: string;
@@ -17,7 +20,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback(
     (message: string, variant: ToastItem['variant'] = 'default') => {
       const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-      setToasts((prev) => [...prev, { id, message, variant }]);
+      setToasts((prev) => [...prev.slice(-2), { id, message, variant }]);
       window.setTimeout(() => dismiss(id), 3500);
     },
     [dismiss]
@@ -37,29 +40,30 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="true"
-        className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm"
+        className="pointer-events-none fixed bottom-24 right-4 z-[90] flex max-w-sm flex-col items-end gap-2 lg:bottom-6 lg:right-6"
       >
-        {toasts.map((t) => (
-          <div
-            key={t.id}
-            role="status"
-            className={
-              t.variant === 'error'
-                ? 'bg-surface text-ink border-2 border-ink rounded px-4 py-3 flex items-center justify-between gap-4'
-                : 'bg-ink text-bg border border-dark-outline rounded px-4 py-3 flex items-center justify-between gap-4'
-            }
-          >
-            <span className="text-sm font-medium">{t.message}</span>
-            <button
-              type="button"
-              onClick={() => dismiss(t.id)}
-              aria-label="Dismiss notification"
-              className="type-mono-sm uppercase opacity-75 hover:opacity-100"
+        <AnimatePresence>
+          {toasts.map((t) => (
+            <motion.div
+              key={t.id}
+              role="status"
+              initial={{ opacity: 0, y: 12, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.96 }}
+              transition={{ duration: 0.25, ease: CALM }}
+              className={`adm-toast pointer-events-auto ${t.variant === 'error' ? 'is-error' : ''}`}
             >
-              ×
-            </button>
-          </div>
-        ))}
+              <span>{t.message}</span>
+              <button
+                type="button"
+                onClick={() => dismiss(t.id)}
+                aria-label="Dismiss notification"
+              >
+                <X size={14} aria-hidden="true" />
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
       </div>
     </ToastContext.Provider>
   );

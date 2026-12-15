@@ -1,19 +1,30 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
+import { getLocalized } from '../../../../lib/i18n.js';
 import { gsap, requestScrollTriggerRefresh, ScrollTrigger, useGSAP } from '../../../../lib/gsap.js';
+import { getLenisInstance, setSmoothScrollPaused } from '../../../../lib/useLenis.js';
 import { EASINGS, MEDIA_QUERIES } from '../../../../constants/motion.js';
 import { useCreativeItems } from '../../api.js';
 import { DEFAULT_CREATIVE_ITEMS, type CreativeItemData } from './creativeItems.js';
 import { ExposureCarousel, type ExposureCursorState } from './ExposureCarousel.jsx';
+import { SilkBackground } from '../../../../components/ui/SilkBackground.jsx';
 
 const CX_CSS = `
   @keyframes cx-rise{from{transform:translateY(105%)}}
   .cx{position:relative;z-index:10;height:115svh;min-height:680px;overflow:hidden;background:#fafafa;color:#0a0a0a;font-family:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;display:flex;flex-direction:column;justify-content:center}
-  .cx-parallax{position:relative;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;will-change:transform}
+  .cx-parallax{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;will-change:transform}
   .cx-head{position:absolute;z-index:3;top:clamp(92px,11vh,124px);left:0;right:0;padding:0 clamp(20px,6vw,96px);display:flex;justify-content:flex-end;pointer-events:none}
-  .cx-h{margin:0;font-size:clamp(20px,2.4vw,32px);font-weight:800;letter-spacing:-.04em;line-height:1;text-align:right;white-space:nowrap;will-change:transform}
+  .cx-h{margin:0;font-size:clamp(30px,3.2vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;text-align:right;white-space:nowrap;will-change:transform}
   .cx-stage{position:relative;width:100%;height:clamp(420px,62svh,580px);margin-top:clamp(48px,6vh,72px);outline:none;user-select:none;container-type:size}
+  @media (max-width:719px){
+    .cx{height:auto;min-height:460px;padding:68px 0 40px}
+    .cx-head{top:24px}
+    .cx-h{font-size:clamp(26px,6.8vw,34px)}
+    .cx-stage{height:clamp(280px,42svh,350px);margin-top:24px}
+    .cx-t{font-size:clamp(22px,6vw,28px)}
+  }
   .cx-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
   .cx-stage canvas:active{cursor:grabbing}
   .cx-cap{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 24px;pointer-events:none;visibility:hidden}
@@ -34,25 +45,41 @@ const CX_CSS = `
   .plain .cx-stage canvas,.plain .cx-cap,.plain .cx-cursor{display:none}
   .cx-row{position:absolute;inset:0;display:none;align-items:center;gap:16px;padding:16px 12vw;overflow-x:auto;scroll-snap-type:x mandatory}
   .plain .cx-row{display:flex}
-  .cx-row a{flex:none;width:min(56vw,17rem);scroll-snap-align:center;color:inherit;text-decoration:none;font-weight:500}
-  .cx-row img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:6px;margin-bottom:10px}
+  .cx-row a{flex:none;width:min(74vw,24rem);scroll-snap-align:center;color:inherit;text-decoration:none;font-weight:500}
+  .cx-row img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;margin-bottom:10px}
 `;
 
 export function CreativeSection() {
   const navigate = useNavigate();
+  const { t, i18n } = useTranslation();
   const creativeQuery = useCreativeItems();
 
   const items = useMemo<CreativeItemData[]>(() => {
-    const apiItems = creativeQuery.data;
-    if (!apiItems || apiItems.length === 0) return DEFAULT_CREATIVE_ITEMS;
+    const legacySlugs = new Set(['pixel-runner', 'block-stacker', 'dodge', 'vector-dodge']);
+    const apiItems = (creativeQuery.data ?? []).filter((it) => !legacySlugs.has(it.slug));
+    if (apiItems.length === 0) return DEFAULT_CREATIVE_ITEMS;
+
+    const fallbackThumbBySlug: Record<string, string> = {
+      'sniper-scope': '/game-thumbs/thumbnail-snipergame.png',
+      'studio-run': '/game-thumbs/thumbnail-studio-run.png',
+      'the-brave-knight': '/game-thumbs/thumbnail-the-brave-knight.png',
+    };
+
     return apiItems.map((it) => ({
-      title: it.title,
+      title: getLocalized(it.title, i18n.language),
       kind: it.kind === '3d' ? '3D' : 'GAME',
-      caption: it.summary || (it.kind === '3d' ? 'Three.js' : 'Canvas game'),
-      href: it.routePath || (it.kind === '3d' ? '/creative/3d' : '/creative/game'),
-      src: it.coverMediaId?.url || '',
+      caption:
+        getLocalized(it.summary, i18n.language) ||
+        (it.kind === '3d' ? t('home.creative.fallback3dCaption') : t('home.creative.fallbackCaption')),
+      href:
+        it.routePath === '/creative/3d'
+          ? '/3d'
+          : it.routePath === '/creative/game'
+            ? '/game'
+            : it.routePath || (it.kind === '3d' ? '/3d' : '/game'),
+      src: it.thumbnailUrl || it.coverMediaId?.url || fallbackThumbBySlug[it.slug] || '',
     }));
-  }, [creativeQuery.data]);
+  }, [creativeQuery.data, i18n.language, t]);
 
   const [entered, setEntered] = useState(false);
   const [active, setActive] = useState(0);
@@ -88,6 +115,72 @@ export function CreativeSection() {
   });
   const pendingEntryRef = useRef(false);
   const navTimerRef = useRef<number | null>(null);
+  const unlockScrollRef = useRef<(() => void) | null>(null);
+
+  const unlockScroll = useCallback(() => {
+    unlockScrollRef.current?.();
+    unlockScrollRef.current = null;
+  }, []);
+
+  const lockScrollUntilSpread = useCallback(
+    (section: HTMLElement) => {
+      if (unlockScrollRef.current) return;
+
+      const targetTop =
+        typeof window !== 'undefined'
+          ? Math.round(window.scrollY + section.getBoundingClientRect().top)
+          : 0;
+
+      const lenis = getLenisInstance();
+      if (lenis) {
+        lenis.scrollTo(section, { immediate: true, force: true });
+      } else if (typeof window !== 'undefined') {
+        window.scrollTo({ top: targetTop, behavior: 'auto' });
+      }
+
+      setSmoothScrollPaused(true);
+
+      const preventScroll = (e: Event) => {
+        if (e.cancelable) e.preventDefault();
+      };
+      const holdPosition = () => {
+        if (Math.abs(window.scrollY - targetTop) > 1) {
+          window.scrollTo({ top: targetTop, behavior: 'auto' });
+        }
+      };
+      const preventScrollKeys = (e: KeyboardEvent) => {
+        if (
+          e.key === 'ArrowDown' ||
+          e.key === 'ArrowUp' ||
+          e.key === 'PageDown' ||
+          e.key === 'PageUp' ||
+          e.key === ' '
+        ) {
+          e.preventDefault();
+        }
+      };
+
+      window.addEventListener('wheel', preventScroll, { passive: false });
+      window.addEventListener('touchmove', preventScroll, { passive: false });
+      window.addEventListener('keydown', preventScrollKeys, { passive: false });
+      window.addEventListener('scroll', holdPosition, { passive: true });
+
+      // Safety fallback above full ExposureCarousel entry (stagger + dwell + grow + spread ~4.5s)
+      const safetyTimer = window.setTimeout(() => {
+        unlockScroll();
+      }, 6500);
+
+      unlockScrollRef.current = () => {
+        window.clearTimeout(safetyTimer);
+        window.removeEventListener('wheel', preventScroll);
+        window.removeEventListener('touchmove', preventScroll);
+        window.removeEventListener('keydown', preventScrollKeys);
+        window.removeEventListener('scroll', holdPosition);
+        setSmoothScrollPaused(false);
+      };
+    },
+    [unlockScroll]
+  );
 
   // 1) Parallax until #creative fills viewport (top top), keeping title centered & cards hidden
   // 2) Once full-screen (once: true), auto-play title center -> top-right and start ExposureCarousel
@@ -107,8 +200,11 @@ export function CreativeSection() {
         const secRect = section.getBoundingClientRect();
         const titleRect = title.getBoundingClientRect();
         const startScale = Math.max(
-          1.2,
-          Math.min(1.75, (secRect.width * 0.72) / Math.max(1, titleRect.width))
+          1.12,
+          Math.min(
+            secRect.width < 720 ? 1.35 : 1.55,
+            (secRect.width * 0.86) / Math.max(1, titleRect.width)
+          )
         );
         const dx =
           secRect.left + secRect.width / 2 - (titleRect.left + titleRect.width / 2);
@@ -127,6 +223,7 @@ export function CreativeSection() {
                 start: 'top bottom',
                 end: 'top top',
                 scrub: true,
+                refreshPriority: 10,
                 invalidateOnRefresh: true,
               },
             }
@@ -164,14 +261,17 @@ export function CreativeSection() {
           trigger: section,
           start: 'top top',
           once: true,
+          refreshPriority: 10,
           invalidateOnRefresh: true,
           onEnter: () => {
+            lockScrollUntilSpread(section);
             playTl.play();
           },
         });
       });
 
       mm.add(MEDIA_QUERIES.reducedMotion, () => {
+        unlockScroll();
         pendingEntryRef.current = true;
         controlsRef.current.startEntry();
         gsap.set([parallax, title, stage].filter(Boolean), { clearProps: 'transform,opacity' });
@@ -179,15 +279,16 @@ export function CreativeSection() {
 
       return () => mm.revert();
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [lockScrollUntilSpread, unlockScroll] }
   );
 
   useEffect(() => {
     requestScrollTriggerRefresh();
     return () => {
+      unlockScroll();
       if (navTimerRef.current) window.clearTimeout(navTimerRef.current);
     };
-  }, []);
+  }, [unlockScroll]);
 
   const triggerRise = (node: HTMLElement | null, delay: number) => {
     if (!node) return;
@@ -215,9 +316,13 @@ export function CreativeSection() {
     [items, navigate]
   );
 
-  const handleFallback = useCallback((urls: string[]) => {
-    setFallbackUrls(urls);
-  }, []);
+  const handleFallback = useCallback(
+    (urls: string[]) => {
+      setFallbackUrls(urls);
+      unlockScroll();
+    },
+    [unlockScroll]
+  );
 
   const handleRegisterControls = useCallback(
     (controls: { step: (d: number) => void; go: (i: number) => void; startEntry: () => void }) => {
@@ -242,10 +347,12 @@ export function CreativeSection() {
     >
       <style>{CX_CSS}</style>
 
+      <SilkBackground />
+
       <div ref={parallaxRef} className="cx-parallax">
         <header className="cx-head">
           <h2 ref={titleRef} className="cx-h">
-            CREATIVE PLAYGROUND
+            {t('home.creative.title').toUpperCase()}
           </h2>
         </header>
 
@@ -274,7 +381,10 @@ export function CreativeSection() {
           stageRef={stageRef}
           capRef={capRef}
           onSectionIn={() => {}}
-          onEntered={() => setEntered(true)}
+          onEntered={() => {
+            setEntered(true);
+            unlockScroll();
+          }}
           onActiveChange={setActive}
           onCursorChange={setCursor}
           onEnterItem={handleEnterItem}
@@ -303,13 +413,13 @@ export function CreativeSection() {
           </p>
           <Link
             className="cx-link"
-            to={currentItem?.href || '/creative/game'}
+            to={currentItem?.href || '/game'}
             onClick={(e) => {
               e.preventDefault();
               handleEnterItem(safeActive, e.clientX, e.clientY);
             }}
           >
-            <span>{currentItem ? `Masuk ${currentItem.href}` : ''}</span>
+            <span>{currentItem ? `${t('home.creative.enterRoute')} ${currentItem.href.split('?')[0]}` : ''}</span>
             <ArrowUpRight size={12} aria-hidden="true" />
           </Link>
         </div>
@@ -348,7 +458,9 @@ export function CreativeSection() {
         aria-hidden="true"
       >
         <div>
-          <span>{navOverlay.href ? `MASUK ${navOverlay.href.toUpperCase()}` : ''}</span>
+          <span>
+            {navOverlay.href ? `${t('home.creative.entering')} ${navOverlay.href.split('?')[0].toUpperCase()}` : ''}
+          </span>
         </div>
       </div>
     </section>

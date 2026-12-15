@@ -2,10 +2,10 @@ import mongoose from 'mongoose';
 
 const projectSchema = new mongoose.Schema(
   {
-    title: { type: String, required: true, trim: true, maxlength: 120 },
+    title: { type: mongoose.Schema.Types.Mixed, required: true },
     slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    summary: { type: String, required: true, trim: true, maxlength: 300 },
-    content: { type: String, default: '' },
+    summary: { type: mongoose.Schema.Types.Mixed, required: true },
+    content: { type: mongoose.Schema.Types.Mixed, default: '' },
     category: {
       type: String,
       required: true,
@@ -17,7 +17,7 @@ const projectSchema = new mongoose.Schema(
     tags: { type: [String], default: [] },
     stack: { type: [String], default: [] },
     year: { type: Number, required: true, min: 2015, max: 2100 },
-    role: { type: String, default: '', trim: true },
+    role: { type: mongoose.Schema.Types.Mixed, default: '' },
     links: {
       live: { type: String, default: '', trim: true },
       repo: { type: String, default: '', trim: true },
@@ -31,9 +31,7 @@ const projectSchema = new mongoose.Schema(
 
 projectSchema.index({ status: 1, featured: 1, order: 1, year: -1 });
 projectSchema.index({ status: 1, category: 1, order: 1 });
-projectSchema.index(
-  { title: 'text', summary: 'text', content: 'text', tags: 'text', stack: 'text' },
-  { weights: { title: 5, tags: 3, stack: 3, summary: 2, content: 1 } }
-);
+projectSchema.index({ tags: 1 });
+projectSchema.index({ stack: 1 });
 
 export const Project = mongoose.models.Project || mongoose.model('Project', projectSchema);

@@ -41,12 +41,12 @@ export function AdminExperiencePage() {
         stack: splitCsv(stackCsv),
       })}
       fields={[
-        { name: 'role', label: 'Role', required: true },
+        { name: 'role', label: 'Role', type: 'localized', required: true },
         { name: 'company', label: 'Company', required: true },
         { name: 'location', label: 'Location' },
         { name: 'periodLabel', label: 'Period Label', required: true, placeholder: '2023 — PRESENT' },
-        { name: 'summary', label: 'Summary', required: true },
-        { name: 'description', label: 'Detailed Description', type: 'textarea' },
+        { name: 'summary', label: 'Summary', type: 'localized', required: true },
+        { name: 'description', label: 'Detailed Description', type: 'localized-textarea' },
         { name: 'stackCsv', label: 'Stack (comma separated)' },
         { name: 'order', label: 'Order', type: 'number' },
         {
@@ -86,7 +86,7 @@ export function AdminEducationPage() {
       }}
       toPayload={(v) => ({ ...v, order: Number(v.order) || 0 })}
       fields={[
-        { name: 'title', label: 'Degree / Role', required: true },
+        { name: 'title', label: 'Degree / Role', type: 'localized', required: true },
         { name: 'institution', label: 'Institution', required: true },
         {
           name: 'kind',
@@ -99,7 +99,7 @@ export function AdminEducationPage() {
           ],
         },
         { name: 'periodLabel', label: 'Period Label', required: true },
-        { name: 'description', label: 'Description', type: 'textarea', rows: 3 },
+        { name: 'description', label: 'Description', type: 'localized-textarea', rows: 3 },
         { name: 'order', label: 'Order', type: 'number' },
         {
           name: 'status',
@@ -122,6 +122,23 @@ export function AdminSkillsPage() {
       title="Skills"
       singularTitle="Skill"
       columns={[
+        {
+          key: 'icon',
+          label: 'LOGO',
+          render: (item) => {
+            const raw = String(item.icon || '').trim();
+            const slug = raw || String(item.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+            const src =
+              raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('/')
+                ? raw
+                : `https://cdn.jsdelivr.net/npm/simple-icons@13/icons/${slug}.svg`;
+            return (
+              <span className="inline-flex h-7 w-7 items-center justify-center rounded border border-line bg-bg">
+                <img src={src} alt="" className="h-4 w-4 object-contain" />
+              </span>
+            );
+          },
+        },
         { key: 'name', label: 'NAME' },
         { key: 'group', label: 'GROUP' },
         { key: 'level', label: 'LEVEL' },
@@ -163,7 +180,10 @@ export function AdminSkillsPage() {
             { value: 'familiar', label: 'Familiar' },
           ],
         },
-        { name: 'icon', label: 'Icon Key' },
+        {
+          name: 'icon',
+          label: 'Logo SVG URL or SimpleIcons Slug (e.g. react, figma, docker)',
+        },
         { name: 'order', label: 'Order', type: 'number' },
         { name: 'showInMarquee', label: 'Marquee', type: 'checkbox', checkboxLabel: 'Show in landing marquee' },
       ]}
@@ -188,7 +208,8 @@ export function AdminCreativePage() {
         slug: '',
         kind: 'game',
         summary: '',
-        routePath: '/creative/game',
+        routePath: '/game',
+        thumbnailUrl: '',
         order: 0,
         status: 'published',
       }}
@@ -198,7 +219,7 @@ export function AdminCreativePage() {
         order: Number(rest.order) || 0,
       })}
       fields={[
-        { name: 'title', label: 'Title', required: true },
+        { name: 'title', label: 'Title', type: 'localized', required: true },
         { name: 'slug', label: 'Slug (optional)' },
         {
           name: 'kind',
@@ -211,7 +232,11 @@ export function AdminCreativePage() {
           ],
         },
         { name: 'routePath', label: 'Route Path', required: true },
-        { name: 'summary', label: 'Summary', type: 'textarea', rows: 3 },
+        {
+          name: 'thumbnailUrl',
+          label: 'Thumbnail URL (e.g. /rive-game/thumbnail-studio-run.png)',
+        },
+        { name: 'summary', label: 'Summary', type: 'localized-textarea', rows: 3 },
         { name: 'order', label: 'Order', type: 'number' },
         {
           name: 'status',

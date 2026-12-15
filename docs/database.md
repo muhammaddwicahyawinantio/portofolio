@@ -146,11 +146,12 @@ Metadata eksperimen kreatif (`/creative/game`, `/creative/3d`, dll.).
 
 | Field | Tipe | Required | Default | Validasi / Catatan |
 |---|---|---|---|---|
-| `title` | String | Ya | — | Contoh: `Vector Dodge`, `Sculpt Study` |
+| `title` | String | Ya | — | Contoh: `Sniper Scope`, `Studio Run`, `The Brave Knight`, `Orbit Field` |
 | `slug` | String | Ya | — | Unik |
 | `kind` | String | Ya | — | Enum: `['game', '3d', 'experiment']` |
 | `summary` | String | Ya | — | Max 240 |
-| `routePath` | String | Ya | — | Contoh: `/creative/game`, `/creative/3d` |
+| `routePath` | String | Ya | — | Contoh: `/game?play=sniper-scope`, `/3d` |
+| `thumbnailUrl` | String | Tidak | `''` | Path aset thumbnail statis, mis. `/game-thumbs/thumbnail-snipergame.png` |
 | `coverMediaId` | ObjectId (`Media`) | Tidak | `null` | — |
 | `order` | Number | Ya | `0` | Ascending |
 | `status` | String | Ya | `'published'` | Enum: `['draft', 'published']` |
@@ -279,6 +280,33 @@ Metadata file gambar yang diunggah lewat Admin.
 
 ---
 
+### 2.14 `works` (`Work`)
+Koleksi utama karya untuk halaman `/works` (Infinite Vertical Slider + Minimap), detail `/works/:slug`, dan section **Latest Works** di Landing (`featured`, sort `order`, maks 5).
+
+| Field | Tipe | Required | Default | Validasi / Catatan |
+|---|---|---|---|---|
+| `title` | String | Ya | — | `trim`, max 80 karakter |
+| `slug` | String | Ya | — | Lowercase slug, unik (auto dari `title`, dapat diedit) |
+| `category` | String | Ya | — | `trim` (mis. `E-commerce`, `AI Chatbot`, `Dashboard`) |
+| `year` | String | Ya | — | `trim` (menerima string/number tahun, mis. `'2026'`) |
+| `shortDescription` | String | Tidak | `''` | `trim`, max 80 karakter (tampil di minimap) |
+| `description` | String | Tidak | `''` | `trim` (tampil di detail overlay) |
+| `image` | `{ url, publicId?, width, height, alt }` | Ya | `{ url: '', width: 1920, height: 1200, alt: '' }` | Rasio ideal 16:10, min 1920px |
+| `tone` | String | Tidak | `'#cfcfcf'` | Hex placeholder saat gambar loading |
+| `stack` | `[String]` | Tidak | `[]` | Teknologi yang digunakan |
+| `liveUrl` | String | Tidak | `''` | Opsional; tombol disembunyikan jika kosong |
+| `repoUrl` | String | Tidak | `''` | Opsional; tombol disembunyikan jika kosong |
+| `featured` | Boolean | Ya | `false` | Dipakai section **Latest Works** di landing (maks 5) |
+| `published` | Boolean | Ya | `true` | Status tayang publik |
+| `order` | Number | Ya | `0` | Urutan tampil di slider & landing (ascending) |
+
+- **Indexes:**
+  - `{ slug: 1 }` (unique)
+  - `{ published: 1, order: 1 }` (query slider `/works`)
+  - `{ published: 1, featured: 1, order: 1 }` (query `Latest Works` di landing)
+
+---
+
 ## 3. Rencana Seed Data (`npm run seed`)
 
 Script `server/src/scripts/seed.js` bersifat **idempotent** (aman dijalankan berulang via upsert, tidak menimpa data yang sudah diedit admin kecuali flag `--reset` diberikan):
@@ -296,9 +324,10 @@ Script `server/src/scripts/seed.js` bersifat **idempotent** (aman dijalankan ber
    - Backend: Laravel, Livewire, Node.js, Express
    - Database: MySQL, Prisma, MongoDB
    - Tools: Git, Docker, Vite
-6. **Creative Items:** `Vector Dodge` (`/creative/game`) & `Sculpt Study` (`/creative/3d`).
+6. **Creative Items:** `Sniper Scope` (`/game?play=sniper-scope`), `Studio Run` (`/game?play=studio-run`), `The Brave Knight` (`/game?play=the-brave-knight`), serta 3 item `3d` (`/3d`).
 7. **Availability:** Mon–Fri `09:00`–`17:00` WITA (`Asia/Makassar`), 30 menit, `maxDaysAhead: 30`.
 8. **Projects & KnowledgeDocs:** 2–3 contoh draft/template bertanda `[SAMPLE]` agar UI langsung bisa diuji dan mudah diganti oleh Owner dari Admin.
+9. **Projects & Works (Unified 6 data):** `karta-ledger-engine`, `monolith-design-system`, `orbital-spatial-lab`, `intira-operations-suite`, `veloce-editorial-commerce`, dan `pulse-sse-telemetry` beserta gambar WebP monokrom lokal (`/uploads/seed/*.webp`), dipakai bersama oleh `/works`, `/works/:slug`, `LatestWorks`, `HeroSection`, dan AI Chatbot.
 
 ---
 

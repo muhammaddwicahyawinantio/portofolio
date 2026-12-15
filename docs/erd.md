@@ -194,6 +194,26 @@ erDiagram
         Date createdAt
     }
 
+    WORK {
+        ObjectId _id PK
+        string title
+        string slug UK
+        string category
+        string year
+        string shortDescription
+        string description
+        object image
+        string tone
+        string[] stack
+        string liveUrl
+        string repoUrl
+        boolean featured
+        boolean published
+        number order
+        Date createdAt
+        Date updatedAt
+    }
+
     USER ||--o{ MEDIA : "uploads"
     MEDIA ||--o| PROFILE : "avatar"
     MEDIA ||--o{ PROJECT : "cover / gallery"

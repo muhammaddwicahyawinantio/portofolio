@@ -44,14 +44,14 @@ export async function listPublicProjects(query: ProjectListQuery = {}) {
   const { page, limit, skip } = parsePagination({ ...query, limit: query.limit || 20 });
   const filter: Record<string, unknown> = { status: 'published' };
 
-  if (query.category && query.category !== 'all') {
+  if (typeof query.category === 'string' && query.category && query.category !== 'all') {
     filter.category = query.category;
   }
   if (query.featured === 'true') {
     filter.featured = true;
   }
-  if (query.q) {
-    const regex = new RegExp(escapeRegex(query.q), 'i');
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const regex = new RegExp(escapeRegex(query.q.trim()), 'i');
     filter.$or = [{ title: regex }, { summary: regex }, { tags: regex }, { stack: regex }];
   }
 
@@ -103,14 +103,14 @@ export async function listAdminProjects(query: ProjectListQuery = {}) {
   const { page, limit, skip } = parsePagination(query);
   const filter: Record<string, unknown> = {};
 
-  if (query.status && query.status !== 'all') {
+  if (typeof query.status === 'string' && query.status && query.status !== 'all') {
     filter.status = query.status;
   }
-  if (query.category && query.category !== 'all') {
+  if (typeof query.category === 'string' && query.category && query.category !== 'all') {
     filter.category = query.category;
   }
-  if (query.q) {
-    const regex = new RegExp(escapeRegex(query.q), 'i');
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const regex = new RegExp(escapeRegex(query.q.trim()), 'i');
     filter.$or = [{ title: regex }, { slug: regex }, { tags: regex }, { stack: regex }];
   }
 

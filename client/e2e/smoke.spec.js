@@ -17,6 +17,10 @@ const SCREENSHOT_VIEWPORTS = [
 async function mockPublicApi(page) {
   await page.route('**/api/**', async (route) => {
     const url = route.request().url();
+    if (url.includes('/api/games/')) {
+      await route.continue();
+      return;
+    }
     if (url.includes('/api/profile')) {
       await route.fulfill({
         status: 200,
@@ -106,7 +110,7 @@ test('navbar stays hidden during MacBook intro, reveals when HelixRibbonHero ent
   await page.goto('/');
   await page.waitForSelector('section[aria-label="MacBook Workspace Intro"] canvas');
 
-  const navbar = page.locator('header').first();
+  const navbar = page.locator('#nv');
   await expect(navbar).toHaveAttribute('aria-hidden', 'true');
 
   // Scroll down until MacBook intro finishes zooming into HelixRibbonHero
@@ -162,4 +166,66 @@ test('prefers-reduced-motion disables pinning and preserves static accessible se
   await expect(page.getByRole('heading', { name: /LATEST WORKS/i })).toBeVisible();
   await expect(page.getByRole('heading', { name: /The Process/i })).toBeVisible();
   await expect(page.getByText('[ RESEARCH ]', { exact: true })).toBeVisible();
+});
+
+test('/game renders 3 game thumbnails and launches Sniper Scope, Studio Run (.riv), and The Brave Knight (.riv) cleanly', async ({
+  page,
+}) => {
+  test.setTimeout(90_000);
+  await mockPublicApi(page);
+
+  const runtimeErrors = [];
+  page.on('pageerror', (err) => runtimeErrors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.type() === 'error') {
+      runtimeErrors.push(msg.text());
+    }
+  });
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/game');
+
+  await expect(page.getByRole('heading', { name: 'Sniper Scope' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Studio Run' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'The Brave Knight' })).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: 'test-results/game-screenshots/game-gallery.png' });
+
+  const a11y = await new AxeBuilder({ page }).include('main').analyze();
+  const serious = a11y.violations.filter((v) => ['serious', 'critical'].includes(v.impact));
+  expect(serious).toEqual([]);
+
+  // 1. Launch Sniper Scope
+  await page.getByRole('button', { name: /Sniper Scope/i }).click();
+  await expect(page.getByLabel('Sniper Scope stage')).toBeVisible();
+  await page.waitForTimeout(1300);
+  await page.screenshot({ path: 'test-results/game-screenshots/sniper-scope.png' });
+  await page.getByRole('button', { name: 'Exit game' }).click();
+
+  // 2. Launch Studio Run (WebGL2 Engine)
+  await page.getByRole('button', { name: /Studio Run/i }).click();
+  await expect(page.getByLabel('Studio Run WebGL2 canvas')).toBeVisible();
+  await expect(page.getByTestId('engine-loading-overlay')).toBeHidden({ timeout: 25_000 });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'test-results/game-screenshots/studio-run.png' });
+  await page.getByRole('button', { name: 'Exit game' }).click();
+
+  // 3. Launch The Brave Knight (WebGL2 Engine)
+  await page.getByRole('button', { name: /The Brave Knight/i }).click();
+  await expect(page.getByLabel('The Brave Knight WebGL2 canvas')).toBeVisible();
+  await expect(page.getByTestId('engine-loading-overlay')).toBeHidden({ timeout: 25_000 });
+  await page.waitForTimeout(900);
+  await page.screenshot({ path: 'test-results/game-screenshots/the-brave-knight.png' });
+
+  // Verify no visible "Rive" text in DOM, direct .riv static URL never returns RIVE binary, and direct bundle endpoint returns 403
+  const bodyText = await page.locator('body').innerText();
+  expect(bodyText).not.toMatch(/\brive\b/i);
+  const directRivRes = await page.request.get('/rive-game/studio-run.riv');
+  const directRivBytes = await directRivRes.body();
+  expect(directRivBytes.subarray(0, 4).toString('ascii')).not.toBe('RIVE');
+
+  const directBundleRes = await page.request.get('/api/games/studio-run/bundle');
+  expect(directBundleRes.status()).toBe(403);
+
+  expect(runtimeErrors).toEqual([]);
 });

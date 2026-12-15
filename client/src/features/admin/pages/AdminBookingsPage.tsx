@@ -6,7 +6,8 @@ import { SlideOverDrawer } from '../components/SlideOverDrawer.jsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.jsx';
 import { useToast } from '../components/toastContext.js';
 
-function formatWita(iso: string) {
+function formatWita(iso?: string | null) {
+  if (!iso) return 'Inquiry (no call slot)';
   try {
     return new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Asia/Makassar',
@@ -14,7 +15,7 @@ function formatWita(iso: string) {
       timeStyle: 'short',
     }).format(new Date(iso));
   } catch {
-    return iso;
+    return String(iso);
   }
 }
 
@@ -80,25 +81,26 @@ export function AdminBookingsPage() {
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="type-headline-lg text-ink">Bookings</h1>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          aria-label="Filter bookings"
-          className="bg-surface border border-line rounded-full px-4 py-2 type-mono-sm uppercase text-ink"
-        >
-          <option value="all">ALL STATUS</option>
-          <option value="pending">PENDING</option>
-          <option value="approved">APPROVED</option>
-          <option value="declined">DECLINED</option>
-          <option value="cancelled">CANCELLED</option>
-        </select>
+      <header className="flex flex-wrap items-center justify-end gap-3">
+        <div className="w-full sm:w-44">
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            aria-label="Filter bookings"
+            className="adm-select"
+          >
+            <option value="all">ALL STATUS</option>
+            <option value="pending">PENDING</option>
+            <option value="approved">APPROVED</option>
+            <option value="declined">DECLINED</option>
+            <option value="cancelled">CANCELLED</option>
+          </select>
+        </div>
       </header>
 
-      <section className="bg-surface border border-line rounded overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <section className="adm-pane overflow-hidden">
+        <div className="overflow-x-auto adm-scroll">
+          <table className="w-full min-w-[600px] text-left border-collapse">
             <thead>
               <tr className="border-b border-line bg-bg">
                 <th className="px-4 py-3 type-mono-sm uppercase text-gray-700">SLOT (WITA)</th>

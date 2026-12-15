@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useChromeVisibility } from '../../../../app/chromeContext.js';
 import { useReducedMotion } from '../../../../lib/reducedMotion.js';
 import type { Profile } from '../../../../types/domain.ts';
@@ -66,6 +67,9 @@ const PROCESS_STAGES: ProcessStage[] = [
 ];
 
 export function AboutSection({ profile: _profile }: { profile?: Profile }) {
+  const { t } = useTranslation();
+  const stages = t('home.process.stages', { returnObjects: true }) as ProcessStage[];
+  const processStages = Array.isArray(stages) && stages.length > 0 ? stages : PROCESS_STAGES;
   const sectionRef = useRef<HTMLElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
@@ -105,7 +109,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
     setChromeVisible,
   });
 
-  const stage = PROCESS_STAGES[activeStage] ?? PROCESS_STAGES[0];
+  const stage = processStages[activeStage] ?? processStages[0];
 
   return (
     <section
@@ -123,24 +127,18 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
         loop
         playsInline
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover will-change-transform"
+        className="absolute inset-0 w-full h-full object-cover scale-[1.36] will-change-transform"
       />
 
-      {/* High-contrast dark overlay */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-black/50 bg-gradient-to-t from-black/75 via-black/45 to-black/40"
-      />
-
-      {/* Foreground Content Layer */}
-      <div className="relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-8 sm:py-10 lg:py-12">
+      {/* Foreground Content Layer (no dark backdrop overlay over video) */}
+      <div className="relative z-10 w-full h-full flex flex-col justify-between px-6 sm:px-10 lg:px-14 py-8 sm:py-10 lg:py-12 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)]">
         {/* Top Bar: Morphing Title (left) + Stage Counter (right) */}
         <div className="relative flex items-start justify-between gap-6">
           <h2
             ref={titleRef}
-            className="font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform text-[clamp(2.8rem,12.5vw,10.5rem)]"
+            className="font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform text-[clamp(3.25rem,14vw,10.5rem)]"
           >
-            The Process
+            {t('home.process.title')}
           </h2>
 
           {/* Odometer Counter (1 — 4) in Top-Right */}
@@ -154,7 +152,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
               </span>
             </span>
             <span className="text-white/50">—</span>
-            <span className="text-white/75">{PROCESS_STAGES.length}</span>
+            <span className="text-white/75">{processStages.length}</span>
           </div>
         </div>
 
@@ -166,7 +164,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
         >
           <span className="block w-px h-10 bg-white/70" />
           <span className="type-mono-sm text-[11px] uppercase tracking-[0.22em] text-white/85">
-            SCROLL
+            {t('home.process.scroll')}
           </span>
         </div>
 
@@ -192,10 +190,10 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
           >
             {/* Left Column (~55%): Bracketed Stage Label */}
             <div className="md:col-span-6 lg:col-span-7">
-              <div className="overflow-hidden h-6 leading-6">
+              <div className="overflow-hidden h-7 sm:h-8 leading-7 sm:leading-8">
                 <span
                   ref={labelMaskRef}
-                  className="inline-block type-mono-sm text-xs sm:text-sm uppercase tracking-[0.18em] text-white"
+                  className="inline-block type-mono-sm text-sm sm:text-base font-medium uppercase tracking-[0.18em] text-white"
                 >
                   {stage.label}
                 </span>
@@ -206,14 +204,14 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
             <div className="md:col-span-6 lg:col-span-5 flex flex-col gap-5">
               <p
                 ref={descRef}
-                className="font-body text-base sm:text-lg lg:text-xl leading-relaxed text-white"
+                className="font-body text-lg sm:text-xl lg:text-2xl leading-relaxed text-white"
               >
                 {stage.description}
               </p>
 
               <ul
                 ref={deliverablesRef}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm text-white/75"
+                className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-sm sm:text-base font-bold text-white/90"
               >
                 {stage.deliverables.map((item) => (
                   <li key={item} className="list-none">
@@ -227,7 +225,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
           {/* Reduced-motion fallback stage switcher so all 4 stages remain accessible */}
           {reducedMotion && (
             <div className="flex flex-wrap items-center gap-2 pt-2">
-              {PROCESS_STAGES.map((item, idx) => (
+              {processStages.map((item, idx) => (
                 <button
                   key={item.label}
                   type="button"

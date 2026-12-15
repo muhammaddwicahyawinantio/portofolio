@@ -55,7 +55,6 @@ export function HorizontalProjects({ projects = [] }: { projects?: ProjectItem[]
     >
       {/* Header */}
       <div className="px-page-margin-mobile lg:px-page-margin flex items-center justify-between pb-gutter-md border-b border-dark-outline">
-        <span className="type-mono-sm uppercase text-gray-500">02 / SELECTED WORK</span>
         <div className="flex items-center gap-6">
           <span className="type-mono-sm uppercase text-bg">
             {String(count > 0 ? activeIndex : 0).padStart(2, '0')} / {String(count).padStart(2, '0')}

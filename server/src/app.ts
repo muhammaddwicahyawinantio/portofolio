@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import path from 'node:path';
 import express from 'express';
 import helmet from 'helmet';
@@ -5,7 +6,7 @@ import cors from 'cors';
 import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import { pinoHttp } from 'pino-http';
-import { env } from './config/env.js';
+import { env, allowedOrigins } from './config/env.js';
 import { logger } from './config/logger.js';
 import { globalApiLimiter } from './middleware/rateLimit.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
@@ -22,12 +23,39 @@ export function createApp() {
   app.use(
     helmet({
       crossOriginResourcePolicy: { policy: 'cross-origin' },
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: ["'self'", "'wasm-unsafe-eval'", 'https://www.googletagmanager.com'],
+          styleSrc: ["'self'", "'unsafe-inline'", 'https:'],
+          imgSrc: ["'self'", 'data:', 'blob:', 'https:'],
+          mediaSrc: ["'self'", 'data:', 'blob:'],
+          connectSrc: [
+            "'self'",
+            'data:',
+            'blob:',
+            'https:',
+            'https://www.google-analytics.com',
+            'https://*.google-analytics.com',
+            'https://*.analytics.google.com',
+          ],
+          workerSrc: ["'self'", 'blob:'],
+          fontSrc: ["'self'", 'https:', 'data:'],
+        },
+      },
     })
   );
   app.use(
     cors({
-      origin: env.CLIENT_ORIGIN,
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+          return;
+        }
+        callback(null, false);
+      },
       credentials: true,
+      exposedHeaders: ['X-Payload-Seed'],
     })
   );
   app.use(
@@ -43,13 +71,61 @@ export function createApp() {
   app.use(pinoHttp({ logger }));
 
   const uploadPath = path.resolve(process.cwd(), env.UPLOAD_DIR);
+  const cvPath = path.resolve(uploadPath, 'cv');
+  app.use(
+    '/',
+    express.static(cvPath, {
+      index: false,
+      setHeaders: (res, filePath) => {
+        if (filePath.toLowerCase().endsWith('.pdf')) {
+          res.setHeader('Content-Type', 'application/pdf');
+          res.setHeader('Content-Disposition', 'inline');
+        }
+      },
+    })
+  );
   app.use(
     '/uploads',
     express.static(uploadPath, {
       maxAge: '365d',
       immutable: true,
+      acceptRanges: true,
+      setHeaders: (res, filePath) => {
+        if (filePath.toLowerCase().endsWith('.mp3')) {
+          res.setHeader('Content-Type', 'audio/mpeg');
+          res.setHeader('Accept-Ranges', 'bytes');
+        }
+      },
     })
   );
+
+  const rivePublicCandidates = [
+    path.resolve(process.cwd(), 'client/public/rive-game'),
+    path.resolve(process.cwd(), '../client/public/rive-game'),
+  ];
+  const rivePublicPath = rivePublicCandidates.find((p) => fs.existsSync(p));
+  if (rivePublicPath) {
+    app.use('/rive-game', (_req, res) => {
+      res.status(404).end();
+    });
+    app.use('/game-thumbs', (req, res, next) => {
+      const lower = req.path.toLowerCase();
+      if (lower.endsWith('.riv') || lower.endsWith('.wasm')) {
+        res.status(404).end();
+        return;
+      }
+      next();
+    });
+    app.use(
+      '/game-thumbs',
+      express.static(rivePublicPath, {
+        maxAge: '1d',
+        setHeaders: (res) => {
+          res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800');
+        },
+      })
+    );
+  }
 
   app.use('/api', globalApiLimiter, apiRoutes);
   app.use(notFoundHandler);

@@ -1,0 +1,1020 @@
+/*
+ * Admin design system — every rule is scoped under `.adm`.
+ * No html/body selectors, no global resets, no view-transition rules:
+ * nothing here can reach the public site.
+ *
+ * Default palette: mono (built from the project's monochrome tokens).
+ * Optional palettes (pastel, ocean, sage) are opt-in via `data-palette`.
+ */
+
+/* ── tokens: mono light (default) ───────────────────────────────────────── */
+.adm {
+  --adm-bg: #fafafa;
+  --adm-mesh-a: rgba(207, 207, 207, 0.55);
+  --adm-mesh-b: #ffffff;
+  --adm-mesh-c: rgba(230, 230, 230, 0.9);
+
+  --adm-glass: rgba(255, 255, 255, 0.72);
+  --adm-glass-2: rgba(255, 255, 255, 0.86);
+  --adm-glass-3: #ffffff;
+  --adm-rim: rgba(10, 10, 10, 0.08);
+  --adm-float: #ffffff;
+  --adm-surface: #ffffff;
+  --adm-surface-2: rgba(10, 10, 10, 0.025);
+  --adm-well: rgba(10, 10, 10, 0.05);
+  --adm-line: #e6e6e6;
+  --adm-line-2: #cfcfcf;
+
+  --adm-shadow: 0 1px 2px rgba(10, 10, 10, 0.04);
+  --adm-shadow-pop: 0 18px 40px -20px rgba(10, 10, 10, 0.28), 0 0 0 1px #e6e6e6;
+
+  --adm-text: #0a0a0a;
+  --adm-muted: #4a4a4a;
+  --adm-faint: rgba(10, 10, 10, 0.64);
+
+  --adm-pill: #0a0a0a;
+  --adm-on-pill: #fafafa;
+  --adm-dock: #0a0a0a;
+  --adm-on-dock: #fafafa;
+  --adm-badge: #fafafa;
+  --adm-on-badge: #0a0a0a;
+
+  --adm-ok: #0a0a0a;
+  --adm-ok-soft: #e6e6e6;
+  --adm-bad: #0a0a0a;
+  --adm-bad-soft: #ffffff;
+  --adm-warn: #4a4a4a;
+
+  --adm-t1-bg: #0a0a0a;
+  --adm-t1-fg: #fafafa;
+  --adm-t2-bg: #ffffff;
+  --adm-t2-fg: #0a0a0a;
+  --adm-t3-bg: #e6e6e6;
+  --adm-t3-fg: #0a0a0a;
+  --adm-t4-bg: #cfcfcf;
+  --adm-t4-fg: #0a0a0a;
+
+  color-scheme: light;
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  background: var(--adm-bg);
+  color: var(--adm-text);
+  font-family: var(--font-body, 'Inter', system-ui, sans-serif);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── tokens: mono dark ──────────────────────────────────────────────────── */
+.adm[data-theme='dark'] {
+  --adm-bg: #0a0a0a;
+  --adm-mesh-a: rgba(255, 255, 255, 0.045);
+  --adm-mesh-b: rgba(255, 255, 255, 0.025);
+  --adm-mesh-c: rgba(255, 255, 255, 0.035);
+
+  --adm-glass: rgba(255, 255, 255, 0.045);
+  --adm-glass-2: rgba(255, 255, 255, 0.08);
+  --adm-glass-3: #262626;
+  --adm-rim: rgba(255, 255, 255, 0.08);
+  --adm-float: #141414;
+  --adm-surface: #141414;
+  --adm-surface-2: rgba(255, 255, 255, 0.04);
+  --adm-well: rgba(255, 255, 255, 0.065);
+  --adm-line: #262626;
+  --adm-line-2: rgba(255, 255, 255, 0.16);
+
+  --adm-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --adm-shadow-pop: 0 18px 40px -18px rgba(0, 0, 0, 0.75), 0 0 0 1px rgba(255, 255, 255, 0.08);
+
+  --adm-text: #fafafa;
+  --adm-muted: #cfcfcf;
+  --adm-faint: #8a8a8a;
+
+  --adm-pill: #fafafa;
+  --adm-on-pill: #0a0a0a;
+  --adm-dock: #141414;
+  --adm-on-dock: #fafafa;
+  --adm-badge: #fafafa;
+  --adm-on-badge: #0a0a0a;
+
+  --adm-ok: #fafafa;
+  --adm-ok-soft: #262626;
+  --adm-bad: #fafafa;
+  --adm-bad-soft: #141414;
+  --adm-warn: #cfcfcf;
+
+  --adm-t1-bg: #fafafa;
+  --adm-t1-fg: #0a0a0a;
+  --adm-t2-bg: #141414;
+  --adm-t2-fg: #fafafa;
+  --adm-t3-bg: #262626;
+  --adm-t3-fg: #fafafa;
+  --adm-t4-bg: #4a4a4a;
+  --adm-t4-fg: #fafafa;
+
+  /* Re-point the project's Tailwind theme tokens so pages that still use
+     bg-surface / text-ink / border-line render correctly in dark mode.
+     Scoped to the admin root only. */
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-line: #262626;
+  --color-gray-300: #4a4a4a;
+  --color-gray-500: #8a8a8a;
+  --color-gray-700: #cfcfcf;
+  --color-ink: #fafafa;
+  --color-ink-soft: #e6e6e6;
+  --color-dark-outline: #cfcfcf;
+  --bg: #0a0a0a;
+  --ink: #fafafa;
+
+  color-scheme: dark;
+}
+
+/* ── optional palettes ──────────────────────────────────────────────────── */
+.adm[data-palette='pastel'] {
+  --adm-bg: #e6ecef;
+  --adm-mesh-a: #bcd9f2;
+  --adm-mesh-b: #bfe6d6;
+  --adm-mesh-c: #f6cfc7;
+  --adm-glass: rgba(255, 255, 255, 0.5);
+  --adm-glass-2: rgba(255, 255, 255, 0.66);
+  --adm-rim: rgba(255, 255, 255, 0.82);
+  --adm-text: #14202a;
+  --adm-muted: #4c5a65;
+  --adm-faint: #5f6d78;
+  --adm-pill: #14202a;
+  --adm-on-pill: #f3f7f8;
+  --adm-dock: #14202a;
+  --adm-on-dock: #f3f7f8;
+  --adm-badge: #f6b4a3;
+  --adm-on-badge: #14202a;
+  --adm-ok: #22735c;
+  --adm-ok-soft: #d5eee4;
+  --adm-bad: #b1412a;
+  --adm-bad-soft: #f8e1da;
+  --adm-warn: #85580a;
+  --adm-t1-bg: #a9d2f1;
+  --adm-t1-fg: #14202a;
+  --adm-t2-bg: #a7e1ca;
+  --adm-t2-fg: #14202a;
+  --adm-t3-bg: #f1e08f;
+  --adm-t3-fg: #14202a;
+  --adm-t4-bg: #f6b4a3;
+  --adm-t4-fg: #14202a;
+}
+.adm[data-palette='pastel'][data-theme='dark'] {
+  --adm-bg: #0c1216;
+  --adm-mesh-a: rgba(70, 140, 200, 0.32);
+  --adm-mesh-b: rgba(46, 160, 128, 0.24);
+  --adm-mesh-c: rgba(230, 120, 95, 0.15);
+  --adm-glass: rgba(255, 255, 255, 0.05);
+  --adm-glass-2: rgba(255, 255, 255, 0.085);
+  --adm-rim: rgba(255, 255, 255, 0.075);
+  --adm-text: #e8eef1;
+  --adm-muted: #a7b3bb;
+  --adm-faint: #8d9aa3;
+  --adm-pill: #e8eef1;
+  --adm-on-pill: #0f171c;
+  --adm-ok: #6fd3b0;
+  --adm-ok-soft: rgba(111, 211, 176, 0.13);
+  --adm-bad: #f2937c;
+  --adm-bad-soft: rgba(242, 147, 124, 0.13);
+  --adm-warn: #e8bd62;
+}
+
+.adm[data-palette='ocean'] {
+  --adm-bg: #e4ebf0;
+  --adm-mesh-a: #b4d3ef;
+  --adm-mesh-b: #b6e2e6;
+  --adm-mesh-c: #cfe0f3;
+  --adm-glass: rgba(255, 255, 255, 0.5);
+  --adm-glass-2: rgba(255, 255, 255, 0.66);
+  --adm-rim: rgba(255, 255, 255, 0.82);
+  --adm-text: #14202a;
+  --adm-muted: #4c5a65;
+  --adm-faint: #5f6d78;
+  --adm-pill: #173f5f;
+  --adm-on-pill: #f3f7f8;
+  --adm-dock: #173f5f;
+  --adm-on-dock: #f3f7f8;
+  --adm-badge: #9fdce0;
+  --adm-on-badge: #14202a;
+  --adm-ok: #1b6e78;
+  --adm-ok-soft: #d3ecee;
+  --adm-bad: #b1412a;
+  --adm-bad-soft: #f8e1da;
+  --adm-warn: #85580a;
+  --adm-t1-bg: #173f5f;
+  --adm-t1-fg: #f3f7f8;
+  --adm-t2-bg: #9fcbef;
+  --adm-t2-fg: #14202a;
+  --adm-t3-bg: #9fdce0;
+  --adm-t3-fg: #14202a;
+  --adm-t4-bg: #cfe3f5;
+  --adm-t4-fg: #14202a;
+}
+.adm[data-palette='ocean'][data-theme='dark'] {
+  --adm-bg: #0a1118;
+  --adm-mesh-a: rgba(60, 130, 200, 0.34);
+  --adm-mesh-b: rgba(40, 160, 170, 0.24);
+  --adm-mesh-c: rgba(90, 140, 210, 0.16);
+  --adm-glass: rgba(255, 255, 255, 0.05);
+  --adm-glass-2: rgba(255, 255, 255, 0.085);
+  --adm-rim: rgba(255, 255, 255, 0.075);
+  --adm-text: #e8eef1;
+  --adm-muted: #a7b3bb;
+  --adm-faint: #8d9aa3;
+  --adm-pill: #e8eef1;
+  --adm-on-pill: #0f171c;
+  --adm-dock: #1e4c70;
+  --adm-ok: #6ccbd3;
+  --adm-ok-soft: rgba(108, 203, 211, 0.13);
+  --adm-bad: #f2937c;
+  --adm-bad-soft: rgba(242, 147, 124, 0.13);
+  --adm-warn: #e8bd62;
+  --adm-t1-bg: #1e4c70;
+}
+
+.adm[data-palette='sage'] {
+  --adm-bg: #e9ebe4;
+  --adm-mesh-a: #cfe3c8;
+  --adm-mesh-b: #e6e2c6;
+  --adm-mesh-c: #c9e2d6;
+  --adm-glass: rgba(255, 255, 255, 0.5);
+  --adm-glass-2: rgba(255, 255, 255, 0.66);
+  --adm-rim: rgba(255, 255, 255, 0.82);
+  --adm-text: #14202a;
+  --adm-muted: #4c5a65;
+  --adm-faint: #5f6d78;
+  --adm-pill: #234a3a;
+  --adm-on-pill: #f3f7f8;
+  --adm-dock: #234a3a;
+  --adm-on-dock: #f3f7f8;
+  --adm-badge: #ece2a8;
+  --adm-on-badge: #14202a;
+  --adm-ok: #2f6b4f;
+  --adm-ok-soft: #dcede3;
+  --adm-bad: #b1412a;
+  --adm-bad-soft: #f8e1da;
+  --adm-warn: #85580a;
+  --adm-t1-bg: #234a3a;
+  --adm-t1-fg: #f3f7f8;
+  --adm-t2-bg: #bfe0c4;
+  --adm-t2-fg: #14202a;
+  --adm-t3-bg: #ece2a8;
+  --adm-t3-fg: #14202a;
+  --adm-t4-bg: #e9c9a7;
+  --adm-t4-fg: #14202a;
+}
+.adm[data-palette='sage'][data-theme='dark'] {
+  --adm-bg: #0c120f;
+  --adm-mesh-a: rgba(80, 160, 110, 0.28);
+  --adm-mesh-b: rgba(200, 180, 90, 0.14);
+  --adm-mesh-c: rgba(60, 150, 130, 0.2);
+  --adm-glass: rgba(255, 255, 255, 0.05);
+  --adm-glass-2: rgba(255, 255, 255, 0.085);
+  --adm-rim: rgba(255, 255, 255, 0.075);
+  --adm-text: #e8eef1;
+  --adm-muted: #a7b3bb;
+  --adm-faint: #8d9aa3;
+  --adm-pill: #8fd1ad;
+  --adm-on-pill: #0c120f;
+  --adm-dock: #2a5845;
+  --adm-ok: #8fd1ad;
+  --adm-ok-soft: rgba(143, 209, 173, 0.15);
+  --adm-bad: #f2937c;
+  --adm-bad-soft: rgba(242, 147, 124, 0.13);
+  --adm-warn: #e7c159;
+  --adm-t1-bg: #2a5845;
+}
+
+/* ── base (scoped) ──────────────────────────────────────────────────────── */
+.adm *,
+.adm *::before,
+.adm *::after {
+  box-sizing: border-box;
+}
+.adm button,
+.adm [role='button'],
+.adm summary,
+.adm label[for] {
+  cursor: pointer;
+}
+.adm button:disabled {
+  cursor: not-allowed;
+}
+.adm :focus-visible {
+  outline: 2px solid var(--adm-text);
+  outline-offset: 2px;
+}
+.adm ::selection {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+}
+.adm-display {
+  font-family: var(--font-display, 'Inter Tight', system-ui, sans-serif);
+}
+.adm-mono {
+  font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, monospace);
+}
+.adm-muted {
+  color: var(--adm-muted);
+}
+.adm-faint {
+  color: var(--adm-faint);
+}
+
+/* ── background mesh: static radial fields, no blur filter, no animation ── */
+.adm-mesh {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.adm-mesh i {
+  position: absolute;
+  border-radius: 50%;
+}
+.adm-mesh i:nth-child(1) {
+  width: 62vmax;
+  height: 62vmax;
+  left: -18vmax;
+  top: -24vmax;
+  background: radial-gradient(closest-side, var(--adm-mesh-a), transparent);
+}
+.adm-mesh i:nth-child(2) {
+  width: 70vmax;
+  height: 70vmax;
+  right: -24vmax;
+  bottom: -30vmax;
+  background: radial-gradient(closest-side, var(--adm-mesh-b), transparent);
+}
+.adm-mesh i:nth-child(3) {
+  width: 46vmax;
+  height: 46vmax;
+  right: 8vmax;
+  top: -16vmax;
+  background: radial-gradient(closest-side, var(--adm-mesh-c), transparent);
+}
+
+/* ── surfaces ───────────────────────────────────────────────────────────── */
+.adm-pane {
+  position: relative;
+  min-width: 0;
+  border-radius: 22px;
+  background: var(--adm-glass);
+  box-shadow: inset 0 0 0 1px var(--adm-rim), var(--adm-shadow);
+}
+.adm-float {
+  background: var(--adm-float);
+  box-shadow: var(--adm-shadow-pop);
+}
+.adm-well {
+  background: var(--adm-well);
+}
+.adm-tile {
+  border-radius: 22px;
+  min-width: 0;
+}
+.adm-tone-1 {
+  --adm-text: var(--adm-t1-fg);
+  --adm-muted: color-mix(in srgb, var(--adm-t1-fg) 76%, transparent);
+  --adm-faint: color-mix(in srgb, var(--adm-t1-fg) 70%, transparent);
+  --adm-well: color-mix(in srgb, var(--adm-t1-fg) 12%, transparent);
+  --adm-line: color-mix(in srgb, var(--adm-t1-fg) 16%, transparent);
+  --adm-line-2: color-mix(in srgb, var(--adm-t1-fg) 26%, transparent);
+  background: var(--adm-t1-bg);
+  color: var(--adm-text);
+}
+.adm-tone-2 {
+  --adm-text: var(--adm-t2-fg);
+  --adm-muted: color-mix(in srgb, var(--adm-t2-fg) 76%, transparent);
+  --adm-faint: color-mix(in srgb, var(--adm-t2-fg) 70%, transparent);
+  background: var(--adm-t2-bg);
+  color: var(--adm-text);
+  box-shadow: inset 0 0 0 1px var(--adm-rim);
+}
+.adm-tone-3 {
+  --adm-text: var(--adm-t3-fg);
+  --adm-muted: color-mix(in srgb, var(--adm-t3-fg) 76%, transparent);
+  --adm-faint: color-mix(in srgb, var(--adm-t3-fg) 70%, transparent);
+  background: var(--adm-t3-bg);
+  color: var(--adm-text);
+}
+.adm-tone-4 {
+  --adm-text: var(--adm-t4-fg);
+  --adm-muted: color-mix(in srgb, var(--adm-t4-fg) 76%, transparent);
+  --adm-faint: color-mix(in srgb, var(--adm-t4-fg) 70%, transparent);
+  background: var(--adm-t4-bg);
+  color: var(--adm-text);
+}
+
+/* ── buttons & inputs ───────────────────────────────────────────────────── */
+.adm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--adm-glass-2);
+  box-shadow: inset 0 0 0 1px var(--adm-line-2);
+  color: var(--adm-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s;
+}
+.adm-btn:hover:not(:disabled) {
+  background: var(--adm-glass-3);
+}
+.adm-btn:disabled {
+  opacity: 0.5;
+}
+.adm-btn-ink {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+  box-shadow: none;
+}
+.adm-btn-ink:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--adm-pill) 84%, var(--adm-bg));
+}
+.adm-btn-ghost {
+  background: transparent;
+  box-shadow: none;
+  color: var(--adm-muted);
+}
+.adm-btn-ghost:hover:not(:disabled) {
+  background: var(--adm-well);
+  color: var(--adm-text);
+}
+.adm-btn-sm {
+  min-height: 34px;
+  padding: 0 13px;
+  font-size: 12.5px;
+}
+.adm-icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--adm-muted);
+  transition: background-color 0.2s, color 0.2s;
+}
+.adm-icon-btn:hover {
+  background: var(--adm-well);
+  color: var(--adm-text);
+}
+
+.adm-input,
+.adm-select,
+.adm-textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--adm-glass-2);
+  box-shadow: inset 0 0 0 1px var(--adm-line-2);
+  color: var(--adm-text);
+  font: inherit;
+  transition: box-shadow 0.2s;
+}
+.adm-select {
+  padding-right: 32px;
+}
+textarea.adm-input,
+.adm-textarea {
+  padding: 10px 14px;
+  min-height: 96px;
+  resize: vertical;
+}
+.adm-input::placeholder,
+.adm-textarea::placeholder {
+  color: var(--adm-faint);
+}
+.adm-input:focus,
+.adm-select:focus,
+.adm-textarea:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 1.5px var(--adm-text);
+}
+.adm-input[aria-invalid='true'],
+.adm-select[aria-invalid='true'],
+.adm-textarea[aria-invalid='true'] {
+  box-shadow: inset 0 0 0 1.5px var(--adm-bad);
+}
+
+/* switch: a styled native checkbox (keeps form semantics) */
+.adm-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  flex: none;
+  width: 48px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--adm-line-2);
+  transition: background-color 0.3s;
+}
+.adm-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s;
+}
+.adm-switch:checked {
+  background: var(--adm-pill);
+}
+.adm-switch:checked::after {
+  transform: translateX(20px);
+  background: var(--adm-on-pill);
+}
+
+/* ── chips, badges, status ──────────────────────────────────────────────── */
+.adm-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--adm-glass-2);
+  box-shadow: inset 0 0 0 1px var(--adm-line);
+  color: var(--adm-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background-color 0.2s, color 0.2s;
+}
+.adm-chip:hover {
+  color: var(--adm-text);
+}
+.adm-chip[aria-pressed='true'] {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+  box-shadow: none;
+}
+.adm-count {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--adm-well);
+  color: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.adm-badge {
+  position: absolute;
+  right: 1px;
+  top: 2px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--adm-badge);
+  color: var(--adm-on-badge);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+}
+.adm-dot {
+  display: inline-block;
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+.adm-dot-on {
+  background: var(--adm-ok);
+}
+.adm-live-dot {
+  animation: adm-breathe 1.6s ease-in-out infinite;
+}
+.adm-dot-off {
+  box-shadow: inset 0 0 0 1.5px var(--adm-faint);
+}
+.adm-dot-warn {
+  box-shadow: inset 0 0 0 1.5px var(--adm-warn);
+  background: radial-gradient(circle, var(--adm-warn) 0 2px, transparent 2.5px);
+}
+.adm-dot-bad {
+  background: var(--adm-bad);
+  box-shadow: 0 0 0 2px var(--adm-bad-soft), 0 0 0 3px var(--adm-bad);
+}
+.adm-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 20px;
+  padding: 0 7px 0 5px;
+  border-radius: 999px;
+  background: var(--adm-ok-soft);
+  color: var(--adm-ok);
+  font-size: 11px;
+  font-weight: 700;
+}
+.adm-delta.is-down {
+  background: var(--adm-bad-soft);
+  color: var(--adm-bad);
+}
+.adm-delta.is-down svg {
+  transform: rotate(180deg);
+}
+
+/* ── avatar ─────────────────────────────────────────────────────────────── */
+.adm-av {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 50%;
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+/* ── skeleton ───────────────────────────────────────────────────────────── */
+.adm-bone {
+  display: block;
+  border-radius: 999px;
+  background: var(--adm-line-2);
+  opacity: 0.7;
+  animation: adm-breathe 1.6s ease-in-out infinite;
+}
+@keyframes adm-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* ── progress & dropzone ────────────────────────────────────────────────── */
+.adm-progress {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--adm-well);
+}
+.adm-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--adm-pill);
+  transform-origin: left center;
+  transition: transform 0.2s ease;
+}
+.adm-dropzone {
+  border-radius: 16px;
+  border: 1.5px dashed var(--adm-line-2);
+  background: var(--adm-surface-2);
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.adm-dropzone:hover,
+.adm-dropzone:focus-within {
+  border-color: var(--adm-text);
+  background: var(--adm-well);
+}
+
+/* ── tables ─────────────────────────────────────────────────────────────── */
+.adm-table-wrap {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--adm-line-2) transparent;
+}
+.adm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.adm-table thead tr {
+  background: var(--adm-surface-2);
+  color: var(--adm-muted);
+  text-align: left;
+  font-size: 12px;
+}
+.adm-table th {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--adm-line);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.adm-table td {
+  height: 52px;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--adm-line);
+}
+.adm-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.adm-table th:first-child,
+.adm-table td:first-child {
+  padding-left: 20px;
+}
+.adm-table th:last-child,
+.adm-table td:last-child {
+  padding-right: 20px;
+}
+.adm-row {
+  transition: background-color 0.15s;
+}
+.adm-row:hover {
+  background: var(--adm-surface-2);
+}
+
+/* ── dock ───────────────────────────────────────────────────────────────── */
+.adm-dock {
+  background: var(--adm-dock);
+  color: var(--adm-on-dock);
+  box-shadow: 0 20px 40px -18px rgba(10, 10, 10, 0.5), inset 0 0 0 1px var(--adm-rim);
+}
+.adm-dock-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  opacity: 0.74;
+  transition: opacity 0.2s, background-color 0.2s;
+}
+.adm-dock-btn:hover,
+.adm-dock-btn:focus-visible,
+.adm-dock-btn[aria-current='page'],
+.adm-dock-btn[aria-expanded='true'] {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.13);
+}
+.adm[data-theme='dark'] .adm-dock-btn:hover,
+.adm[data-theme='dark'] .adm-dock-btn:focus-visible,
+.adm[data-theme='dark'] .adm-dock-btn[aria-current='page'],
+.adm[data-theme='dark'] .adm-dock-btn[aria-expanded='true'] {
+  background: rgba(255, 255, 255, 0.1);
+}
+.adm-dock-btn:focus-visible {
+  outline-color: var(--adm-on-dock);
+}
+.adm-dock-btn[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  border-radius: 50%;
+  background: var(--adm-on-dock);
+}
+.adm-dock-sep {
+  flex: none;
+  background: rgba(255, 255, 255, 0.15);
+}
+.adm-tipr {
+  position: absolute;
+  left: calc(100% + 14px);
+  top: 50%;
+  translate: 0 -50%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--adm-float);
+  color: var(--adm-text);
+  box-shadow: var(--adm-shadow-pop);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.adm-dock-btn:hover .adm-tipr,
+.adm-dock-btn:focus-visible .adm-tipr {
+  opacity: 1;
+}
+@media (max-width: 1023.98px) {
+  .adm-tipr {
+    display: none;
+  }
+}
+
+/* ── pill tabs ──────────────────────────────────────────────────────────── */
+.adm-pills {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  border-radius: 999px;
+  background: var(--adm-glass);
+  box-shadow: inset 0 0 0 1px var(--adm-rim);
+  scrollbar-width: none;
+}
+.adm-pills::-webkit-scrollbar {
+  display: none;
+}
+.adm-pills-glass {
+  box-shadow: inset 0 0 0 1px var(--adm-rim), var(--adm-shadow);
+}
+.adm-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--adm-text);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+.adm-pills-glass .adm-pill {
+  min-height: 36px;
+  padding: 0 15px;
+  color: var(--adm-muted);
+}
+.adm-pills-ink .adm-pill:not([aria-current='page']):hover {
+  background: var(--adm-well);
+}
+.adm-pills-glass .adm-pill:not([aria-current='page']):hover {
+  color: var(--adm-text);
+}
+.adm-pill-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+}
+.adm-pills-ink .adm-pill-overlay {
+  background: var(--adm-pill);
+}
+.adm-pills-ink .adm-pill-overlay .adm-pill {
+  color: var(--adm-on-pill);
+}
+.adm-pills-ink .adm-pill-overlay .adm-count {
+  background: color-mix(in srgb, var(--adm-on-pill) 22%, transparent);
+}
+.adm-pills-glass .adm-pill-overlay {
+  background: var(--adm-glass-3);
+}
+.adm-pills-glass .adm-pill-overlay .adm-pill {
+  color: var(--adm-text);
+}
+
+/* ── segmented ──────────────────────────────────────────────────────────── */
+.adm-seg-thumb {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--adm-glass-3);
+  box-shadow: 0 2px 8px rgba(10, 10, 10, 0.1);
+}
+.adm[data-theme='dark'] .adm-seg-thumb {
+  background: rgba(255, 255, 255, 0.15);
+}
+.adm-seg-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--adm-muted);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+.adm-seg-btn:hover,
+.adm-seg-btn[aria-selected='true'],
+.adm-seg-btn[aria-pressed='true'] {
+  color: var(--adm-text);
+}
+
+/* ── menus, sheets, toasts ──────────────────────────────────────────────── */
+.adm-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--adm-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 0.2s, color 0.2s;
+}
+.adm-menu-item:hover {
+  background: var(--adm-well);
+}
+.adm-menu-item[aria-current='page'] {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+}
+.adm-backdrop {
+  background: rgba(10, 10, 10, 0.32);
+}
+.adm[data-theme='dark'] .adm-backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+.adm-toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 6px 6px 16px;
+  border-radius: 999px;
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+  box-shadow: var(--adm-shadow-pop);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.adm-toast.is-error {
+  background: var(--adm-float);
+  color: var(--adm-text);
+  box-shadow: var(--adm-shadow-pop), inset 0 0 0 1.5px var(--adm-bad);
+}
+.adm-toast button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.75;
+}
+.adm-toast button:hover {
+  opacity: 1;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+
+/* ── scroll helpers ─────────────────────────────────────────────────────── */
+.adm-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--adm-line-2) transparent;
+}
+.adm-noscroll {
+  scrollbar-width: none;
+}
+.adm-noscroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adm,
+  .adm *,
+  .adm *::before,
+  .adm *::after {
+    transition-duration: 0.01ms !important;
+  }
+  .adm-bone {
+    animation: none;
+  }
+}

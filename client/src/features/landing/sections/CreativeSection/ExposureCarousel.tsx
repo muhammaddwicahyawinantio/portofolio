@@ -221,20 +221,22 @@ export function ExposureCarousel({
           const avail = Math.max(220, view.h - padTop);
           const title = Math.min(44, Math.max(24, view.w * 0.032));
           const textH = 20 + title * 0.95 + 8 + 18 + 10 + 28;
-          const maxCardH = view.w < 600 ? 290 : 370;
+          const isCompact = view.w < 600;
+          const aspect = 16 / 9;
+          const maxCardH = isCompact ? 150 : 275;
           const cardH = Math.min(
             maxCardH,
-            Math.max(180, (avail - textH) * 0.88),
-            view.w * (view.w < 600 ? 0.56 : 0.34) * 1.25
+            Math.max(isCompact ? 120 : 150, (avail - textH) * 0.82),
+            (view.w * (isCompact ? 0.78 : 0.44)) / aspect
           );
-          const cardW = cardH * 0.8;
+          const cardW = cardH * aspect;
           const cardTop = padTop + Math.max(0, (avail - cardH - textH) / 2);
           return {
             cardW,
             cardH,
             pitch: cardW * (1 + gap),
             y: cardTop + cardH / 2 - view.h / 2,
-            textTop: cardTop + cardH + 20,
+            textTop: cardTop + cardH + (isCompact ? 14 : 20),
             title,
           };
         };

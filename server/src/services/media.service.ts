@@ -68,8 +68,8 @@ export async function uploadImage({
 export async function listMedia(query: { page?: string | number; limit?: string | number; q?: string } = {}) {
   const { page, limit, skip } = parsePagination(query);
   const filter: Record<string, unknown> = {};
-  if (query.q) {
-    const regex = new RegExp(query.q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
+  if (typeof query.q === 'string' && query.q.trim()) {
+    const regex = new RegExp(query.q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i');
     filter.$or = [{ originalName: regex }, { alt: regex }, { filename: regex }];
   }
 

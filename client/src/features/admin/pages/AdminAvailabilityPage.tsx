@@ -218,7 +218,6 @@ export function AdminAvailabilityPage() {
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      <h1 className="type-headline-lg text-ink">Availability</h1>
       {query.isLoading || !query.data ? (
         <span className="type-mono-sm text-gray-500">LOADING...</span>
       ) : (

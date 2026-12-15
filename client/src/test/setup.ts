@@ -24,7 +24,23 @@ if (typeof window !== 'undefined') {
     };
   }
 
+  if (typeof window.IntersectionObserver === 'undefined') {
+    window.IntersectionObserver = class IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly scrollMargin = '';
+      readonly thresholds = [];
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    };
+  }
   if (typeof HTMLCanvasElement !== 'undefined') {
     HTMLCanvasElement.prototype.getContext = () => null;
   }
 }
+
+await import('../lib/i18n.js');

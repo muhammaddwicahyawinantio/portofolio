@@ -14,8 +14,11 @@ export interface CoverFlowItem {
 
 export interface CoverFlowCarouselProps {
   items: CoverFlowItem[];
+  activeIndex?: number;
   autoplay?: boolean;
   autoplayDelay?: number;
+  showArrows?: boolean;
+  theme?: 'dark' | 'light';
   className?: string;
   onActiveIndexChange?: (index: number) => void;
 }
@@ -77,34 +80,50 @@ function getCardTransform(offset: number, total: number) {
 
 export function CoverFlowCarousel({
   items,
+  activeIndex: controlledIndex,
   autoplay = true,
   autoplayDelay = 4500,
+  showArrows = true,
+  theme = 'dark',
   className = '',
   onActiveIndexChange,
 }: CoverFlowCarouselProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
+  const [internalIndex, setInternalIndex] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
   const reducedMotion = useReducedMotion();
   const total = items.length;
-  const safeIndex = total > 0 ? currentIndex % total : 0;
+  const isControlled = controlledIndex !== undefined;
+  const currentIndex = isControlled ? controlledIndex : internalIndex;
+  const safeIndex = total > 0 ? ((currentIndex % total) + total) % total : 0;
 
   useEffect(() => {
-    onActiveIndexChange?.(safeIndex);
-  }, [safeIndex, onActiveIndexChange]);
+    if (!isControlled) {
+      onActiveIndexChange?.(safeIndex);
+    }
+  }, [isControlled, safeIndex, onActiveIndexChange]);
+
+  const setSlide = useCallback(
+    (next: number) => {
+      if (total <= 0) return;
+      const normalized = ((next % total) + total) % total;
+      if (!isControlled) setInternalIndex(normalized);
+      onActiveIndexChange?.(normalized);
+    },
+    [isControlled, onActiveIndexChange, total]
+  );
 
   const nextSlide = useCallback(() => {
     if (total <= 1) return;
-    setCurrentIndex((prev) => (prev + 1) % total);
-  }, [total]);
+    setSlide(safeIndex + 1);
+  }, [safeIndex, setSlide, total]);
 
   const prevSlide = useCallback(() => {
     if (total <= 1) return;
-    setCurrentIndex((prev) => (prev - 1 + total) % total);
-  }, [total]);
+    setSlide(safeIndex - 1);
+  }, [safeIndex, setSlide, total]);
 
   const goToSlide = (idx: number) => {
-    if (total <= 0) return;
-    setCurrentIndex(idx % total);
+    setSlide(idx);
   };
 
   useEffect(() => {
@@ -138,7 +157,7 @@ export function CoverFlowCarousel({
         {/* Sizing spacer keeps container height proportional to the landscape card */}
         <div
           aria-hidden="true"
-          className="w-[84vw] sm:w-[70vw] md:w-[600px] lg:w-[740px] xl:w-[820px] aspect-[16/10] pointer-events-none opacity-0"
+          className="w-[80vw] sm:w-[64vw] md:w-[500px] lg:w-[600px] xl:w-[660px] aspect-[16/10] pointer-events-none opacity-0"
         />
 
         {items.map((item, idx) => {
@@ -164,8 +183,10 @@ export function CoverFlowCarousel({
                   ? 'opacity 150ms ease'
                   : 'transform 750ms cubic-bezier(0.25, 1, 0.5, 1), opacity 600ms ease, filter 600ms ease',
               }}
-              className={`absolute w-[84vw] sm:w-[70vw] md:w-[600px] lg:w-[740px] xl:w-[820px] aspect-[16/10] rounded-lg overflow-hidden bg-ink-soft border ${
-                isCenter ? 'border-bg/35 cursor-pointer' : 'border-dark-outline cursor-pointer'
+              className={`absolute w-[80vw] sm:w-[64vw] md:w-[500px] lg:w-[600px] xl:w-[660px] aspect-[16/10] rounded-lg overflow-hidden border cursor-pointer ${
+                theme === 'light'
+                  ? `bg-gray-100 ${isCenter ? 'border-ink/25' : 'border-line'}`
+                  : `bg-ink-soft ${isCenter ? 'border-bg/35' : 'border-dark-outline'}`
               }`}
             >
               {/* Landscape Cover Image */}
@@ -218,7 +239,7 @@ export function CoverFlowCarousel({
         })}
 
         {/* Left / Right Navigation Arrows */}
-        {total > 1 && (
+        {showArrows && total > 1 && (
           <>
             <button
               type="button"
@@ -243,7 +264,7 @@ export function CoverFlowCarousel({
       {/* Monochrome Pagination Dots */}
       {total > 1 && (
         <div
-          className="mt-6 flex items-center justify-center gap-2 z-30"
+          className="mt-4 flex items-center justify-center gap-2 z-30"
           role="tablist"
           aria-label="Project slides"
         >
@@ -258,7 +279,13 @@ export function CoverFlowCarousel({
                 onClick={() => goToSlide(idx)}
                 aria-label={`Go to ${item.title}`}
                 className={`h-2 rounded-full border-0 cursor-pointer transition-all duration-300 ${
-                  active ? 'w-7 bg-bg' : 'w-2 bg-gray-500/50 hover:bg-gray-400'
+                  active
+                    ? `w-7 ${theme === 'light' ? 'bg-ink' : 'bg-bg'}`
+                    : `w-2 ${
+                        theme === 'light'
+                          ? 'bg-gray-300 hover:bg-gray-500'
+                          : 'bg-gray-500/50 hover:bg-gray-400'
+                      }`
                 }`}
               />
             );

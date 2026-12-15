@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from 'express';
 import jwt from 'jsonwebtoken';
-import { env } from '../config/env.js';
+import { env, allowedOrigins } from '../config/env.js';
 import { AppError } from '../utils/AppError.js';
 
 export const SESSION_COOKIE_NAME = 'pdwi_session';
@@ -32,6 +32,13 @@ export function requireAuth(req: Request, _res: Response, next: NextFunction) {
   }
 }
 
+export function requireOwner(req: Request, _res: Response, next: NextFunction) {
+  if (!req.user || req.user.role !== 'owner') {
+    return next(new AppError('Forbidden', { statusCode: 403, code: 'FORBIDDEN' }));
+  }
+  return next();
+}
+
 /**
  * CSRF defense-in-depth for cookie-authenticated mutations.
  */
@@ -41,7 +48,7 @@ export function verifyAdminOrigin(req: Request, _res: Response, next: NextFuncti
   }
 
   const origin = req.headers.origin;
-  if (origin && origin !== env.CLIENT_ORIGIN) {
+  if (origin && !allowedOrigins.includes(origin)) {
     return next(new AppError('Forbidden origin', { statusCode: 403, code: 'FORBIDDEN' }));
   }
 

@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { apiRequest } from '../../lib/api.js';
 import type { Profile, ProjectItem, SkillItem } from '../../types/domain.ts';
+import type { WorkItem } from '../works/types.ts';
 
 export const FALLBACK_PROFILE: Profile = {
   fullName: 'M. Dwi Cahya Winantio',
@@ -30,7 +31,8 @@ export function useLandingProfile() {
     queryKey: ['public', 'profile'],
     queryFn: async () => (await apiRequest<Profile>('/profile')).data,
     retry: false,
-    staleTime: 5 * 60_000,
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
   });
 }
 
@@ -44,6 +46,16 @@ export function useFeaturedProjects() {
   });
 }
 
+export function useFeaturedWorks() {
+  return useQuery({
+    queryKey: ['public', 'works', { featured: true, limit: 5 }],
+    queryFn: async () => (await apiRequest<WorkItem[]>('/works?featured=true&limit=5')).data ?? [],
+    retry: false,
+    staleTime: 30_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
 export interface CreativeApiItem {
   _id?: string;
   title: string;
@@ -51,6 +63,7 @@ export interface CreativeApiItem {
   kind: 'game' | '3d' | 'experiment';
   summary?: string;
   routePath: string;
+  thumbnailUrl?: string;
   coverMediaId?: { _id?: string; url?: string; alt?: string } | null;
 }
 

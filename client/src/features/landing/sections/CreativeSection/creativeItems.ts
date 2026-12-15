@@ -8,15 +8,33 @@ export interface CreativeItemData {
   src: string;
 }
 
-// Replace `src` with custom assets in `public/creative/` if desired;
-// when empty or failed to load, the 4:5 grayscale canvas placeholder is generated automatically.
+// Replace `src` with custom assets in `public/rive-game/` or `public/creative/` if desired;
+// when empty or failed to load, the 16:9 grayscale canvas placeholder is generated automatically.
 export const DEFAULT_CREATIVE_ITEMS: CreativeItemData[] = [
-  { title: 'Pixel Runner', kind: 'GAME', caption: 'Canvas game', href: '/creative/game', src: '' },
-  { title: 'Orbit Field', kind: '3D', caption: 'WebGL scene', href: '/creative/3d', src: '' },
-  { title: 'Block Stacker', kind: 'GAME', caption: 'Canvas game', href: '/creative/game', src: '' },
-  { title: 'Glass Cube', kind: '3D', caption: 'Three.js', href: '/creative/3d', src: '' },
-  { title: 'Dodge', kind: 'GAME', caption: 'Canvas game', href: '/creative/game', src: '' },
-  { title: 'Light Study', kind: '3D', caption: 'Three.js', href: '/creative/3d', src: '' },
+  {
+    title: 'Sniper Scope',
+    kind: 'GAME',
+    caption: 'Interactive rifle scope',
+    href: '/game?play=sniper-scope',
+    src: '/game-thumbs/thumbnail-snipergame.png',
+  },
+  { title: 'Orbit Field', kind: '3D', caption: 'WebGL scene', href: '/3d', src: '' },
+  {
+    title: 'Studio Run',
+    kind: 'GAME',
+    caption: 'WebGL2 runner game',
+    href: '/game?play=studio-run',
+    src: '/game-thumbs/thumbnail-studio-run.png',
+  },
+  { title: 'Glass Cube', kind: '3D', caption: 'Three.js', href: '/3d', src: '' },
+  {
+    title: 'The Brave Knight',
+    kind: 'GAME',
+    caption: 'WebGL2 boss-fight game',
+    href: '/game?play=the-brave-knight',
+    src: '/game-thumbs/thumbnail-the-brave-knight.png',
+  },
+  { title: 'Light Study', kind: '3D', caption: 'Three.js', href: '/3d', src: '' },
 ];
 
 const TONES: Array<[string, string, string]> = [
@@ -42,44 +60,39 @@ export function generateCreativePlaceholder(
   index: number
 ): HTMLCanvasElement {
   const c = document.createElement('canvas');
-  c.width = 640;
-  c.height = 800;
+  c.width = 960;
+  c.height = 540;
   const x = c.getContext('2d');
   if (!x) return c;
 
   const [a, b, ink] = TONES[index % TONES.length];
   const r = createRng(index * 97 + 3);
-  const g = x.createLinearGradient(0, 0, 640, 800);
+  const g = x.createLinearGradient(0, 0, 960, 540);
   g.addColorStop(0, a);
   g.addColorStop(1, b);
   x.fillStyle = g;
-  x.fillRect(0, 0, 640, 800);
+  x.fillRect(0, 0, 960, 540);
   x.fillStyle = ink;
   x.strokeStyle = ink;
 
   if (item.kind === 'GAME') {
-    const cell = 56;
-    for (let row = 0; row < 10; row++) {
-      for (let col = 0; col < 8; col++) {
+    const cell = 48;
+    for (let row = 0; row < 6; row++) {
+      for (let col = 0; col < 12; col++) {
         const v = r();
-        x.globalAlpha = row === 9 ? 0.9 : v > 0.72 ? 0.12 + v * 0.35 : 0;
-        x.fillRect(96 + col * cell + 3, 140 + row * cell + 3, cell - 6, cell - 6);
+        x.globalAlpha = row === 5 ? 0.9 : v > 0.72 ? 0.12 + v * 0.35 : 0;
+        x.fillRect(192 + col * cell + 3, 120 + row * cell + 3, cell - 6, cell - 6);
       }
     }
     x.globalAlpha = 1;
-    x.fillRect(
-      96 + Math.floor(r() * 6 + 1) * cell,
-      140 + 8 * cell,
-      cell,
-      cell
-    );
+    x.fillRect(192 + Math.floor(r() * 8 + 1) * cell, 120 + 4 * cell, cell, cell);
   } else {
-    const cx = 320;
-    const cy = 430;
-    const s = 130;
+    const cx = 480;
+    const cy = 280;
+    const s = 110;
     x.lineWidth = 2;
     x.globalAlpha = 0.25;
-    [200, 260, 320].forEach((R) => {
+    [180, 240, 300].forEach((R) => {
       x.beginPath();
       x.ellipse(cx, cy, R, R * 0.38, -0.35, 0, 6.2832);
       x.stroke();
@@ -107,9 +120,9 @@ export function generateCreativePlaceholder(
   }
 
   x.globalAlpha = 0.7;
-  x.font = '500 22px ui-monospace, Menlo, monospace';
-  x.fillText(`0${index + 1} / ${item.kind}`, 40, 64);
-  x.fillText('PLACEHOLDER 4:5', 40, 760);
+  x.font = '500 20px ui-monospace, Menlo, monospace';
+  x.fillText(`0${index + 1} / ${item.kind}`, 40, 52);
+  x.fillText(item.title.toUpperCase(), 40, 504);
   return c;
 }
 

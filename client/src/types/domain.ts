@@ -20,12 +20,20 @@ export interface Profile {
   location: string;
   timezone: string;
   openForWork: boolean;
+  idEnabled?: boolean;
   availabilityLabel?: string;
   email: string;
   avatarMediaId?: string | null;
   avatar?: MediaRef | null;
   heroImageMediaId?: string | null;
   heroImage?: MediaRef | null;
+  aboutBackImageMediaId?: string | null;
+  aboutBackImage?: MediaRef | null;
+  setupImageMediaId?: string | null;
+  setupImage?: MediaRef | null;
+  setupDevices?: string[];
+  cvUrl?: string;
+  cvFileName?: string;
   socials?: SocialItem[];
   updatedAt?: string;
 }
@@ -72,6 +80,36 @@ export interface EducationItem {
   degree: string;
   period: string;
   description?: string;
+}
+
+export interface Asset3D {
+  _id: string;
+  title: string;
+  slug: string;
+  description: string;
+  category: string;
+  tags: string[];
+  glbUrl: string | null;
+  glbSize: number | null;
+  posterUrl: string | null;
+  order: number;
+  published: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface Track {
+  _id: string;
+  title: string;
+  artist: string;
+  thumbnailUrl: string | null;
+  audioUrl: string | null;
+  audioSize: number | null;
+  order: number;
+  published: boolean;
+  seedKey?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface ApiEnvelope<T = unknown> {

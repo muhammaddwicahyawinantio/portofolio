@@ -83,9 +83,3 @@ export function useCreateBooking() {
     mutationFn: (body: Record<string, unknown>) => apiRequest('/bookings', { method: 'POST', body }),
   });
 }
-
-export function useSubmitContact() {
-  return useMutation({
-    mutationFn: (body: Record<string, unknown>) => apiRequest('/contact', { method: 'POST', body }),
-  });
-}

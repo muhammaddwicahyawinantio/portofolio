@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '../api.js';
+import { AdminAnalyticsSection } from '../components/AdminAnalyticsSection.jsx';
 
 function pad(n: number | undefined) {
   return String(n ?? 0).padStart(2, '0');
@@ -13,19 +14,17 @@ export function AdminOverviewPage() {
   });
 
   const stats = [
-    { label: 'TOTAL PROJECTS', value: data?.totalProjects ?? 0, to: '/admin/projects' },
-    { label: 'UNREAD MESSAGES', value: data?.unreadMessages ?? 0, to: '/admin/messages' },
-    { label: 'PENDING BOOKINGS', value: data?.pendingBookings ?? 0, to: '/admin/bookings' },
-    { label: 'CHATS THIS WEEK', value: data?.chatsThisWeek ?? 0, to: '/admin/chatbot' },
+    { label: 'TOTAL PROJECTS', value: data?.totalProjects ?? 0, to: '/admin/projects', suffix: '' },
+    { label: 'PENDING BOOKINGS', value: data?.pendingBookings ?? 0, to: '/admin/bookings', suffix: '' },
+    { label: 'CHATS TODAY', value: data?.chatsToday ?? 0, to: '/admin/chatbot', suffix: '' },
+    { label: 'CHAT SESSIONS', value: data?.totalChatSessions ?? 0, to: '/admin/chatbot', suffix: '' },
+    { label: 'KB ANSWERS', value: data?.knowledgeUsagePct ?? 0, to: '/admin/chatbot', suffix: '%' },
   ];
 
   return (
     <div className="flex flex-col gap-gutter-lg">
       <header className="flex items-center justify-between border-b border-line pb-4">
-        <div>
-          <span className="type-mono-sm uppercase text-gray-700">00 / DASHBOARD</span>
-          <h1 className="type-headline-lg text-ink">Overview</h1>
-        </div>
+        <span className="type-mono-sm uppercase text-gray-700">00 / DASHBOARD</span>
         <Link
           to="/"
           target="_blank"
@@ -36,7 +35,7 @@ export function AdminOverviewPage() {
         </Link>
       </header>
 
-      <section aria-label="Overview statistics" className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <section aria-label="Overview statistics" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         {stats.map((s) => (
           <Link
             key={s.label}
@@ -45,11 +44,13 @@ export function AdminOverviewPage() {
           >
             <span className="type-mono-sm uppercase text-gray-700">{s.label}</span>
             <span className="font-display text-4xl font-semibold text-ink tabular-nums">
-              {isLoading ? '--' : pad(s.value)}
+              {isLoading ? '--' : `${pad(s.value)}${s.suffix}`}
             </span>
           </Link>
         ))}
       </section>
+
+      <AdminAnalyticsSection />
 
       <section className="bg-surface border border-line rounded p-gutter-md flex flex-col gap-3">
         <span className="type-mono-sm uppercase text-gray-700">QUICK ACCESS</span>

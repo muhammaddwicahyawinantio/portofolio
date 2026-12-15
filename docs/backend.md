@@ -35,14 +35,14 @@ portofoliodwi/
     │   │   ├── rateLimit.js      # Tiered express-rate-limit instances
     │   │   ├── upload.js         # Multer memoryStorage + MIME/size guards
     │   │   └── errorHandler.js   # Centralized error mapper → { data: null, error }
-    │   ├── models/               # 13 Mongoose schemas (sesuai docs/database.md)
+    │   ├── models/               # Mongoose schemas (sesuai docs/database.md, termasuk Work.ts)
     │   ├── routes/
     │   │   ├── index.js          # Mount /health, /auth, public, dan /admin/*
     │   │   ├── auth.routes.js
     │   │   ├── public.routes.js
     │   │   └── admin/            # 1 file route per resource admin
     │   ├── controllers/          # Tipis: baca req tervalidasi, panggil service, kirim envelope
-    │   ├── services/             # Seluruh business logic (auth, projects, booking, chat, mail, storage)
+    │   ├── services/             # Seluruh business logic (auth, projects, works, booking, chat, mail, storage)
     │   │   ├── storage/          # Storage interface + localDisk.js (+ cloudinary.js future)
     │   │   └── llm/              # LLM adapter interface + gemini.js / openaiCompatible.js
     │   ├── validators/           # Zod schemas per domain

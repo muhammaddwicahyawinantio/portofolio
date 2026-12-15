@@ -4,6 +4,8 @@ import { adminApi } from '../api.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { SlideOverDrawer } from './SlideOverDrawer.jsx';
 import { ConfirmDialog } from './ConfirmDialog.jsx';
+import { LocalizedField } from './LocalizedField.jsx';
+import { getLocalized } from '../../../lib/i18n.js';
 import { useToast } from './toastContext.js';
 
 export interface ResourceColumn {
@@ -72,6 +74,7 @@ export function ResourceCrudPage({
         : adminApi.create(resource, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', resource] });
+      queryClient.invalidateQueries({ queryKey: ['public', resource] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
       toast.success(editingItem ? `${singularTitle} updated` : `${singularTitle} created`);
       setDrawerOpen(false);
@@ -83,6 +86,7 @@ export function ResourceCrudPage({
     mutationFn: (id: string) => adminApi.remove(resource, id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', resource] });
+      queryClient.invalidateQueries({ queryKey: ['public', resource] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'overview'] });
       toast.success(`${singularTitle} deleted`);
       setDeleteTarget(null);
@@ -120,80 +124,86 @@ export function ResourceCrudPage({
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="type-headline-lg text-ink">{title}</h1>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            type="search"
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setPage(1);
-            }}
-            placeholder={`Search ${title.toLowerCase()}...`}
-            aria-label={`Search ${title}`}
-            className="w-52 bg-surface border border-line rounded-full px-4 py-2 text-sm text-ink placeholder:text-gray-500 focus:border-ink"
-          />
-
-          {statusOptions && (
-            <select
-              value={status}
+      <header className="flex flex-wrap items-center justify-end gap-3">
+        <div className="flex w-full sm:w-auto flex-wrap items-center gap-2">
+          <div className="w-full sm:w-56">
+            <input
+              type="search"
+              value={search}
               onChange={(e) => {
-                setStatus(e.target.value);
+                setSearch(e.target.value);
                 setPage(1);
               }}
-              aria-label="Filter status"
-              className="bg-surface border border-line rounded-full px-4 py-2 type-mono-sm uppercase text-ink focus:border-ink"
-            >
-              {statusOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+              placeholder={`Search ${title.toLowerCase()}...`}
+              aria-label={`Search ${title}`}
+              className="adm-input"
+            />
+          </div>
+
+          {statusOptions && (
+            <div className="w-full sm:w-44">
+              <select
+                value={status}
+                onChange={(e) => {
+                  setStatus(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Filter status"
+                className="adm-select"
+              >
+                {statusOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
+            </div>
           )}
 
-          <Button onClick={openCreate} size="md">
+          <Button onClick={openCreate} size="md" className="w-full sm:w-auto">
             + New {singularTitle.toLowerCase()}
           </Button>
         </div>
       </header>
 
-      <section className="bg-surface border border-line rounded overflow-hidden flex flex-col">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+      <section className="adm-pane overflow-hidden flex flex-col">
+        <div className="overflow-x-auto adm-scroll">
+          <table className="w-full min-w-[520px] text-left border-collapse">
             <thead>
-              <tr className="border-b border-line bg-bg">
+              <tr className="border-b border-[var(--adm-line)] bg-[var(--adm-surface-2)]">
                 {columns.map((col) => (
-                  <th key={col.key} className="px-4 py-3 type-mono-sm uppercase text-gray-700">
+                  <th key={col.key} className="px-4 py-3 adm-mono text-[11px] uppercase adm-muted">
                     {col.label}
                   </th>
                 ))}
-                <th className="px-4 py-3 type-mono-sm uppercase text-gray-700 text-right">
+                <th className="px-4 py-3 adm-mono text-[11px] uppercase adm-muted text-right">
                   ACTIONS
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-[var(--adm-line)]">
               {listQuery.isLoading ? (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-4 py-8 text-center type-mono-sm text-gray-500">
+                  <td colSpan={columns.length + 1} className="px-4 py-8 text-center adm-mono text-xs adm-faint">
                     LOADING...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
                 <tr>
-                  <td colSpan={columns.length + 1} className="px-4 py-8 text-center type-mono-sm text-gray-500">
+                  <td colSpan={columns.length + 1} className="px-4 py-8 text-center adm-mono text-xs adm-faint">
                     NO RECORDS FOUND
                   </td>
                 </tr>
               ) : (
                 items.map((item) => (
-                  <tr key={item._id} className="hover:bg-bg transition-colors">
+                  <tr key={item._id} className="adm-row">
                     {columns.map((col) => (
-                      <td key={col.key} className="px-4 py-3 text-sm text-ink">
-                        {col.render ? col.render(item) : item[col.key]}
+                      <td key={col.key} className="px-4 py-3 text-sm">
+                        {col.render
+                          ? col.render(item)
+                          : typeof item[col.key] === 'object' && item[col.key] !== null
+                            ? getLocalized(item[col.key], 'en')
+                            : item[col.key]}
                       </td>
                     ))}
                     <td className="px-4 py-3 text-right">
@@ -201,14 +211,14 @@ export function ResourceCrudPage({
                         <button
                           type="button"
                           onClick={() => openEdit(item)}
-                          className="px-3 py-1 rounded-sm border border-line bg-surface type-mono-sm uppercase text-ink hover:bg-ink hover:text-bg transition-colors"
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--adm-line-2)] bg-[var(--adm-glass-2)] adm-mono text-[11px] uppercase hover:bg-[var(--adm-pill)] hover:text-[var(--adm-on-pill)] transition-colors"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(item)}
-                          className="px-3 py-1 rounded-sm border border-line bg-surface type-mono-sm uppercase text-gray-700 hover:bg-ink hover:text-bg transition-colors"
+                          className="min-h-[34px] px-3 py-1 rounded-lg border border-[var(--adm-line-2)] bg-transparent adm-mono text-[11px] uppercase adm-muted hover:bg-[var(--adm-pill)] hover:text-[var(--adm-on-pill)] transition-colors"
                         >
                           Del
                         </button>
@@ -221,8 +231,8 @@ export function ResourceCrudPage({
           </table>
         </div>
 
-        <div className="px-4 py-3 border-t border-line flex flex-wrap items-center justify-between gap-4 bg-surface">
-          <span className="type-mono-sm uppercase text-gray-700">
+        <div className="px-4 py-3 border-t border-[var(--adm-line)] flex flex-wrap items-center justify-between gap-4">
+          <span className="adm-mono text-[11px] uppercase adm-muted">
             PAGE {meta.page} OF {meta.totalPages} · {meta.total} TOTAL
           </span>
           <div className="inline-flex items-center gap-1.5">
@@ -230,7 +240,7 @@ export function ResourceCrudPage({
               type="button"
               disabled={page <= 1}
               onClick={() => setPage((p) => Math.max(1, p - 1))}
-              className="px-3 py-1 rounded-full border border-line type-mono-sm uppercase text-ink disabled:opacity-40 hover:border-ink"
+              className="adm-btn adm-btn-sm disabled:opacity-40"
             >
               Prev
             </button>
@@ -238,7 +248,7 @@ export function ResourceCrudPage({
               type="button"
               disabled={page >= meta.totalPages}
               onClick={() => setPage((p) => p + 1)}
-              className="px-3 py-1 rounded-full border border-line type-mono-sm uppercase text-ink disabled:opacity-40 hover:border-ink"
+              className="adm-btn adm-btn-sm disabled:opacity-40"
             >
               Next
             </button>
@@ -250,7 +260,14 @@ export function ResourceCrudPage({
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         eyebrow={editingItem ? `EDIT ${singularTitle.toUpperCase()}` : `NEW ${singularTitle.toUpperCase()}`}
-        title={editingItem ? formState.title || formState.name || formState.role || singularTitle : `Create ${singularTitle}`}
+        title={
+          editingItem
+            ? getLocalized(formState.title, 'en') ||
+              getLocalized(formState.name, 'en') ||
+              getLocalized(formState.role, 'en') ||
+              singularTitle
+            : `Create ${singularTitle}`
+        }
         footer={
           <>
             <Button variant="subtle" size="sm" onClick={() => setDrawerOpen(false)}>
@@ -268,7 +285,19 @@ export function ResourceCrudPage({
         }
       >
         <form id={`crud-form-${resource}`} onSubmit={handleSave} className="flex flex-col gap-4">
-          {fields.map((field) => (
+          {fields.map((field) =>
+            field.type === 'localized' || field.type === 'localized-textarea' ? (
+              <LocalizedField
+                key={field.name}
+                label={field.label}
+                value={formState[field.name]}
+                multiline={field.type === 'localized-textarea'}
+                rows={field.rows || 4}
+                required={field.required}
+                placeholder={field.placeholder}
+                onChange={(next) => handleFieldChange(field.name, next)}
+              />
+            ) : (
             <div key={field.name} className="flex flex-col gap-1.5">
               <label htmlFor={`f-${field.name}`} className="type-mono-sm uppercase text-gray-700">
                 {field.label}
@@ -282,14 +311,14 @@ export function ResourceCrudPage({
                   value={formState[field.name] ?? ''}
                   onChange={(e) => handleFieldChange(field.name, e.target.value)}
                   placeholder={field.placeholder}
-                  className="w-full bg-bg border border-line rounded px-3 py-2 text-sm text-ink focus:border-ink"
+                  className="adm-textarea w-full"
                 />
               ) : field.type === 'select' ? (
                 <select
                   id={`f-${field.name}`}
                   value={formState[field.name] ?? ''}
                   onChange={(e) => handleFieldChange(field.name, e.target.value)}
-                  className="w-full bg-bg border border-line rounded px-3 py-2 text-sm text-ink focus:border-ink"
+                  className="adm-select w-full"
                 >
                   {(field.options || []).map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -298,13 +327,13 @@ export function ResourceCrudPage({
                   ))}
                 </select>
               ) : field.type === 'checkbox' ? (
-                <label className="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+                <label className="inline-flex items-center gap-2.5 min-h-[38px] text-sm cursor-pointer">
                   <input
                     id={`f-${field.name}`}
                     type="checkbox"
                     checked={Boolean(formState[field.name])}
                     onChange={(e) => handleFieldChange(field.name, e.target.checked)}
-                    className="w-4 h-4 accent-ink"
+                    className="w-4 h-4 accent-[var(--adm-pill)]"
                   />
                   <span>{field.checkboxLabel || field.label}</span>
                 </label>
@@ -316,11 +345,12 @@ export function ResourceCrudPage({
                   value={formState[field.name] ?? ''}
                   onChange={(e) => handleFieldChange(field.name, e.target.value)}
                   placeholder={field.placeholder}
-                  className="w-full bg-bg border border-line rounded px-3 py-2 text-sm text-ink focus:border-ink"
+                  className="adm-input w-full"
                 />
               )}
             </div>
-          ))}
+            )
+          )}
         </form>
       </SlideOverDrawer>
 

@@ -1,0 +1,304 @@
+{
+  "common": {
+    "loadingModule": "Loading module...",
+    "skipToContent": "Skip to content",
+    "close": "Close",
+    "back": "Back",
+    "loading": "Loading...",
+    "retry": "Retry",
+    "all": "All",
+    "featured": "Featured",
+    "openMenu": "Open menu",
+    "homeAria": "Home",
+    "backToHome": "Back to Home",
+    "homeLabel": "Home",
+    "scrollCue": "Scroll to explore"
+  },
+  "nav": {
+    "works": "Works",
+    "about": "About",
+    "creative": "Creative",
+    "contact": "Contact",
+    "bookCall": "Book a call",
+    "game": "/game",
+    "threeD": "/3d"
+  },
+  "home": {
+    "hero": {
+      "greeting": "Hey, I'M",
+      "role": "Full-Stack Developer & Creative Technologist",
+      "bio": "Helping businesses scale through high performance web apps, production ready mobile apps, scalable APIs, and enterprise systems plus website redesign and maintenance to keep your digital presence sharp and dynamic.",
+      "count": "BANJARMASIN - ID  |  FULL STACK DEVELOPER",
+      "cta": "Let's Talk",
+      "secondaryCta": "View My Work",
+      "openCv": "Open CV",
+      "scrollHint": "SCROLL"
+    },
+    "latestWorks": {
+      "kicker": "SELECTED PROJECTS",
+      "title": "Latest Works",
+      "viewAll": "View all",
+      "openCaseStudy": "Open case study",
+      "empty": "NO PUBLISHED PROJECTS YET",
+      "openArchive": "OPEN WORKS ARCHIVE"
+    },
+    "process": {
+      "title": "The Process",
+      "scroll": "SCROLL",
+      "stages": [
+        {
+          "num": "1",
+          "label": "[ RESEARCH ]",
+          "description": "We start by digging deep into your business, audience, and competitive landscape to uncover what truly sets you apart.",
+          "deliverables": [
+            "Audience personas",
+            "Brand story & values",
+            "Tone of voice",
+            "Competitor & gap analysis"
+          ]
+        },
+        {
+          "num": "2",
+          "label": "[ DIRECTION ]",
+          "description": "Translating insights into a clear visual and interactive direction, shaping the aesthetic, structure, and user journey.",
+          "deliverables": [
+            "Moodboard & art direction",
+            "Brand design guide",
+            "Wireframes",
+            "High-fidelity design",
+            "Interactive prototype"
+          ]
+        },
+        {
+          "num": "3",
+          "label": "[ BUILD ]",
+          "description": "Bringing the design to life with clean, performant code, fluid motion choreography, and seamless cross-device responsiveness.",
+          "deliverables": [
+            "Design system",
+            "Frontend development",
+            "Motion implementation",
+            "CMS configuration",
+            "Cross-device QA"
+          ]
+        },
+        {
+          "num": "4",
+          "label": "[ LAUNCH ]",
+          "description": "Finalising every technical detail for speed, accessibility, and visibility before going live and supporting your growth.",
+          "deliverables": [
+            "Lighthouse optimisation",
+            "Accessibility pass",
+            "Technical SEO",
+            "Analytics setup",
+            "Post-launch support"
+          ]
+        }
+      ]
+    },
+    "about": {
+      "kicker": "ABOUT",
+      "headline": "DESIGN-MINDED. DEVELOPER-HEARTED.",
+      "cta": "Read full bio",
+      "servicesKicker": "CAPABILITIES",
+      "services": {
+        "frontend": {
+          "title": "Frontend & Motion",
+          "desc": "Interactive interfaces with React, TypeScript, GSAP, and smooth WebGL experiences."
+        },
+        "backend": {
+          "title": "Backend & API",
+          "desc": "Scalable REST architectures with Node.js, Express, MongoDB, and clean validation."
+        },
+        "creative": {
+          "title": "Creative Tech",
+          "desc": "Real-time 3D scenes, shaders, and interactive web games built for performance."
+        }
+      }
+    },
+    "creative": {
+      "title": "Creative Playground",
+      "enter": "ENTER",
+      "enterRoute": "Enter",
+      "entering": "ENTERING",
+      "kind3d": "3D",
+      "kindGame": "GAME",
+      "fallbackCaption": "Interactive game",
+      "fallback3dCaption": "Three.js"
+    }
+  },
+  "about": {
+    "kicker": "01 / ABOUT",
+    "title": "About",
+    "subtitle": "Full-Stack Developer & Creative Technologist based in Banjarmasin, Indonesia.",
+    "manifestoLine1": "Engineering clarity,",
+    "manifestoLine2": "motion & systems.",
+    "bioFallback": "Full-stack developer based in Banjarmasin who builds web software where structural backend discipline meets expressive frontend motion.",
+    "bioKicker": "BIOGRAPHY",
+    "careerTimeline": "Career Timeline",
+    "rolesRecorded": "{{count}} ROLES RECORDED",
+    "loadingExperience": "LOADING EXPERIENCE...",
+    "experienceKicker": "EXPERIENCE",
+    "academicTitle": "Academic & Leadership",
+    "loadingEducation": "LOADING EDUCATION...",
+    "educationKicker": "EDUCATION & ORGANIZATIONS",
+    "toolsTitle": "Tools & Runtime",
+    "toolsDesc": "I continuously explore and adapt to the ever-evolving technology landscape, embracing modern tools, frameworks, and AI-powered solutions to improve my workflow, enhance productivity, and build better digital experiences.",
+    "skillsKicker": "TECH STACK & TOOLS",
+    "setupKicker": "MY CODING SETUP",
+    "downloadCv": "Open CV",
+    "noCv": "CV not available",
+    "openForWork": "Open for work",
+    "present": "Present",
+    "emptyExperience": "NO EXPERIENCE ENTRIES YET",
+    "emptyEducation": "NO EDUCATION ENTRIES YET"
+  },
+  "works": {
+    "kicker": "02 / WORKS",
+    "title": "Works",
+    "allCategories": "All",
+    "viewDetails": "View details",
+    "livePreview": "Visit site",
+    "sourceCode": "View source",
+    "stack": "Tech Stack",
+    "year": "Year",
+    "category": "Category",
+    "role": "Role",
+    "backToWorks": "Back to Works",
+    "loadingWorks": "Loading works",
+    "unableToLoad": "Unable to load works",
+    "noWorks": "No projects yet",
+    "dragHint": "Scroll or drag",
+    "openDetailsFor": "Open details for {{title}}",
+    "projectAnnounce": "Project {{current}} of {{total}}: {{title}}",
+    "music": {
+      "kicker": "CODING SOUNDTRACK",
+      "title": "My Coding Setup",
+      "playlist": "Playlist",
+      "nowPlaying": "Now Playing",
+      "paused": "Paused",
+      "play": "Play",
+      "pause": "Pause",
+      "prev": "Previous track",
+      "next": "Next track",
+      "shuffle": "Shuffle",
+      "repeat": "Repeat"
+    }
+  },
+  "contact": {
+    "kicker": "CONTACT & BOOKING",
+    "title": "Let's talk.",
+    "subtitle": "Book a 30-minute call or reach out directly via email for full-stack architecture, web apps, or technical collaboration.",
+    "directEmail": "DIRECT EMAIL",
+    "social": "SOCIAL",
+    "booking": {
+      "kicker": "01 / BOOK A CALL",
+      "title": "30-Min Meeting",
+      "optionalBadge": "Optional",
+      "clearSlot": "Clear slot",
+      "weekdays": ["MO", "TU", "WE", "TH", "FR", "SA", "SU"],
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "slotsHeading": "SLOTS · {{date}} (WITA)",
+      "loadingSlots": "LOADING SLOTS...",
+      "noSlots": "NO SLOTS ON THIS DATE — TRY ANOTHER WEEKDAY",
+      "timezoneLabel": "TIMEZONE",
+      "localPrefix": "Local ({{tz}})",
+      "conflictMessage": "Slot just taken. Please pick another time.",
+      "refresh": "Refresh",
+      "nameLabel": "NAME",
+      "namePlaceholder": "Your name",
+      "emailLabel": "EMAIL",
+      "emailPlaceholder": "you@company.com",
+      "topicLabel": "TOPIC",
+      "topicPlaceholder": "Project discussion or collaboration",
+      "submit": "Confirm booking",
+      "submitInquiry": "Send inquiry",
+      "submitting": "Confirming...",
+      "selectSlotError": "Please select an available 30-minute time slot.",
+      "error": "Could not complete booking.",
+      "received": "BOOKING RECEIVED",
+      "inquiryReceived": "INQUIRY RECEIVED",
+      "pending": "✓ PENDING",
+      "successTitle": "Booked — check your email for the .ics calendar invite.",
+      "inquirySuccessTitle": "Inquiry received — Dwi will reply to your email soon.",
+      "yourTime": "YOUR TIME"
+    },
+    "validation": {
+      "nameRequired": "Name must be at least 2 characters",
+      "emailInvalid": "Please enter a valid email",
+      "topicRequired": "Please share a brief topic"
+    }
+  },
+  "creative": {
+    "kicker": "04 / CREATIVE",
+    "tab3d": "3D Showcase",
+    "tabGame": "Interactive Games",
+    "threeD": {
+      "kicker": "05 / 3D LAB",
+      "title": "3D Assets ({{count}})",
+      "subtitle": "Real-time WebGL studies and downloadable GLB assets managed from the studio CMS. Drag to orbit or open any model to inspect closer.",
+      "filterAria": "Filter 3D assets by category",
+      "errorTitle": "FAILED TO LOAD 3D ASSETS",
+      "errorDesc": "Could not fetch 3D assets from the server.",
+      "emptyTitle": "NO ASSETS IN CATEGORY",
+      "emptyDesc": "No published 3D models match this filter yet.",
+      "controlsHint": "Drag to orbit · Scroll to zoom"
+    },
+    "game": {
+      "kicker": "06 / ARCADE LAB",
+      "title": "Interactive Games ({{count}})",
+      "subtitle": "Playable interactive experiences built with high-frame-rate 2D canvas simulation and GPU-accelerated WebGL2 state machines.",
+      "filterAria": "Filter games by genre",
+      "fullscreenReady": "Fullscreen Ready",
+      "playNow": "Play",
+      "fullscreen": "Fullscreen",
+      "exitFullscreen": "Exit Fullscreen",
+      "backToGallery": "Back to Games",
+      "downloading": "Downloading game assets...",
+      "loading": "Preparing game...",
+      "score": "Score"
+    }
+  },
+  "footer": {
+    "portfolio": "Portfolio",
+    "title": "Thank",
+    "titleAccent": "You",
+    "tapeTop": "Looking Forward to",
+    "tapeBottom": "Connect with You!",
+    "regards": "Warm Regards,",
+    "signedPrefix": "Signed,",
+    "availabilityFallback": "Available for work",
+    "noteFallback": "Got a project, a role or just a hello? My inbox is open — I answer every letter.",
+    "cta": "Book a call"
+  },
+  "chatbot": {
+    "title": "DWI.AI",
+    "openAria": "Open AI chat assistant",
+    "closeAria": "Close AI chat assistant",
+    "closeLabel": "Close AI chat",
+    "askHint": "Ask me!",
+    "welcome": "Hi! Ask me anything about M. Dwi Cahya Winantio — stack, projects, experience, or availability (EN / ID).",
+    "placeholder": "Ask about Dwi's work, stack, or schedule...",
+    "inputLabel": "Ask DWI.AI a question",
+    "send": "Send message",
+    "stop": "Stop generating",
+    "emoji": "Insert emoji",
+    "latest": "Latest",
+    "scrollLatestAria": "Scroll to latest messages",
+    "enterSend": "Enter",
+    "sendVerb": "send",
+    "shiftEnter": "Shift+Enter",
+    "newlineVerb": "newline",
+    "bookCall": "Book a call",
+    "typing": "Assistant is typing",
+    "stoppedNote": "Generation stopped.",
+    "errorFallback": "Sorry, I couldn't respond right now. Please try again or reach out via /contact.",
+    "privacyNote": "Chats are logged anonymously."
+  },
+  "errors": {
+    "notFoundLabel": "NOT FOUND",
+    "notFoundTitle": "Page not found",
+    "notFoundDesc": "The route you requested does not exist.",
+    "returnHome": "Return home"
+  }
+}

@@ -1,20 +1,27 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { ArrowUpRight } from 'lucide-react';
+import { getLocalized } from '../../../../lib/i18n.js';
 import {
   CoverFlowCarousel,
   type CoverFlowItem,
 } from '../../../../components/ui/3-d-coverflow-carousel.js';
-import { gsap, useGSAP } from '../../../../lib/gsap.js';
+import { gsap, requestScrollTriggerRefresh, ScrollTrigger, useGSAP } from '../../../../lib/gsap.js';
 import { EASINGS, MEDIA_QUERIES } from '../../../../constants/motion.js';
+import { useReducedMotion } from '../../../../lib/reducedMotion.js';
 import type { ProjectItem } from '../../../../types/domain.ts';
+import type { WorkItem } from '../../../works/types.ts';
+import { SilkBackground } from '../../../../components/ui/SilkBackground.jsx';
 
 export interface LatestWorksProps {
+  works?: WorkItem[];
   projects?: ProjectItem[];
   isLoading?: boolean;
 }
 
-export function LatestWorks({ projects = [], isLoading = false }: LatestWorksProps) {
+export function LatestWorks({ works, projects = [], isLoading = false }: LatestWorksProps) {
+  const { t, i18n } = useTranslation();
   const sectionRef = useRef<HTMLElement | null>(null);
   const headerRef = useRef<HTMLDivElement | null>(null);
   const titleRef = useRef<HTMLHeadingElement | null>(null);
@@ -23,23 +30,34 @@ export function LatestWorks({ projects = [], isLoading = false }: LatestWorksPro
   const galleryWrapRef = useRef<HTMLDivElement | null>(null);
   const parallaxExitRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
+  const reducedMotion = useReducedMotion();
 
-  // Sync strictly with live published projects from Express API + Admin CRUD.
-  // If a project or its cover image is edited/deleted in Admin, it updates immediately here.
-  const coverFlowItems = useMemo<CoverFlowItem[]>(
-    () =>
-      projects
-        .filter((project): project is ProjectItem & { cover: { _id: string; url: string } } =>
-          Boolean(project.cover?.url)
-        )
-        .map((project) => ({
-          id: project._id || project.slug,
-          title: project.title,
-          img: project.cover.url,
-          href: project.slug ? `/works/${project.slug}` : '/works',
-        })),
-    [projects]
-  );
+  // Sync strictly with live published featured works from Express API + Admin CRUD (max 5).
+  // Falls back to `projects` prop if passed by legacy callers/tests.
+  const coverFlowItems = useMemo<CoverFlowItem[]>(() => {
+    if (works !== undefined) {
+      return works
+        .filter((work) => Boolean(work.image?.url))
+        .slice(0, 5)
+        .map((work) => ({
+          id: work._id || work.slug,
+          title: getLocalized(work.title, i18n.language),
+          img: work.image.url,
+          href: work.slug ? `/works/${work.slug}` : '/works',
+        }));
+    }
+    return projects
+      .filter((project): project is ProjectItem & { cover: { _id: string; url: string } } =>
+        Boolean(project.cover?.url)
+      )
+      .slice(0, 5)
+      .map((project) => ({
+        id: project._id || project.slug,
+        title: getLocalized(project.title, i18n.language),
+        img: project.cover.url,
+        href: project.slug ? `/works/${project.slug}` : '/works',
+      }));
+  }, [works, projects, i18n.language]);
 
   const count = coverFlowItems.length;
 
@@ -47,6 +65,7 @@ export function LatestWorks({ projects = [], isLoading = false }: LatestWorksPro
   // LATEST WORKS starts large in the center, scales down and settles top-left to open space for works.
   useGSAP(
     () => {
+      if (isLoading && count === 0) return undefined;
       const section = sectionRef.current;
       const header = headerRef.current;
       const title = titleRef.current;
@@ -76,81 +95,115 @@ export function LatestWorks({ projects = [], isLoading = false }: LatestWorksPro
             gsap.set(title, { clearProps: 'transform' });
             const secRect = section.getBoundingClientRect();
             const titleRect = title.getBoundingClientRect();
+            const isMobile = secRect.width < 768;
             const targetScale = Math.max(
               1.15,
-              Math.min(2.1, (secRect.width * 0.72) / Math.max(1, titleRect.width))
+              Math.min(
+                isMobile ? 1.5 : 2.15,
+                (secRect.width * 0.84) / Math.max(1, titleRect.width)
+              )
             );
             const dx =
               secRect.left + secRect.width / 2 - (titleRect.left + titleRect.width / 2);
             const dy =
-              secRect.top + secRect.height * 0.42 - (titleRect.top + titleRect.height / 2);
+              secRect.top + secRect.height * 0.5 - (titleRect.top + titleRect.height / 2);
+
+            const metaTargets = [eyebrow, controls].filter(Boolean);
+            gsap.set(title, {
+              x: dx,
+              y: dy,
+              scale: targetScale,
+              transformOrigin: 'center center',
+            });
+            if (metaTargets.length > 0) {
+              gsap.set(metaTargets, { opacity: 0, y: -12 });
+            }
+            if (galleryWrap) {
+              gsap.set(galleryWrap, { opacity: 0, y: 28, scale: 0.96 });
+            }
+
+            const MORPH_PORTION = 0.22;
+            let lastIdx = -1;
 
             const tl = gsap.timeline({
               scrollTrigger: {
                 trigger: section,
-                start: 'top 78%',
-                end: 'top 12%',
-                scrub: 0.7,
+                start: 'top top',
+                end: () => {
+                  if (count <= 1) return '+=100%';
+                  const perSlide = window.innerWidth < 768 ? 55 : 70;
+                  return `+=${Math.max(140, count * perSlide)}%`;
+                },
+                pin: true,
+                scrub: 0.5,
+                anticipatePin: 1,
+                refreshPriority: 30,
                 invalidateOnRefresh: true,
+                onUpdate: (self) => {
+                  if (count > 1) {
+                    const slideProgress = Math.min(
+                      1,
+                      Math.max(0, (self.progress - MORPH_PORTION) / (1 - MORPH_PORTION))
+                    );
+                    const nextIdx = Math.min(count - 1, Math.floor(slideProgress * count));
+                    if (nextIdx !== lastIdx) {
+                      lastIdx = nextIdx;
+                      setActiveIndex(nextIdx);
+                    }
+                  }
+                },
+                onLeave: () => {
+                  if (count > 1) {
+                    lastIdx = count - 1;
+                    setActiveIndex(count - 1);
+                  }
+                },
+                onLeaveBack: () => {
+                  if (count > 1) {
+                    lastIdx = 0;
+                    setActiveIndex(0);
+                  }
+                },
               },
             });
 
-            tl.fromTo(
+            // 1. Fase Morph (0% -> 16% pin): tengah besar -> kiri atas kecil
+            tl.to(
               title,
-              { x: dx, y: dy, scale: targetScale, transformOrigin: 'center center' },
-              { x: 0, y: 0, scale: 1, ease: EASINGS.heavyOut, duration: 0.75 },
+              { x: 0, y: 0, scale: 1, ease: EASINGS.heavyInOut, duration: 0.16 },
               0
             );
 
-            const metaTargets = [eyebrow, controls].filter(Boolean);
+            // 2. Meta & CoverFlowCarousel muncul halus dari bawah (10% -> 22% pin)
             if (metaTargets.length > 0) {
-              tl.fromTo(
+              tl.to(
                 metaTargets,
-                { opacity: 0, y: -12 },
-                { opacity: 1, y: 0, ease: EASINGS.heavyOut, duration: 0.45, stagger: 0.08 },
-                0.45
+                { opacity: 1, y: 0, ease: EASINGS.heavyOut, duration: 0.1, stagger: 0.02 },
+                0.1
               );
             }
 
             if (galleryWrap) {
-              tl.fromTo(
+              tl.to(
                 galleryWrap,
-                { opacity: 0, y: 44, scale: 0.96 },
-                { opacity: 1, y: 0, scale: 1, ease: EASINGS.heavyOut, duration: 0.55 },
-                0.4
+                { opacity: 1, y: 0, scale: 1, ease: EASINGS.heavyOut, duration: 0.1 },
+                0.12
               );
             }
 
-            // Section-to-section parallax exit as AboutSection ("The Process") rises over LatestWorks
-            const parallaxExit = parallaxExitRef.current;
-            if (parallaxExit) {
-              gsap.fromTo(
-                parallaxExit,
-                { yPercent: 0, scale: 1, opacity: 1 },
-                {
-                  yPercent: 18,
-                  scale: 0.94,
-                  opacity: 0.35,
-                  ease: 'none',
-                  scrollTrigger: {
-                    trigger: section,
-                    start: 'bottom bottom',
-                    end: 'bottom top',
-                    scrub: true,
-                    invalidateOnRefresh: true,
-                  },
-                }
-              );
-            }
+            // 3. Sisa durasi pin (22% -> 100%) untuk scrub slide image project
+            tl.to({}, { duration: 0.78 }, MORPH_PORTION);
           }
 
           return undefined;
         }
       );
 
+      requestScrollTriggerRefresh();
+
       return () => mm.revert();
     },
-    { scope: sectionRef, dependencies: [count] }
+    { scope: sectionRef, dependencies: [count, isLoading] }
   );
 
   const safeActive = Math.min(activeIndex, Math.max(0, count - 1));
@@ -162,35 +215,33 @@ export function LatestWorks({ projects = [], isLoading = false }: LatestWorksPro
       id="latest-works"
       ref={sectionRef}
       aria-label="Latest Works Showcase"
-      className="dark-surface relative min-h-screen w-full bg-ink text-bg border-b border-dark-outline overflow-hidden flex flex-col pb-gutter-xl"
+      className="relative h-svh min-h-[600px] w-full bg-bg text-ink overflow-hidden flex flex-col pb-6"
     >
-      <div ref={parallaxExitRef} className="flex-1 flex flex-col w-full will-change-transform">
+      <SilkBackground />
+      <div ref={parallaxExitRef} className="relative z-10 flex-1 min-h-0 flex flex-col w-full will-change-transform">
         {/* Top Swiss Editorial Header (no horizontal divider line) */}
       <div
         ref={headerRef}
-        className="relative z-20 shrink-0 px-page-margin-mobile lg:px-page-margin pt-24 lg:pt-28 pb-gutter-md flex flex-wrap items-end justify-between gap-4"
+        className="relative z-20 shrink-0 px-page-margin-mobile lg:px-page-margin pt-20 lg:pt-24 pb-4 flex flex-wrap items-end justify-between gap-4"
       >
         <div className="flex flex-col gap-1">
-          <span ref={eyebrowRef} className="type-mono-sm uppercase text-gray-500">
-            02 / SELECTED WORK
-          </span>
           <h2
             ref={titleRef}
-            className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-bg will-change-transform"
+            className="font-display text-[clamp(2.25rem,9vw,3rem)] sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-ink will-change-transform"
           >
-            LATEST WORKS
+            {t('home.latestWorks.title')}
           </h2>
         </div>
 
         <div ref={controlsRef} className="flex items-center gap-4 sm:gap-6">
-          <span className="type-mono-sm uppercase text-bg tabular-nums">
+          <span className="type-mono-sm uppercase text-ink tabular-nums">
             {activeLabel} <span className="text-gray-500">/</span> {totalLabel}
           </span>
           <Link
             to="/works"
-            className="group inline-flex items-center gap-1.5 type-mono-sm uppercase text-bg border border-dark-outline rounded-full px-4 py-2 hover:bg-bg hover:text-ink transition-colors duration-150"
+            className="group inline-flex items-center gap-1.5 type-mono-sm uppercase text-ink border border-line rounded-full px-4 py-2 hover:bg-ink hover:text-bg transition-colors duration-150"
           >
-            <span>VIEW ALL</span>
+            <span>{t('home.latestWorks.viewAll')}</span>
             <ArrowUpRight
               className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
@@ -208,24 +259,26 @@ export function LatestWorks({ projects = [], isLoading = false }: LatestWorksPro
           <div
             aria-busy="true"
             aria-label="Loading latest projects"
-            className="w-[84vw] sm:w-[70vw] md:w-[600px] lg:w-[740px] xl:w-[820px] aspect-[16/10] rounded-lg border border-dark-outline bg-ink-soft animate-pulse"
+            className="w-[80vw] sm:w-[64vw] md:w-[500px] lg:w-[600px] xl:w-[660px] aspect-[16/10] rounded-lg border border-line bg-gray-100 animate-pulse"
           />
         ) : count === 0 ? (
           <div className="py-20 flex flex-col items-center justify-center gap-4 text-center">
-            <span className="type-mono-sm uppercase text-gray-500">NO PUBLISHED PROJECTS YET</span>
+            <span className="type-mono-sm uppercase text-gray-700">{t('home.latestWorks.empty')}</span>
             <Link
               to="/works"
-              className="inline-flex items-center gap-1.5 type-mono-sm uppercase text-bg border border-dark-outline rounded-full px-5 py-2.5 hover:bg-bg hover:text-ink transition-colors duration-150"
+              className="inline-flex items-center gap-1.5 type-mono-sm uppercase text-ink border border-line rounded-full px-5 py-2.5 hover:bg-ink hover:text-bg transition-colors duration-150"
             >
-              <span>OPEN WORKS ARCHIVE</span>
+              <span>{t('home.latestWorks.openArchive')}</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
         ) : (
           <CoverFlowCarousel
             items={coverFlowItems}
-            autoplay
-            autoplayDelay={4500}
+            activeIndex={reducedMotion ? undefined : safeActive}
+            autoplay={false}
+            showArrows={false}
+            theme="light"
             onActiveIndexChange={setActiveIndex}
             className="w-full"
           />

@@ -70,13 +70,14 @@ describe('Auth & Admin Guard', () => {
 });
 
 describe('Public Seeded Endpoints', () => {
-  it('serves profile, experiences, education, skills, and creative items', async () => {
-    const [profile, exp, edu, skills, creative] = await Promise.all([
+  it('serves profile, experiences, education, skills, creative items, and 3 games with cache headers', async () => {
+    const [profile, exp, edu, skills, creative, games] = await Promise.all([
       request(app).get('/api/profile'),
       request(app).get('/api/experiences'),
       request(app).get('/api/education'),
       request(app).get('/api/skills'),
       request(app).get('/api/creative'),
+      request(app).get('/api/games'),
     ]);
 
     expect(profile.status).toBe(200);
@@ -84,7 +85,49 @@ describe('Public Seeded Endpoints', () => {
     expect(exp.body.data.length).toBeGreaterThanOrEqual(2);
     expect(edu.body.data.length).toBeGreaterThanOrEqual(2);
     expect(skills.body.data.length).toBeGreaterThanOrEqual(10);
-    expect(creative.body.data.length).toBeGreaterThanOrEqual(2);
+
+    expect(creative.status).toBe(200);
+    expect(creative.headers['cache-control']).toMatch(/max-age=60/);
+    const creativeSlugs = creative.body.data.map((it: any) => it.slug);
+    expect(creativeSlugs).toEqual(
+      expect.arrayContaining(['sniper-scope', 'studio-run', 'the-brave-knight'])
+    );
+    expect(creativeSlugs).not.toEqual(
+      expect.arrayContaining(['pixel-runner', 'block-stacker', 'dodge'])
+    );
+
+    expect(games.status).toBe(200);
+    expect(games.headers['cache-control']).toMatch(/max-age=300/);
+    expect(games.body.data).toHaveLength(3);
+    expect(games.body.data.map((g: any) => g.id)).toEqual([
+      'sniper-scope',
+      'studio-run',
+      'the-brave-knight',
+    ]);
+    expect(JSON.stringify(games.body.data)).not.toMatch(/\brive\b/i);
+
+    const directBlocked = await request(app)
+      .get('/api/games/studio-run/bundle')
+      .set('Sec-Fetch-Dest', 'document');
+    expect(directBlocked.status).toBe(403);
+
+    const staticBlocked = await request(app).get('/rive-game/studio-run.riv');
+    expect(staticBlocked.status).toBe(404);
+
+    const bundleRes = await request(app)
+      .get('/api/games/studio-run/bundle')
+      .set('X-Game-Client', 'dwiscript-stage')
+      .buffer(true)
+      .parse((res, cb) => {
+        const chunks: Buffer[] = [];
+        res.on('data', (c) => chunks.push(c));
+        res.on('end', () => cb(null, Buffer.concat(chunks)));
+      });
+    expect(bundleRes.status).toBe(200);
+    expect(bundleRes.headers['cache-control']).toBe('private, no-store');
+    expect(bundleRes.headers['x-payload-seed']).toBeTruthy();
+    const rawPayload = bundleRes.body as Buffer;
+    expect(rawPayload.subarray(0, 4).toString('ascii')).not.toBe('RIVE');
   });
 });
 
@@ -164,30 +207,6 @@ describe('Media WebP Upload & Delete', () => {
   });
 });
 
-describe('Contact & Admin Messages Inbox', () => {
-  it('accepts contact form and lists it in admin messages', async () => {
-    const res = await request(app).post('/api/contact').send({
-      name: 'Budi Santoso',
-      email: 'budi@example.com',
-      subject: 'Project Inquiry',
-      body: 'Halo Dwi, saya ingin berdiskusi tentang proyek web app.',
-    });
-
-    expect(res.status).toBe(201);
-    const msgId = res.body.data._id;
-
-    const listRes = await agent.get('/api/admin/messages');
-    expect(listRes.status).toBe(200);
-    expect(listRes.body.data.some((m) => m._id === msgId)).toBe(true);
-
-    const patchRes = await agent
-      .patch(`/api/admin/messages/${msgId}`)
-      .send({ isRead: true, status: 'replied' });
-    expect(patchRes.status).toBe(200);
-    expect(patchRes.body.data.isRead).toBe(true);
-  });
-});
-
 describe('Booking Engine & Anti Double-Booking', () => {
   it('generates WITA slots, prevents double-booking (409), and frees slot when declined', async () => {
     const targetDate = getNextWeekdayWita();
@@ -231,5 +250,61 @@ describe('Booking Engine & Anti Double-Booking', () => {
       topic: 'Rebooked after decline',
     });
     expect(rebookRes.status).toBe(201);
+  });
+
+  it('allows multiple inquiries without a time slot (start: null)', async () => {
+    const firstInquiry = await request(app).post('/api/bookings').send({
+      start: null,
+      visitorTimezone: 'Asia/Makassar',
+      name: 'Inquiry One',
+      email: 'inq1@example.com',
+      topic: 'General inquiry',
+    });
+    expect(firstInquiry.status).toBe(201);
+    expect(firstInquiry.body.data.start).toBeNull();
+
+    const secondInquiry = await request(app).post('/api/bookings').send({
+      start: null,
+      visitorTimezone: 'Asia/Makassar',
+      name: 'Inquiry Two',
+      email: 'inq2@example.com',
+      topic: 'Another inquiry',
+    });
+    expect(secondInquiry.status).toBe(201);
+    expect(secondInquiry.body.data.start).toBeNull();
+  });
+});
+
+describe('Profile CV PDF Upload & Serving', () => {
+  it('rejects non-PDF files, accepts valid PDF, serves it at /<filename>.pdf, and removes it on delete', async () => {
+    const invalidRes = await agent
+      .post('/api/admin/profile/cv')
+      .attach('file', Buffer.from('not a pdf'), {
+        filename: 'fake.pdf',
+        contentType: 'application/pdf',
+      });
+    expect(invalidRes.status).toBe(400);
+
+    const pdfBytes = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF\n');
+    const uploadRes = await agent
+      .post('/api/admin/profile/cv')
+      .attach('file', pdfBytes, {
+        filename: 'CV Dwi Cahya.pdf',
+        contentType: 'application/pdf',
+      });
+    expect(uploadRes.status).toBe(200);
+    expect(uploadRes.body.data.cvUrl).toBe('/cv-dwi-cahya.pdf');
+    expect(uploadRes.body.data.cvFileName).toBe('cv-dwi-cahya.pdf');
+
+    const serveRes = await request(app).get('/cv-dwi-cahya.pdf');
+    expect(serveRes.status).toBe(200);
+    expect(serveRes.headers['content-type']).toMatch(/application\/pdf/);
+
+    const delRes = await agent.delete('/api/admin/profile/cv');
+    expect(delRes.status).toBe(200);
+    expect(delRes.body.data.cvUrl).toBe('');
+
+    const afterDeleteRes = await request(app).get('/cv-dwi-cahya.pdf');
+    expect(afterDeleteRes.status).toBe(404);
   });
 });

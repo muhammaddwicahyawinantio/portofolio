@@ -20,9 +20,9 @@ const DD = 2.48;
 
 const V_FOV_DEG = 35;
 const V_FOV_RAD = THREE.MathUtils.degToRad(V_FOV_DEG);
-const DIR_A = new THREE.Vector3(0.18, 0.8, 0.58).normalize();
-const C0 = new THREE.Vector3(0, 0.8, 0);
-const TA = new THREE.Vector3(0, 0.5, 0);
+const DIR_A = new THREE.Vector3(0, 0.34, 0.94).normalize();
+const C0 = new THREE.Vector3(0, 0.95, 0);
+const TA = new THREE.Vector3(0, 0.92, -0.35);
 
 function ss(a: number, b: number, x: number): number {
   const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
@@ -325,10 +325,8 @@ function MacBookRig({
       metalness: 0.92,
       roughness: 0.46,
     });
-    const groundMat = new THREE.MeshStandardMaterial({
-      color: 0x1a1a1a,
-      map: textures.groundTex,
-      roughness: 0.9,
+    const groundMat = new THREE.ShadowMaterial({
+      opacity: 0.45,
     });
     const deckMat = new THREE.MeshStandardMaterial({
       map: textures.deckTex,
@@ -429,7 +427,7 @@ function MacBookRig({
     const hFovRad = 2 * Math.atan(Math.tan(V_FOV_RAD / 2) * asp);
     const half = Math.min(V_FOV_RAD, hFovRad) / 2;
 
-    const A = C0.clone().addScaledVector(DIR_A, (2.6 / Math.sin(half)) * 1.12);
+    const A = C0.clone().addScaledVector(DIR_A, 2.35 / Math.sin(half));
     const B2 = scWorldRef.current
       .clone()
       .addScaledVector(snWorldRef.current, 3.05 / Math.sin(half));
@@ -480,8 +478,7 @@ function MacBookRig({
 
     const par = 1 - ss(0, 0.5, prog);
     if (lapRef.current) {
-      lapRef.current.rotation.y =
-        0.5 * (1 - ss(0, 0.6, prog)) + smoothMouseRef.current.x * 0.22 * par;
+      lapRef.current.rotation.y = smoothMouseRef.current.x * 0.22 * par;
       lapRef.current.rotation.x = smoothMouseRef.current.y * 0.05 * par;
     }
     if (lidRef.current) {
@@ -602,18 +599,22 @@ export default function MacBookScene({
       shadows
       dpr={isMobile ? [1, 1.5] : [1, 1.75]}
       frameloop={isVisible ? 'always' : 'never'}
-      camera={{ position: [1.5, 4.2, 4.8], fov: V_FOV_DEG, near: 0.1, far: 80 }}
+      camera={{ position: [0, 3.0, 6.2], fov: V_FOV_DEG, near: 0.1, far: 80 }}
       gl={{
         antialias: true,
-        alpha: false,
+        alpha: true,
         powerPreference: 'high-performance',
         toneMapping: THREE.ACESFilmicToneMapping,
         toneMappingExposure: 1.1,
       }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+        });
+      }}
       className="w-full h-full block"
     >
-      <color attach="background" args={['#070707']} />
-      <fog attach="fog" args={['#070707', 13, 30]} />
+      <fog attach="fog" args={['#0D0D0D', 13, 30]} />
 
       {/* Studio soft-box reflections via drei Environment + Lightformers (no external HDR) */}
       <Environment resolution={256}>

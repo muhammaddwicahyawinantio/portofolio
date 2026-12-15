@@ -29,6 +29,7 @@ ensureGsapPlugins();
 export function scheduleFontReadyRefresh() {
   if (typeof document === 'undefined' || !('fonts' in document)) return;
   void document.fonts.ready.then(() => {
+    ScrollTrigger.sort();
     ScrollTrigger.refresh();
   });
 }
@@ -45,6 +46,7 @@ export function requestScrollTriggerRefresh(delayMs = 80) {
   }
   imageRefreshTimer = setTimeout(() => {
     imageRefreshTimer = null;
+    ScrollTrigger.sort();
     ScrollTrigger.refresh();
   }, delayMs);
 }

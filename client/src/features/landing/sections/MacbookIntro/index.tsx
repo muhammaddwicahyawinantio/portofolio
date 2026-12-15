@@ -15,6 +15,7 @@ import { useReducedMotion } from '../../../../lib/reducedMotion.js';
 import { useChromeVisibility } from '../../../../app/chromeContext.js';
 import { MACBOOK_INTRO } from '../../../../constants/motion.js';
 import { HeroFallbackPoster } from '../../components/HeroFallbackPoster.jsx';
+import { HorizonGrid } from '../../components/HorizonGrid.jsx';
 import type { Profile } from '../../../../types/domain.ts';
 
 const MacBookScene = lazy(() => import('../../components/MacBookScene.jsx'));
@@ -54,16 +55,19 @@ function detectWebGLSupport(): boolean {
 export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const horizonRef = useRef<HTMLDivElement | null>(null);
   const vignetteRef = useRef<HTMLDivElement | null>(null);
   const uiRef = useRef<HTMLDivElement | null>(null);
 
   const scrollProgressRef = useRef(0);
   const pointerRef = useRef({ x: 0, y: 0 });
   const chromeShownRef = useRef(false);
+  const gridPausedRef = useRef(false);
   const { setChromeVisible } = useChromeVisibility();
 
   const reducedMotion = useReducedMotion();
   const [isVisible, setIsVisible] = useState(true);
+  const [isGridPaused, setIsGridPaused] = useState(false);
   const [isFinePointer] = useState(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
     return window.matchMedia('(pointer: fine)').matches;
@@ -95,6 +99,19 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
           stage.style.pointerEvents = prog > 0.96 ? 'none' : '';
           stage.style.visibility = prog >= 0.995 ? 'hidden' : 'visible';
         }
+      }
+
+      const horizon = horizonRef.current;
+      if (horizon) {
+        const gt = Math.min(1, Math.max(0, (prog - 0.2) / 0.42));
+        const gridEase = gt * gt * (3 - 2 * gt);
+        horizon.style.opacity = String(1 - gridEase);
+      }
+
+      const shouldPauseGrid = prog >= 0.62;
+      if (shouldPauseGrid !== gridPausedRef.current) {
+        gridPausedRef.current = shouldPauseGrid;
+        setIsGridPaused(shouldPauseGrid);
       }
 
       const shouldShowChrome = prog >= 0.94;
@@ -196,6 +213,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
   if (!enable3D) {
     return (
       <section
+        id="macbook-hero"
         ref={sectionRef}
         aria-label="MacBook Workspace Intro"
         className="relative w-full bg-[#070707] text-[#ececec] border-b border-dark-outline py-gutter-xl px-page-margin-mobile lg:px-page-margin flex items-center justify-center"
@@ -209,6 +227,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
 
   return (
     <section
+      id="macbook-hero"
       ref={sectionRef}
       onPointerMove={handlePointerMove}
       aria-label="MacBook Workspace Intro"
@@ -216,19 +235,28 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
     >
       <div
         ref={stageRef}
-        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#070707] pointer-events-auto"
+        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0D0D0D] pointer-events-auto"
       >
-        <SceneErrorBoundary fallback={<HeroFallbackPoster />}>
-          <Suspense fallback={<div aria-hidden="true" className="h-full w-full bg-[#070707]" />}>
-            <MacBookScene
-              scrollProgressRef={scrollProgressRef}
-              pointerRef={pointerRef}
-              vignetteRef={vignetteRef}
-              onDampedProgress={handleDampedProgress}
-              isVisible={isVisible}
-            />
-          </Suspense>
-        </SceneErrorBoundary>
+        <HorizonGrid
+          containerRef={horizonRef}
+          pointerRef={pointerRef}
+          isVisible={isVisible}
+          isPaused={isGridPaused}
+        />
+
+        <div className="relative z-[1] h-full w-full">
+          <SceneErrorBoundary fallback={<HeroFallbackPoster />}>
+            <Suspense fallback={<div aria-hidden="true" className="h-full w-full bg-[#0D0D0D]" />}>
+              <MacBookScene
+                scrollProgressRef={scrollProgressRef}
+                pointerRef={pointerRef}
+                vignetteRef={vignetteRef}
+                onDampedProgress={handleDampedProgress}
+                isVisible={isVisible}
+              />
+            </Suspense>
+          </SceneErrorBoundary>
+        </div>
 
         {/* Radial vignette fading out during zoom (p = 0.3 -> 0.62) */}
         <div
@@ -245,6 +273,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
         <div
           ref={uiRef}
           className="pointer-events-none absolute inset-0 z-20 flex flex-col justify-between p-6 sm:p-10 text-[#ececec]"
+          style={{ padding: 'clamp(20px, 3vw, 44px)' }}
         >
           <div className="flex items-start justify-between gap-8">
             <span
@@ -258,7 +287,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
                 height={28}
                 className="h-7 w-7 rounded-full object-cover border border-white/20"
               />
-              <span>Dwi Studio</span>
+              <span>Dwi Script</span>
             </span>
             <div data-macbook-in className="hidden sm:block text-right text-xs md:text-sm opacity-60">
               <div>Full stack developer</div>
@@ -271,9 +300,9 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
               data-macbook-in
               className="font-display text-[clamp(2rem,4.6vw,4.6rem)] font-bold leading-[0.95] tracking-tight"
             >
-              Websites that
+              Motion design
               <br />
-              feel alive.
+              Modern websites
             </h2>
 
             <div
@@ -284,7 +313,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
                 aria-hidden="true"
                 className="block w-px h-11 bg-gradient-to-b from-white to-transparent animate-pulse"
               />
-              <span>Scroll to enter</span>
+              <span>Scroll to See</span>
             </div>
           </div>
         </div>

@@ -61,51 +61,61 @@ export function useAboutAnimations({
       mm.add(MEDIA_QUERIES.motionOk, () => {
         const ctx = gsap.context(() => {
           // Entry parallax as #about rises from bottom of viewport to top:0 before pin engages
+          // Base scale 1.36 crops baked-in cinematic letterbox bars from aboutsection.mp4
           if (video) {
             gsap.fromTo(
-              video,
-              { yPercent: -16, scale: 1.12 },
+                video,
+              { yPercent: -6, scale: 1.54 },
               {
                 yPercent: 0,
-                scale: 1,
+                scale: 1.36,
                 ease: 'none',
                 scrollTrigger: {
                   trigger: section,
                   start: 'top bottom',
                   end: 'top top',
                   scrub: true,
+                  refreshPriority: 20,
                   invalidateOnRefresh: true,
                 },
               }
             );
 
-            // Exit parallax as #about unpins and scrolls out into #creative
-            gsap.fromTo(
-              video,
-              { yPercent: 0, scale: 1 },
-              {
-                yPercent: 18,
-                scale: 1.08,
-                ease: 'none',
-                immediateRender: false,
-                scrollTrigger: {
-                  trigger: section,
-                  start: 'bottom bottom',
-                  end: 'bottom top',
-                  scrub: true,
-                  invalidateOnRefresh: true,
-                },
-              }
-            );
+            // Exit parallax triggered strictly when the next section (#creative) rises into view
+            const nextSection = document.getElementById('creative') ?? section.nextElementSibling;
+            if (nextSection) {
+              gsap.fromTo(
+                video,
+                { yPercent: 0, scale: 1.36 },
+                {
+                  yPercent: 6,
+                  scale: 1.54,
+                  ease: 'none',
+                  immediateRender: false,
+                  scrollTrigger: {
+                    trigger: nextSection,
+                    start: 'top bottom',
+                    end: 'top top',
+                    scrub: true,
+                    refreshPriority: 15,
+                    invalidateOnRefresh: true,
+                  },
+                }
+              );
+            }
           }
 
           // Measure title at resting top-left position, then offset to center/lower-center for intro
           gsap.set(title, { clearProps: 'transform' });
           const secRect = section.getBoundingClientRect();
           const titleRect = title.getBoundingClientRect();
+          const isMobile = secRect.width < 640;
           const smallFontScale = Math.max(
-            0.16,
-            Math.min(0.28, (secRect.width < 640 ? 18 : 22) / Math.max(1, titleRect.height * 0.72))
+            isMobile ? 0.26 : 0.16,
+            Math.min(
+              isMobile ? 0.42 : 0.28,
+              (isMobile ? 28 : 22) / Math.max(1, titleRect.height * 0.72)
+            )
           );
 
           const introX = Math.max(0, (secRect.width - titleRect.width) / 2 - (titleRect.left - secRect.left));
@@ -150,6 +160,7 @@ export function useAboutAnimations({
             pin: true,
             scrub: 0.9,
             anticipatePin: 1,
+            refreshPriority: 20,
             invalidateOnRefresh: true,
             onEnter: () => setChromeVisible(false),
             onEnterBack: () => setChromeVisible(false),

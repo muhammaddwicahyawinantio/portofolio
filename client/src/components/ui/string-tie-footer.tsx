@@ -2,6 +2,7 @@
 
 import * as React from 'react';
 import { ArrowUpRight } from 'lucide-react';
+import { SilkBackground } from './SilkBackground.jsx';
 import {
   makeRope,
   nearestFree,
@@ -25,7 +26,18 @@ import {
  * unwind the cord, fold back the flap, and reveal the tucked note.
  */
 
-export type ContactLink = { label: string; href: string };
+export type SocialIconKind =
+  | 'email'
+  | 'whatsapp'
+  | 'github'
+  | 'linkedin'
+  | 'instagram'
+  | 'x'
+  | 'youtube'
+  | 'tiktok'
+  | 'globe';
+
+export type ContactLink = { label: string; href: string; icon?: SocialIconKind };
 
 export type EnvelopeNote = {
   kicker?: string;
@@ -60,6 +72,7 @@ export interface StringTieFooterProps {
   grain?: number;
   defaultOpen?: boolean;
   onToggle?: (open: boolean) => void;
+  showSilk?: boolean;
   className?: string;
 }
 
@@ -91,23 +104,21 @@ const GRAIN =
 const EASE = 'cubic-bezier(.22,1,.36,1)';
 
 const CSS =
-  '.stt{position:relative;isolation:isolate;overflow:hidden;overflow:clip;container-type:inline-size;width:100%;box-sizing:border-box;background:var(--stt-ink);color:var(--stt-ink);font-family:var(--stt-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}' +
+  '.stt{position:relative;isolation:isolate;overflow:hidden;overflow:clip;container-type:inline-size;width:100%;box-sizing:border-box;background:linear-gradient(to bottom,var(--stt-paper) 0,var(--stt-paper) 4px,var(--stt-ink) 4px);color:var(--stt-ink);font-family:var(--stt-sans);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}' +
   ':where(.stt) *,:where(.stt) *::before,:where(.stt) *::after{box-sizing:border-box}' +
   ':where(.stt) button{appearance:none;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;cursor:pointer}' +
   ':where(.stt) a{color:inherit;text-decoration:none}' +
   ':where(.stt) h2,:where(.stt) p{margin:0}' +
   '.stt :focus-visible{outline:2px solid var(--stt-body-ink);outline-offset:4px;border-radius:4px}' +
   '.stt-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}' +
-  '.stt-frame{--r:clamp(42px,6.5cqw,86px);--fold:0px;--R:clamp(36px,9.5cqw,140px);position:relative;display:flex;flex-direction:column;min-height:var(--stt-h)}' +
+  '.stt-frame{--r:clamp(46px,5.2cqw,70px);--fold:0px;--R:clamp(26px,6.8cqw,92px);position:relative;display:flex;flex-direction:column;min-height:var(--stt-h)}' +
   '.stt.is-open .stt-frame{--fold:calc(var(--r) * 2.46)}' +
   '.stt-flapwrap{position:relative;z-index:3;pointer-events:none;filter:drop-shadow(0 calc(var(--r) * .1) calc(var(--r) * .16) rgba(0,0,0,.22))}' +
   '.stt-flap{position:relative;pointer-events:auto;background:var(--stt-paper);color:var(--stt-ink);clip-path:inset(0 0 var(--fold) 0 round 0 0 var(--R) var(--R));transition:clip-path .85s ' +
   EASE +
-  ';padding:clamp(26px,4.2cqw,60px) clamp(16px,6cqw,110px) 0}' +
-  '.stt-flap::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:' +
-  GRAIN +
-  ';background-size:220px;opacity:calc(var(--stt-grain) * .85);mix-blend-mode:soft-light}' +
-  '.stt-crease{position:absolute;left:0;right:0;bottom:var(--fold);height:calc(var(--r) * .5);pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.09),transparent);opacity:0;transition:opacity .5s,bottom .85s ' +
+  ';padding:clamp(18px,2.8cqw,38px) clamp(16px,6cqw,110px) 0}' +
+  '.stt-flap > :not(.silk-bg):not(.stt-crease){position:relative;z-index:2}' +
+  '.stt-crease{position:absolute;z-index:2;left:0;right:0;bottom:var(--fold);height:calc(var(--r) * .5);pointer-events:none;background:linear-gradient(to top,rgba(0,0,0,.09),transparent);opacity:0;transition:opacity .5s,bottom .85s ' +
   EASE +
   '}' +
   '.stt.is-open .stt-crease{opacity:1}' +
@@ -117,8 +128,8 @@ const CSS =
   '}' +
   '.stt-meta span:nth-child(2){transition-delay:.08s}.stt-meta span:nth-child(3){transition-delay:.16s}' +
   '.stt.is-in .stt-meta span{opacity:1;transform:none}' +
-  '.stt-head{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:clamp(32px,6.5cqw,100px)}' +
-  '.stt-title{font-family:var(--stt-display);font-weight:700;font-size:clamp(54px,12.5cqw,185px);line-height:.9;letter-spacing:-.045em;white-space:nowrap;text-align:center;clip-path:inset(-.25em -.4em -.02em -.4em)}' +
+  '.stt-head{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:clamp(16px,3.5cqw,48px)}' +
+  '.stt-title{font-family:var(--stt-display);font-weight:700;font-size:clamp(42px,8.8cqw,124px);line-height:.9;letter-spacing:-.045em;white-space:nowrap;text-align:center;clip-path:inset(-.25em -.4em -.02em -.4em)}' +
   '.stt-title em{font-style:italic;letter-spacing:-.05em;margin-left:.06em;font-weight:600}' +
   '.stt-ch{display:inline-block;transform:translateY(105%);transition:transform 1.1s ' +
   EASE +
@@ -128,7 +139,7 @@ const CSS =
   EASE +
   '}' +
   '.stt.is-in .stt-title .stt-ch:hover{transform:translateY(-.045em)}' +
-  '.stt-tapes{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:clamp(10px,1.5cqw,20px);font-family:var(--stt-display);font-size:clamp(18px,3.6cqw,50px);line-height:1;letter-spacing:-.03em}' +
+  '.stt-tapes{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:clamp(8px,1.1cqw,14px);font-family:var(--stt-display);font-size:clamp(16px,2.6cqw,36px);line-height:1;letter-spacing:-.03em}' +
   '.stt-tape{position:relative;display:inline-block;padding:.12em .42em .16em;white-space:nowrap;clip-path:inset(-20% 100% -20% 0);transition:clip-path .75s ' +
   EASE +
   ',transform .5s ' +
@@ -165,9 +176,9 @@ const CSS =
   '.stt-panel::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:' +
   GRAIN +
   ';background-size:220px;opacity:calc(var(--stt-grain) * .7);mix-blend-mode:soft-light}' +
-  '.stt-dock-b{position:relative;z-index:4;height:calc(var(--r) * 2.5);display:flex;justify-content:center;align-items:flex-start;padding-top:calc(var(--r) * .2)}' +
-  '.stt-content{position:relative;z-index:3;flex:1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;padding:clamp(24px,4.5cqw,72px) clamp(16px,7cqw,120px) clamp(32px,5.5cqw,96px)}' +
-  '.stt-contacts{display:flex;flex-direction:column;gap:clamp(14px,1.6cqw,22px);font-size:clamp(14px,1.45cqw,18px);opacity:0;transform:translateY(14px);transition:opacity .9s .5s,transform .9s .5s ' +
+  '.stt-dock-b{position:relative;z-index:4;height:calc(var(--r) * 2.05);display:flex;justify-content:center;align-items:flex-start;padding-top:calc(var(--r) * .12)}' +
+  '.stt-content{position:relative;z-index:3;flex:1;display:grid;grid-template-columns:1fr auto;align-items:end;gap:20px;padding:clamp(10px,1.6cqw,20px) clamp(16px,7cqw,120px) clamp(16px,2.2cqw,28px)}' +
+  '.stt-contacts{display:flex;flex-direction:column;gap:clamp(12px,1.4cqw,18px);font-size:clamp(13px,1.3cqw,16px);opacity:0;transform:translateY(14px);transition:opacity .9s .5s,transform .9s .5s ' +
   EASE +
   '}' +
   '.stt.is-in .stt-contacts{opacity:1;transform:none}' +
@@ -187,19 +198,25 @@ const CSS =
   EASE +
   '}' +
   '.stt-link:hover svg{opacity:1;transform:none}' +
+  '.stt-social-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}' +
+  '.stt-social-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;border:1px solid rgba(250,250,250,.28);color:var(--stt-body-ink);transition:background-color .2s,color .2s,border-color .2s,transform .2s}' +
+  '.stt-social-btn:hover{background:var(--stt-body-ink);color:var(--stt-ink);border-color:var(--stt-body-ink);transform:translateY(-2px)}' +
+  '.stt-social-btn svg{width:16px;height:16px;display:block}' +
   '.stt-regards{display:flex;flex-direction:column;align-items:center;padding-right:clamp(0px,2cqw,40px);opacity:0;transform:translateY(14px);transition:opacity .9s .65s,transform .9s .65s ' +
   EASE +
   '}' +
   '.stt.is-in .stt-regards{opacity:1;transform:none}' +
-  '.stt-regards-t{font-family:var(--stt-display);font-size:clamp(20px,2.6cqw,36px);letter-spacing:-.035em;line-height:1;margin-right:-.4em}' +
+  '.stt-regards-t{font-family:var(--stt-display);font-size:clamp(16px,1.9cqw,26px);letter-spacing:-.035em;line-height:1;margin-right:-.4em}' +
   '.stt-sign{display:block;width:clamp(190px,24cqw,320px);height:auto;max-width:none;margin-top:-.2em;color:var(--stt-body-ink);overflow:visible}' +
+  '.stt-sign.stt-sign-compact{width:clamp(76px,7.5cqw,104px);margin:.3em 0 .1em;color:#ffffff}' +
   '.stt-sign path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:var(--l,1200) var(--l,1200);stroke-dashoffset:var(--l,1200)}' +
+  '.stt-sign.stt-sign-compact path{stroke-width:3.4}' +
   '.stt.is-signed .stt-sign path{transition:stroke-dashoffset var(--d,1s) cubic-bezier(.55,.1,.35,1) var(--w,0s);stroke-dashoffset:0}' +
-  '.stt-sign-text{display:block;font-family:var(--stt-script);font-size:clamp(34px,4.6cqw,64px);line-height:1.15;padding:0 .2em;clip-path:inset(-20% 100% -20% 0);transition:clip-path 1.6s cubic-bezier(.55,.1,.35,1)}' +
+  '.stt-sign-text{display:block;font-family:var(--stt-script);font-size:clamp(24px,3.2cqw,44px);line-height:1.15;padding:0 .2em;clip-path:inset(-20% 100% -20% 0);transition:clip-path 1.6s cubic-bezier(.55,.1,.35,1)}' +
   '.stt.is-signed .stt-sign-text{clip-path:inset(-20% -10% -20% 0)}' +
-  '.stt-letter{position:absolute;z-index:1;left:50%;bottom:calc(100% - var(--tuck));--tuck:clamp(30px,4cqw,60px);width:min(620px,calc(100% - 32px));height:calc(var(--r) * 2.46 - var(--r) * .14 + var(--tuck));transform:translate(-50%,calc(var(--r) * 1.2));transition:transform .7s ' +
+  '.stt-letter{position:absolute;z-index:1;left:50%;bottom:calc(100% - var(--tuck));--tuck:clamp(20px,2.6cqw,36px);width:min(620px,calc(100% - 32px));height:calc(var(--r) * 2.46 - var(--r) * .14 + var(--tuck));transform:translate(-50%,calc(var(--r) * 1.2));transition:transform .7s ' +
   EASE +
-  ';background:#FFFFFF;color:var(--stt-ink);border:1px solid #E6E6E6;border-radius:4px 4px 0 0;padding:clamp(12px,1.9cqw,26px) clamp(16px,2.6cqw,36px) var(--tuck);display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1cqw,12px);overflow:hidden}' +
+  ';background:#FFFFFF;color:var(--stt-ink);border:1px solid #E6E6E6;border-radius:4px 4px 0 0;padding:clamp(10px,1.3cqw,18px) clamp(16px,2.4cqw,32px) calc(var(--tuck) + 6px);display:flex;flex-direction:column;justify-content:center;gap:clamp(4px,.6cqw,8px);overflow:hidden}' +
   '.stt-letter::before{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 calc(1.7em - 1px),rgba(10,10,10,.06) calc(1.7em - 1px) 1.7em);opacity:.9}' +
   '.stt-letter::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:' +
   GRAIN +
@@ -208,12 +225,12 @@ const CSS =
   EASE +
   '}' +
   '.stt-letter>*{position:relative;z-index:1}' +
-  '.stt-letter>.stt-stamp{position:absolute;right:clamp(12px,2cqw,28px);top:clamp(10px,1.6cqw,22px);width:clamp(84px,10cqw,130px);height:auto;max-width:none;overflow:visible;color:var(--stt-ink);opacity:.38;transform:rotate(-9deg);fill:none;stroke:currentColor;stroke-width:1.4}' +
+  '.stt-letter>.stt-stamp{position:absolute;right:clamp(12px,2cqw,28px);top:clamp(10px,1.6cqw,22px);width:clamp(68px,8cqw,102px);height:auto;max-width:none;overflow:visible;color:var(--stt-ink);opacity:.38;transform:rotate(-9deg);fill:none;stroke:currentColor;stroke-width:1.4}' +
   '.stt-stamp text{fill:currentColor;stroke:none;font-family:var(--stt-sans);font-size:6.5px;font-weight:600;letter-spacing:.04em;text-anchor:middle}' +
-  '.stt-note-k{font-size:clamp(10px,1.05cqw,13px);letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:600}' +
-  '.stt-note-t{font-family:var(--stt-display);font-size:clamp(16px,2.1cqw,26px);line-height:1.15;letter-spacing:-.02em;max-width:26em;padding-right:clamp(0px,7cqw,90px)}' +
-  '.stt-note-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:clamp(12px,1.2cqw,15px)}' +
-  '.stt-cta{display:inline-flex;align-items:center;gap:.45em;padding:.55em 1.15em;border-radius:99px;background:var(--stt-ink);color:var(--stt-paper);font-weight:500;transition:background .3s,transform .3s ' +
+  '.stt-note-k{font-size:clamp(10px,.95cqw,12px);letter-spacing:.14em;text-transform:uppercase;color:#4A4A4A;font-weight:600}' +
+  '.stt-note-t{font-family:var(--stt-display);font-size:clamp(14px,1.45cqw,19px);line-height:1.25;letter-spacing:-.02em;max-width:28em;padding-right:clamp(84px,9.5cqw,118px)}' +
+  '.stt-note-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:clamp(11px,1.05cqw,13px)}' +
+  '.stt-cta{display:inline-flex;align-items:center;gap:.45em;padding:.42em 1em;border-radius:99px;background:var(--stt-ink);color:var(--stt-paper);font-weight:500;transition:background .3s,transform .3s ' +
   EASE +
   '}' +
   '.stt-cta:hover{background:var(--stt-accent);transform:translateY(-1px)}' +
@@ -229,10 +246,12 @@ const CSS =
   '.stt-cord.is-loose .stt-hit{pointer-events:stroke}' +
   '.stt-cord.is-drag .stt-hit{cursor:grabbing}' +
   '@container (max-width: 640px){' +
-  '.stt-content{grid-template-columns:1fr;align-items:start;gap:40px}' +
+  '.stt-frame{--r:36px;min-height:auto}' +
+  '.stt-content{grid-template-columns:1fr;align-items:start;gap:18px;padding:10px 16px 26px}' +
   '.stt-regards{align-items:flex-start;padding-right:0}' +
   '.stt-regards-t{margin-right:0}' +
-  '.stt-note-t{font-size:15px}' +
+  '.stt-note-t{font-size:13px;padding-right:0}' +
+  '.stt-letter>.stt-stamp{display:none}' +
   '.stt-meta span:nth-child(2){display:none}' +
   '}' +
   '@media (prefers-reduced-motion: reduce){' +
@@ -245,7 +264,7 @@ const useSignatureLengths = (ref: React.RefObject<SVGSVGElement | null>, key: st
     const paths = ref.current ? Array.from(ref.current.querySelectorAll('path')) : [];
     let at = 0;
     paths.forEach((p) => {
-      const l = Math.ceil(p.getTotalLength()) + 2;
+      const l = typeof p.getTotalLength === 'function' ? Math.ceil(p.getTotalLength()) + 2 : 300;
       const d = Math.max(0.14, l / 620);
       p.style.setProperty('--l', String(l));
       p.style.setProperty('--d', d.toFixed(2) + 's');
@@ -332,6 +351,77 @@ function ButtonGloss({ uid }: { uid: string }) {
   );
 }
 
+function SocialIcon({ kind }: { kind: SocialIconKind }) {
+  switch (kind) {
+    case 'email':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="5" width="18" height="14" rx="2" />
+          <path d="m3 7 9 6 9-6" />
+        </svg>
+      );
+    case 'whatsapp':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.1-5.1A8.5 8.5 0 1 1 21 11.5Z" />
+          <path d="M9.5 9.2c.2-.5.4-.5.7-.5h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.4.5c-.1.2-.1.4 0 .6.4.8 1.2 1.6 2 2 .2.1.4.1.6 0l.5-.4c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3 0 .5-.5.7-.6.3-1.8.4-3.3-.2-1.8-.8-3.4-2.4-4.2-4.2-.6-1.5-.5-2.7-.2-3.3Z" />
+        </svg>
+      );
+    case 'github':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4" />
+          <path d="M9 18c-4.51 2-5-2-7-2" />
+        </svg>
+      );
+    case 'linkedin':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+          <rect x="2" y="9" width="4" height="12" />
+          <circle cx="4" cy="4" r="2" />
+        </svg>
+      );
+    case 'instagram':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+          <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+          <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+        </svg>
+      );
+    case 'x':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 4l11.7 16h4.3L8.3 4H4z" />
+          <path d="M4 20l6.8-6.8M13.2 10.8L20 4" />
+        </svg>
+      );
+    case 'youtube':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="2" y="5" width="20" height="14" rx="4" />
+          <path d="m10 9 5 3-5 3V9z" />
+        </svg>
+      );
+    case 'tiktok':
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" />
+        </svg>
+      );
+    case 'globe':
+    default:
+      return (
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+      );
+  }
+}
+
 const SEGMENTS = 96;
 
 export default function StringTieFooter({
@@ -360,6 +450,7 @@ export default function StringTieFooter({
   grain = 0.45,
   defaultOpen = false,
   onToggle,
+  showSilk = true,
   className = '',
 }: StringTieFooterProps) {
   const uid = 'stt' + React.useId().replace(/[^a-zA-Z0-9]/g, '');
@@ -772,6 +863,7 @@ export default function StringTieFooter({
       <div ref={frameRef} className="stt-frame">
         <div className="stt-flapwrap">
           <div ref={flapRef} className="stt-flap">
+            {showSilk && <SilkBackground />}
             {meta.length > 0 && (
               <div className="stt-meta">
                 {meta.slice(0, 3).map((m, i) => (
@@ -894,22 +986,42 @@ export default function StringTieFooter({
                 </div>
               )}
               {links.length > 0 && (
-                <nav className="stt-links" aria-label="Elsewhere">
-                  {links.map((l, i) => (
-                    <a
-                      key={i}
-                      className="stt-link"
-                      href={l.href || '#'}
-                      target={external(l.href) ? '_blank' : undefined}
-                      rel={external(l.href) ? 'noopener noreferrer' : undefined}
-                      onClick={(e) => {
-                        if (!l.href || l.href === '#') e.preventDefault();
-                      }}
-                    >
-                      <span>{l.label}</span>
-                      <ArrowUpRight aria-hidden="true" />
-                    </a>
-                  ))}
+                <nav
+                  className={links.some((l) => l.icon) ? 'stt-social-row' : 'stt-links'}
+                  aria-label="Social links"
+                >
+                  {links.map((l, i) =>
+                    l.icon ? (
+                      <a
+                        key={i}
+                        className="stt-social-btn"
+                        href={l.href || '#'}
+                        aria-label={l.label}
+                        title={l.label}
+                        target={external(l.href) ? '_blank' : undefined}
+                        rel={external(l.href) ? 'noopener noreferrer' : undefined}
+                        onClick={(e) => {
+                          if (!l.href || l.href === '#') e.preventDefault();
+                        }}
+                      >
+                        <SocialIcon kind={l.icon} />
+                      </a>
+                    ) : (
+                      <a
+                        key={i}
+                        className="stt-link"
+                        href={l.href || '#'}
+                        target={external(l.href) ? '_blank' : undefined}
+                        rel={external(l.href) ? 'noopener noreferrer' : undefined}
+                        onClick={(e) => {
+                          if (!l.href || l.href === '#') e.preventDefault();
+                        }}
+                      >
+                        <span>{l.label}</span>
+                        <ArrowUpRight aria-hidden="true" />
+                      </a>
+                    )
+                  )}
                 </nav>
               )}
             </div>
@@ -917,24 +1029,24 @@ export default function StringTieFooter({
             {(regards || signature.length > 0 || signatureText) && (
               <div className="stt-regards">
                 {regards && <p className="stt-regards-t">{regards}</p>}
-                {signatureText ? (
+                {signature.length > 0 && (
+                  <svg
+                    ref={signRef}
+                    className={'stt-sign' + (signatureText ? ' stt-sign-compact' : '')}
+                    viewBox="0 0 320 140"
+                    role={signatureText ? undefined : 'img'}
+                    aria-hidden={signatureText ? true : undefined}
+                    aria-label={signatureText ? undefined : signatureLabel}
+                  >
+                    {signature.map((d, i) => (
+                      <path key={i} d={d} />
+                    ))}
+                  </svg>
+                )}
+                {signatureText && (
                   <span className="stt-sign-text" role="img" aria-label={signatureLabel}>
                     {signatureText}
                   </span>
-                ) : (
-                  signature.length > 0 && (
-                    <svg
-                      ref={signRef}
-                      className="stt-sign"
-                      viewBox="0 0 320 140"
-                      role="img"
-                      aria-label={signatureLabel}
-                    >
-                      {signature.map((d, i) => (
-                        <path key={i} d={d} />
-                      ))}
-                    </svg>
-                  )
                 )}
               </div>
             )}

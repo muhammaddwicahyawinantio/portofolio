@@ -3,6 +3,7 @@ import { scheduleFontReadyRefresh } from '../../lib/gsap.js';
 import {
   FALLBACK_PROFILE,
   useFeaturedProjects,
+  useFeaturedWorks,
   useLandingProfile,
 } from './api.js';
 import { MacbookIntro } from './sections/MacbookIntro/index.jsx';
@@ -18,9 +19,11 @@ import { CreativeSection } from './sections/CreativeSection/index.jsx';
 export function LandingPage() {
   const profileQuery = useLandingProfile();
   const projectsQuery = useFeaturedProjects();
+  const worksQuery = useFeaturedWorks();
 
   const profile = profileQuery.data || FALLBACK_PROFILE;
   const projects = projectsQuery.data || [];
+  const works = worksQuery.data || [];
 
   useEffect(() => {
     scheduleFontReadyRefresh();
@@ -32,7 +35,7 @@ export function LandingPage() {
         <MacbookIntro profile={profile} />
         <HeroSection profile={profile} projects={projects} />
       </div>
-      <LatestWorks projects={projects} isLoading={projectsQuery.isLoading} />
+      <LatestWorks works={works} isLoading={worksQuery.isLoading} />
       <AboutSection profile={profile} />
       <CreativeSection />
     </>

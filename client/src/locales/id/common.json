@@ -1,0 +1,304 @@
+{
+  "common": {
+    "loadingModule": "Memuat modul...",
+    "skipToContent": "Langsung ke konten",
+    "close": "Tutup",
+    "back": "Kembali",
+    "loading": "Memuat...",
+    "retry": "Coba lagi",
+    "all": "Semua",
+    "featured": "Unggulan",
+    "openMenu": "Buka menu",
+    "homeAria": "Beranda",
+    "backToHome": "Kembali ke Home",
+    "homeLabel": "Home",
+    "scrollCue": "Scroll untuk jelajahi"
+  },
+  "nav": {
+    "works": "Karya",
+    "about": "Tentang",
+    "creative": "Kreatif",
+    "contact": "Kontak",
+    "bookCall": "Jadwalkan Call",
+    "game": "/game",
+    "threeD": "/3d"
+  },
+  "home": {
+    "hero": {
+      "greeting": "Halo, Saya",
+      "role": "Full-Stack Developer & Creative Technologist",
+      "bio": "Membantu bisnis berkembang lewat aplikasi web berkinerja tinggi, aplikasi mobile siap produksi, API yang scalable, serta redesain dan pemeliharaan website agar kehadiran digitalmu selalu tajam dan dinamis.",
+      "count": "BANJARMASIN - ID  |  FULL STACK DEVELOPER",
+      "cta": "Ngobrol Yuk",
+      "secondaryCta": "Lihat Karya",
+      "openCv": "Buka CV",
+      "scrollHint": "SCROLL"
+    },
+    "latestWorks": {
+      "kicker": "PROYEK PILIHAN",
+      "title": "Karya Terbaru",
+      "viewAll": "Lihat semua",
+      "openCaseStudy": "Buka studi kasus",
+      "empty": "BELUM ADA PROYEK YANG DIPUBLIKASIKAN",
+      "openArchive": "BUKA ARSIP KARYA"
+    },
+    "process": {
+      "title": "Alur Kerja",
+      "scroll": "SCROLL",
+      "stages": [
+        {
+          "num": "1",
+          "label": "[ RISET ]",
+          "description": "Kita mulai dengan memahami bisnis, audiens, dan peta kompetitor untuk menemukan nilai pembeda yang paling kuat.",
+          "deliverables": [
+            "Persona audiens",
+            "Cerita & nilai brand",
+            "Gaya komunikasi",
+            "Analisis kompetitor & celah"
+          ]
+        },
+        {
+          "num": "2",
+          "label": "[ ARAH DESAIN ]",
+          "description": "Menerjemahkan temuan menjadi arah visual dan interaksi yang jelas, membentuk estetika, struktur, serta alur pengguna.",
+          "deliverables": [
+            "Moodboard & art direction",
+            "Panduan desain brand",
+            "Wireframe",
+            "Desain high-fidelity",
+            "Prototipe interaktif"
+          ]
+        },
+        {
+          "num": "3",
+          "label": "[ PEMBANGUNAN ]",
+          "description": "Mewujudkan desain dengan kode yang bersih dan cepat, koreografi animasi halus, serta responsif di semua perangkat.",
+          "deliverables": [
+            "Design system",
+            "Pengembangan frontend",
+            "Implementasi animasi",
+            "Konfigurasi CMS",
+            "QA lintas perangkat"
+          ]
+        },
+        {
+          "num": "4",
+          "label": "[ PELUNCURAN ]",
+          "description": "Menyempurnakan setiap detail teknis untuk kecepatan, aksesibilitas, dan visibilitas sebelum rilis serta mendampingi pertumbuhannya.",
+          "deliverables": [
+            "Optimasi Lighthouse",
+            "Audit aksesibilitas",
+            "Technical SEO",
+            "Setup analytics",
+            "Dukungan pasca-rilis"
+          ]
+        }
+      ]
+    },
+    "about": {
+      "kicker": "TENTANG",
+      "headline": "DESIGN-MINDED. DEVELOPER-HEARTED.",
+      "cta": "Baca profil lengkap",
+      "servicesKicker": "KEAHLIAN",
+      "services": {
+        "frontend": {
+          "title": "Frontend & Motion",
+          "desc": "Antarmuka interaktif dengan React, TypeScript, GSAP, dan pengalaman WebGL yang mulus."
+        },
+        "backend": {
+          "title": "Backend & API",
+          "desc": "Arsitektur REST yang scalable dengan Node.js, Express, MongoDB, dan validasi yang rapi."
+        },
+        "creative": {
+          "title": "Creative Tech",
+          "desc": "Scene 3D real-time, shader, dan mini-game web interaktif dengan performa tinggi."
+        }
+      }
+    },
+    "creative": {
+      "title": "Creative Playground",
+      "enter": "MASUK",
+      "enterRoute": "Masuk",
+      "entering": "MEMBUKA",
+      "kind3d": "3D",
+      "kindGame": "GAME",
+      "fallbackCaption": "Game interaktif",
+      "fallback3dCaption": "Three.js"
+    }
+  },
+  "about": {
+    "kicker": "01 / TENTANG",
+    "title": "Tentang",
+    "subtitle": "Full-Stack Developer & Creative Technologist berbasis di Banjarmasin, Indonesia.",
+    "manifestoLine1": "Merancang kejelasan,",
+    "manifestoLine2": "gerak & sistem.",
+    "bioFallback": "Full-stack developer berbasis di Banjarmasin yang membangun perangkat lunak web dengan memadukan disiplin backend yang terstruktur dan animasi frontend yang ekspresif.",
+    "bioKicker": "BIOGRAFI",
+    "careerTimeline": "Perjalanan Karier",
+    "rolesRecorded": "{{count}} PERAN TERCATAT",
+    "loadingExperience": "MEMUAT PENGALAMAN...",
+    "experienceKicker": "PENGALAMAN KERJA",
+    "academicTitle": "Akademik & Organisasi",
+    "loadingEducation": "MEMUAT PENDIDIKAN...",
+    "educationKicker": "PENDIDIKAN & ORGANISASI",
+    "toolsTitle": "Tools & Runtime",
+    "toolsDesc": "Saya terus mengeksplorasi dan beradaptasi dengan perkembangan teknologi, memanfaatkan tools modern, framework, dan solusi berbasis AI untuk meningkatkan alur kerja, produktivitas, dan pengalaman digital yang lebih baik.",
+    "skillsKicker": "TECH STACK & TOOLS",
+    "setupKicker": "SETUP NGODING SAYA",
+    "downloadCv": "Buka CV",
+    "noCv": "CV belum tersedia",
+    "openForWork": "Terbuka untuk proyek",
+    "present": "Sekarang",
+    "emptyExperience": "BELUM ADA DATA PENGALAMAN",
+    "emptyEducation": "BELUM ADA DATA PENDIDIKAN"
+  },
+  "works": {
+    "kicker": "02 / KARYA",
+    "title": "Karya",
+    "allCategories": "Semua",
+    "viewDetails": "Lihat detail",
+    "livePreview": "Kunjungi situs",
+    "sourceCode": "Lihat kode",
+    "stack": "Tech Stack",
+    "year": "Tahun",
+    "category": "Kategori",
+    "role": "Peran",
+    "backToWorks": "Kembali ke Karya",
+    "loadingWorks": "Memuat karya",
+    "unableToLoad": "Gagal memuat karya",
+    "noWorks": "Belum ada proyek",
+    "dragHint": "Scroll atau geser",
+    "openDetailsFor": "Buka detail untuk {{title}}",
+    "projectAnnounce": "Proyek {{current}} dari {{total}}: {{title}}",
+    "music": {
+      "kicker": "SOUNDTRACK NGODING",
+      "title": "My Coding Setup",
+      "playlist": "Daftar Putar",
+      "nowPlaying": "Sedang Diputar",
+      "paused": "Dijeda",
+      "play": "Putar",
+      "pause": "Jeda",
+      "prev": "Lagu sebelumnya",
+      "next": "Lagu berikutnya",
+      "shuffle": "Acak",
+      "repeat": "Ulangi"
+    }
+  },
+  "contact": {
+    "kicker": "KONTAK & JADWAL",
+    "title": "Ngobrol yuk.",
+    "subtitle": "Jadwalkan meeting 30 menit atau hubungi langsung lewat email untuk arsitektur full-stack, aplikasi web, atau kolaborasi teknis.",
+    "directEmail": "EMAIL LANGSUNG",
+    "social": "SOSIAL",
+    "booking": {
+      "kicker": "01 / JADWALKAN CALL",
+      "title": "Meeting 30 Menit",
+      "optionalBadge": "Opsional",
+      "clearSlot": "Hapus slot",
+      "weekdays": ["SN", "SL", "RB", "KM", "JM", "SB", "MG"],
+      "prevMonth": "Bulan sebelumnya",
+      "nextMonth": "Bulan berikutnya",
+      "slotsHeading": "SLOT · {{date}} (WITA)",
+      "loadingSlots": "MEMUAT SLOT...",
+      "noSlots": "TIDAK ADA SLOT DI TANGGAL INI — COBA HARI KERJA LAIN",
+      "timezoneLabel": "ZONA WAKTU",
+      "localPrefix": "Lokal ({{tz}})",
+      "conflictMessage": "Slot baru saja diambil. Silakan pilih waktu lain.",
+      "refresh": "Muat ulang",
+      "nameLabel": "NAMA",
+      "namePlaceholder": "Nama kamu",
+      "emailLabel": "EMAIL",
+      "emailPlaceholder": "kamu@perusahaan.com",
+      "topicLabel": "TOPIK",
+      "topicPlaceholder": "Diskusi proyek atau kolaborasi",
+      "submit": "Konfirmasi jadwal",
+      "submitInquiry": "Kirim pesan",
+      "submitting": "Memproses...",
+      "selectSlotError": "Silakan pilih slot waktu 30 menit yang tersedia.",
+      "error": "Tidak bisa menyelesaikan pemesanan jadwal.",
+      "received": "JADWAL DITERIMA",
+      "inquiryReceived": "PESAN DITERIMA",
+      "pending": "✓ MENUNGGU",
+      "successTitle": "Terjadwal — cek email kamu untuk undangan kalender .ics.",
+      "inquirySuccessTitle": "Pesan diterima — Dwi akan membalas lewat email secepatnya.",
+      "yourTime": "WAKTU KAMU"
+    },
+    "validation": {
+      "nameRequired": "Nama minimal 2 karakter",
+      "emailInvalid": "Masukkan alamat email yang valid",
+      "topicRequired": "Tuliskan topik singkat terlebih dahulu"
+    }
+  },
+  "creative": {
+    "kicker": "04 / KREATIF",
+    "tab3d": "Galeri 3D",
+    "tabGame": "Game Interaktif",
+    "threeD": {
+      "kicker": "05 / LAB 3D",
+      "title": "Aset 3D ({{count}})",
+      "subtitle": "Eksperimen WebGL real-time dan aset GLB siap unduh yang dikelola dari CMS studio. Geser untuk memutar atau buka model untuk melihat lebih dekat.",
+      "filterAria": "Filter aset 3D berdasarkan kategori",
+      "errorTitle": "GAGAL MEMUAT ASET 3D",
+      "errorDesc": "Tidak dapat mengambil aset 3D dari server.",
+      "emptyTitle": "TIDAK ADA ASET DI KATEGORI INI",
+      "emptyDesc": "Belum ada model 3D yang cocok dengan filter ini.",
+      "controlsHint": "Geser untuk putar · Scroll untuk zoom"
+    },
+    "game": {
+      "kicker": "06 / LAB ARCADE",
+      "title": "Game Interaktif ({{count}})",
+      "subtitle": "Pengalaman game interaktif yang dibangun dengan simulasi canvas 2D berkecepatan tinggi dan state machine WebGL2 berakselerasi GPU.",
+      "filterAria": "Filter game berdasarkan genre",
+      "fullscreenReady": "Siap Layar Penuh",
+      "playNow": "Mainkan",
+      "fullscreen": "Layar Penuh",
+      "exitFullscreen": "Keluar Layar Penuh",
+      "backToGallery": "Kembali ke Galeri",
+      "downloading": "Mengunduh aset game...",
+      "loading": "Menyiapkan game...",
+      "score": "Skor"
+    }
+  },
+  "footer": {
+    "portfolio": "Portofolio",
+    "title": "Terima",
+    "titleAccent": "Kasih",
+    "tapeTop": "Senang Bisa",
+    "tapeBottom": "Terhubung dengan Kamu!",
+    "regards": "Salam Hangat,",
+    "signedPrefix": "Tertanda,",
+    "availabilityFallback": "Tersedia untuk proyek",
+    "noteFallback": "Punya proyek, lowongan, atau sekadar menyapa? Inbox saya selalu terbuka.",
+    "cta": "Jadwalkan Call"
+  },
+  "chatbot": {
+    "title": "DWI.AI",
+    "openAria": "Buka asisten AI",
+    "closeAria": "Tutup asisten AI",
+    "closeLabel": "Tutup chat AI",
+    "askHint": "Tanya saya!",
+    "welcome": "Halo! Tanya apa saja tentang M. Dwi Cahya Winantio — tech stack, proyek, pengalaman, atau jadwal (EN / ID).",
+    "placeholder": "Tanya tentang proyek, stack, atau jadwal Dwi...",
+    "inputLabel": "Ajukan pertanyaan ke DWI.AI",
+    "send": "Kirim pesan",
+    "stop": "Hentikan",
+    "emoji": "Sisipkan emoji",
+    "latest": "Terbaru",
+    "scrollLatestAria": "Gulir ke pesan terbaru",
+    "enterSend": "Enter",
+    "sendVerb": "kirim",
+    "shiftEnter": "Shift+Enter",
+    "newlineVerb": "baris baru",
+    "bookCall": "Jadwalkan Call",
+    "typing": "Asisten sedang mengetik",
+    "stoppedNote": "Respon dihentikan.",
+    "errorFallback": "Maaf, saya belum bisa merespons sekarang. Silakan coba lagi atau hubungi lewat /contact.",
+    "privacyNote": "Percakapan dicatat secara anonim."
+  },
+  "errors": {
+    "notFoundLabel": "TIDAK DITEMUKAN",
+    "notFoundTitle": "Halaman tidak ditemukan",
+    "notFoundDesc": "Rute yang kamu tuju tidak tersedia.",
+    "returnHome": "Kembali ke beranda"
+  }
+}

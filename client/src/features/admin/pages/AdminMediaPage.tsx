@@ -21,6 +21,7 @@ export function AdminMediaPage() {
       queryClient.invalidateQueries({ queryKey: ['admin', 'media'] });
       queryClient.invalidateQueries({ queryKey: ['admin', 'projects'] });
       queryClient.invalidateQueries({ queryKey: ['public', 'projects'] });
+      queryClient.invalidateQueries({ queryKey: ['public', 'works'] });
       setDeleteTarget(null);
       toast.success('Media deleted');
     },
@@ -47,8 +48,7 @@ export function AdminMediaPage() {
 
   return (
     <div className="flex flex-col gap-gutter-md">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="type-headline-lg text-ink">Media Library</h1>
+      <header className="flex flex-wrap items-center justify-end gap-4">
         <label className="cursor-pointer inline-flex items-center px-5 py-2.5 rounded-full bg-ink text-bg border border-ink hover:bg-surface hover:text-ink text-sm font-medium transition-colors">
           <span>{uploading ? 'Uploading...' : '+ Upload image'}</span>
           <input type="file" accept="image/*" onChange={handleUpload} className="sr-only" />
