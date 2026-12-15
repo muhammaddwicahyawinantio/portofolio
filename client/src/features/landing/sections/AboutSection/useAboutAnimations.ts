@@ -105,28 +105,45 @@ export function useAboutAnimations({
             }
           }
 
-          // Measure title at resting top-left position, then offset to center/lower-center for intro
-          gsap.set(title, { clearProps: 'transform' });
-          const secRect = section.getBoundingClientRect();
-          const titleRect = title.getBoundingClientRect();
-          const isMobile = secRect.width < 640;
-          const smallFontScale = Math.max(
-            isMobile ? 0.26 : 0.16,
-            Math.min(
-              isMobile ? 0.42 : 0.28,
-              (isMobile ? 28 : 22) / Math.max(1, titleRect.height * 0.72)
-            )
-          );
+          const measureTitle = () => {
+            gsap.set(title, { clearProps: 'transform' });
+            const secRect = section.getBoundingClientRect();
+            const titleRect = title.getBoundingClientRect();
+            const isMobile = secRect.width < 640;
+            const introScale = Math.min(1, (secRect.width * 0.9) / Math.max(1, titleRect.width));
+            const smallFontScale = Math.max(
+              isMobile ? 0.26 : 0.16,
+              Math.min(
+                isMobile ? 0.42 : 0.28,
+                (isMobile ? 28 : 22) / Math.max(1, titleRect.height * 0.72)
+              )
+            );
+            const introX =
+              (secRect.width - titleRect.width * introScale) / 2 - (titleRect.left - secRect.left);
+            const introY =
+              secRect.height * 0.54 - (titleRect.top - secRect.top + (titleRect.height * introScale) / 2);
+            return { introX, introY, introScale, smallFontScale };
+          };
 
-          const introX = Math.max(0, (secRect.width - titleRect.width) / 2 - (titleRect.left - secRect.left));
-          const introY = secRect.height * 0.54 - (titleRect.top - secRect.top + titleRect.height / 2);
+          let metrics = measureTitle();
 
           const morphTl = gsap.timeline({ paused: true });
           morphTl
             .fromTo(
               title,
-              { x: introX, y: introY, scale: 1, transformOrigin: 'left top' },
-              { x: 0, y: 0, scale: smallFontScale, ease: EASINGS.heavyInOut, duration: 0.45 },
+              {
+                x: () => metrics.introX,
+                y: () => metrics.introY,
+                scale: () => metrics.introScale,
+                transformOrigin: 'left top',
+              },
+              {
+                x: 0,
+                y: 0,
+                scale: () => metrics.smallFontScale,
+                ease: EASINGS.heavyInOut,
+                duration: 0.45,
+              },
               0.55
             )
             .fromTo(
@@ -158,6 +175,9 @@ export function useAboutAnimations({
             anticipatePin: 1,
             refreshPriority: 20,
             invalidateOnRefresh: true,
+            onRefreshInit: () => {
+              metrics = measureTitle();
+            },
             onEnter: () => setChromeVisible(false),
             onEnterBack: () => setChromeVisible(false),
             onLeave: () => setChromeVisible(true),

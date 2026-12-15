@@ -92,27 +92,32 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
           }
 
           if (isMotionOk) {
-            gsap.set(title, { clearProps: 'transform' });
-            const secRect = section.getBoundingClientRect();
-            const titleRect = title.getBoundingClientRect();
-            const isMobile = secRect.width < 768;
-            const targetScale = Math.max(
-              1.15,
-              Math.min(
-                isMobile ? 1.5 : 2.15,
-                (secRect.width * 0.84) / Math.max(1, titleRect.width)
-              )
-            );
-            const dx =
-              secRect.left + secRect.width / 2 - (titleRect.left + titleRect.width / 2);
-            const dy =
-              secRect.top + secRect.height * 0.5 - (titleRect.top + titleRect.height / 2);
+            const measureTitle = () => {
+              gsap.set(title, { clearProps: 'transform' });
+              const secRect = section.getBoundingClientRect();
+              const titleRect = title.getBoundingClientRect();
+              const isMobile = secRect.width < 768;
+              const targetScale = Math.max(
+                1.05,
+                Math.min(
+                  isMobile ? 1.45 : 2.15,
+                  (secRect.width * 0.84) / Math.max(1, titleRect.width)
+                )
+              );
+              const dx =
+                secRect.left + secRect.width / 2 - (titleRect.left + titleRect.width / 2);
+              const dy =
+                secRect.top + secRect.height * 0.5 - (titleRect.top + titleRect.height / 2);
+              return { dx, dy, targetScale };
+            };
+
+            let metrics = measureTitle();
 
             const metaTargets = [eyebrow, controls].filter(Boolean);
             gsap.set(title, {
-              x: dx,
-              y: dy,
-              scale: targetScale,
+              x: metrics.dx,
+              y: metrics.dy,
+              scale: metrics.targetScale,
               transformOrigin: 'center center',
             });
             if (metaTargets.length > 0) {
@@ -139,6 +144,9 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
                 anticipatePin: 1,
                 refreshPriority: 30,
                 invalidateOnRefresh: true,
+                onRefreshInit: () => {
+                  metrics = measureTitle();
+                },
                 onUpdate: (self) => {
                   if (count > 1) {
                     const slideProgress = Math.min(

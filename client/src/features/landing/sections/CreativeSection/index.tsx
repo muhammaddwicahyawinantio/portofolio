@@ -195,21 +195,26 @@ export function CreativeSection() {
       const mm = gsap.matchMedia();
 
       mm.add(MEDIA_QUERIES.motionOk, () => {
-        if (parallax) gsap.set(parallax, { clearProps: 'transform' });
-        gsap.set(title, { clearProps: 'transform' });
-        const secRect = section.getBoundingClientRect();
-        const titleRect = title.getBoundingClientRect();
-        const startScale = Math.max(
-          1.12,
-          Math.min(
-            secRect.width < 720 ? 1.35 : 1.55,
-            (secRect.width * 0.86) / Math.max(1, titleRect.width)
-          )
-        );
-        const dx =
-          secRect.left + secRect.width / 2 - (titleRect.left + titleRect.width / 2);
-        const dy =
-          secRect.top + secRect.height * 0.42 - (titleRect.top + titleRect.height / 2);
+        const measureTitle = () => {
+          if (parallax) gsap.set(parallax, { clearProps: 'transform' });
+          gsap.set(title, { clearProps: 'transform' });
+          const secRect = section.getBoundingClientRect();
+          const titleRect = title.getBoundingClientRect();
+          const startScale = Math.max(
+            1.05,
+            Math.min(
+              secRect.width < 720 ? 1.35 : 1.55,
+              (secRect.width * 0.86) / Math.max(1, titleRect.width)
+            )
+          );
+          const dx =
+            secRect.left + secRect.width / 2 - (titleRect.left + titleRect.width / 2);
+          const dy =
+            secRect.top + secRect.height * 0.42 - (titleRect.top + titleRect.height / 2);
+          return { dx, dy, startScale };
+        };
+
+        const { dx, dy, startScale } = measureTitle();
 
         if (parallax) {
           gsap.fromTo(
