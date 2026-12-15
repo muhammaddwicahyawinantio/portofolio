@@ -33,7 +33,7 @@ export function MobileHomeButton() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-40 sm:hidden pointer-events-none">
+      <div className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-1/2 -translate-x-1/2 z-40 sm:hidden pointer-events-none">
         <AnimatePresence>
           {visible && (
             <motion.div

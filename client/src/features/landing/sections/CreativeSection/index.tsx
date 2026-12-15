@@ -19,10 +19,10 @@ const CX_CSS = `
   .cx-h{margin:0;font-size:clamp(30px,3.2vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;text-align:right;white-space:nowrap;will-change:transform}
   .cx-stage{position:relative;width:100%;height:clamp(420px,62svh,580px);margin-top:clamp(48px,6vh,72px);outline:none;user-select:none;container-type:size}
   @media (max-width:719px){
-    .cx{height:auto;min-height:460px;padding:68px 0 40px}
-    .cx-head{top:24px}
-    .cx-h{font-size:clamp(26px,6.8vw,34px)}
-    .cx-stage{height:clamp(280px,42svh,350px);margin-top:24px}
+    .cx{height:auto;min-height:480px;padding:88px 0 44px}
+    .cx-head{position:relative;top:auto;padding:0 20px;margin-bottom:14px;justify-content:center}
+    .cx-h{font-size:clamp(22px,6vw,30px);text-align:center}
+    .cx-stage{height:clamp(280px,42svh,350px);margin-top:8px}
     .cx-t{font-size:clamp(22px,6vw,28px)}
   }
   .cx-stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}

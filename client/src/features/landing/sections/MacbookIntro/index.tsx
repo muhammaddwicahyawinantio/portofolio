@@ -235,7 +235,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
     >
       <div
         ref={stageRef}
-        className="sticky top-0 h-[100svh] w-full overflow-hidden bg-[#0D0D0D] pointer-events-auto"
+        className="sticky top-0 h-[100dvh] md:h-[100svh] w-full overflow-hidden bg-[#0D0D0D] pointer-events-auto"
       >
         <HorizonGrid
           containerRef={horizonRef}

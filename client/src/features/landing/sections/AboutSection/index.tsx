@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useChromeVisibility } from '../../../../app/chromeContext.js';
 import { useReducedMotion } from '../../../../lib/reducedMotion.js';
@@ -87,6 +87,46 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
   const reducedMotion = useReducedMotion();
   const { setChromeVisible } = useChromeVisibility();
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || reducedMotion) return undefined;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('muted', '');
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+
+    const tryPlay = () => {
+      if (video.paused && typeof video.play === 'function') {
+        const playPromise = video.play() as Promise<void> | undefined;
+        if (playPromise && typeof playPromise.catch === 'function') {
+          void playPromise.catch(() => {});
+        }
+      }
+    };
+
+    tryPlay();
+    video.addEventListener('loadeddata', tryPlay);
+
+    let observer: IntersectionObserver | undefined;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry?.isIntersecting) tryPlay();
+        },
+        { threshold: 0.1 }
+      );
+      observer.observe(video);
+    }
+
+    return () => {
+      video.removeEventListener('loadeddata', tryPlay);
+      observer?.disconnect();
+    };
+  }, [reducedMotion]);
+
   const handleStageChange = useCallback((stage: number) => {
     setActiveStage(stage);
   }, []);
@@ -126,6 +166,8 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
         muted
         loop
         playsInline
+        preload="auto"
+        disablePictureInPicture
         aria-hidden="true"
         className="absolute inset-0 w-full h-full object-cover scale-[1.36] will-change-transform"
       />

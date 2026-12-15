@@ -2,7 +2,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { ArrowDown, ArrowUp, ArrowUpRight, BookOpen, Smile, Square, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpRight, Smile, Square, X } from 'lucide-react';
 import { cn } from '../../lib/utils.js';
 import { normalizeLang } from '../../lib/i18n.js';
 import { streamChatMessage, type ChatKnowledgeSource } from './chatApi.js';
@@ -53,6 +53,7 @@ export function ChatWidget() {
   const stickToBottomRef = useRef(true);
   const [showScrollDown, setShowScrollDown] = useState(false);
   const [showAskHint, setShowAskHint] = useState(false);
+  const [mobileViewportStyle, setMobileViewportStyle] = useState<{ top: number; height: number } | null>(null);
   const uid = useId();
 
   const scrollToBottom = (behavior: ScrollBehavior = 'smooth') => {
@@ -93,6 +94,27 @@ export function ChatWidget() {
     if (!open) return undefined;
     textareaRef.current?.focus();
 
+    const updateMobileViewport = () => {
+      if (typeof window === 'undefined' || window.innerWidth >= 640) {
+        setMobileViewportStyle(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      if (!vv) {
+        setMobileViewportStyle(null);
+        return;
+      }
+      const top = Math.max(8, Math.round(vv.offsetTop + 8));
+      const height = Math.max(260, Math.min(560, Math.round(vv.height - 16)));
+      setMobileViewportStyle({ top, height });
+    };
+
+    const rafId = window.requestAnimationFrame(updateMobileViewport);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', updateMobileViewport);
+    vv?.addEventListener('scroll', updateMobileViewport);
+    window.addEventListener('resize', updateMobileViewport);
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (emojiOpen) {
@@ -103,7 +125,13 @@ export function ChatWidget() {
       }
     };
     document.addEventListener('keydown', onKeyDown);
-    return () => document.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      document.removeEventListener('keydown', onKeyDown);
+      vv?.removeEventListener('resize', updateMobileViewport);
+      vv?.removeEventListener('scroll', updateMobileViewport);
+      window.removeEventListener('resize', updateMobileViewport);
+    };
   }, [open, emojiOpen]);
 
   useEffect(() => {
@@ -270,7 +298,12 @@ export function ChatWidget() {
           initial={{ opacity: 0, y: 12, scale: 0.97 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed bottom-20 inset-x-3 sm:inset-x-auto sm:bottom-28 sm:right-6 z-50 w-auto sm:w-[390px] h-[min(76dvh,560px)] rounded-3xl border border-line bg-surface p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)] flex flex-col"
+          style={
+            mobileViewportStyle
+              ? { top: `${mobileViewportStyle.top}px`, bottom: 'auto', height: `${mobileViewportStyle.height}px` }
+              : undefined
+          }
+          className="fixed bottom-20 inset-x-3 sm:inset-x-auto sm:top-auto sm:bottom-28 sm:right-6 z-50 w-auto sm:w-[390px] h-[min(76dvh,560px)] rounded-3xl border border-line bg-surface p-3.5 sm:p-4 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_12px_32px_-12px_rgba(0,0,0,0.12)] flex flex-col"
         >
             {/* Header */}
             <header className="flex items-center justify-between px-1 pb-2 border-b border-line">
@@ -381,31 +414,6 @@ export function ChatWidget() {
                             </div>
                           );
                         })()}
-                      {msg.role === 'assistant' &&
-                        msg.id !== 'welcome' &&
-                        msg.content.length > 0 &&
-                        !msg.stopped &&
-                        msg.usedKnowledge &&
-                        msg.sources &&
-                        msg.sources.length > 0 && (
-                          <div
-                            data-testid="knowledge-badge"
-                            className="mt-1 flex max-w-[85%] flex-wrap items-center gap-1"
-                          >
-                            <span
-                              title={msg.sources.map((s) => s.title).join(', ')}
-                              className="inline-flex max-w-full items-center gap-1 rounded-full border border-line bg-bg px-2 py-0.5 type-mono-sm text-[10px] text-ink"
-                            >
-                              <BookOpen className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
-                              <span className="truncate max-w-[220px]">
-                                {msg.sources
-                                  .slice(0, 3)
-                                  .map((s) => s.title)
-                                  .join(' · ')}
-                              </span>
-                            </span>
-                          </div>
-                        )}
                     </motion.div>
                   );
                 })}

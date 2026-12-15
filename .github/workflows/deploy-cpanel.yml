@@ -1,0 +1,75 @@
+name: Build & Deploy to DomaiNesia Nimbus Go (cPanel)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build client & server for production
+        env:
+          VITE_API_URL: ""
+          VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-NX883WR35D' }}
+        run: npm run build
+
+      - name: Prepare backend deploy bundle
+        run: |
+          mkdir -p deploy-server
+          cp -r server/dist deploy-server/dist
+          cp server/package.json deploy-server/package.json
+          if [ -d server/private ]; then cp -r server/private deploy-server/private; fi
+
+      - name: Deploy Frontend (client/dist -> public_html)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./client/dist/
+          server-dir: ${{ vars.CPANEL_CLIENT_DIR || '/public_html/' }}
+          state-name: .ftp-deploy-sync-client.json
+          exclude: |
+            **/.git*
+            **/cgi-bin/**
+            **/uploads/**
+
+      - name: Deploy Backend (deploy-server -> cPanel Node.js App dir)
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./deploy-server/
+          server-dir: ${{ vars.CPANEL_SERVER_DIR || '/dwiscript-api/' }}
+          state-name: .ftp-deploy-sync-server.json
+          exclude: |
+            **/.git*
+            **/.env*
+            **/node_modules/**
+            **/uploads/**

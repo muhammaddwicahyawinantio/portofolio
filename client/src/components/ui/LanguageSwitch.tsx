@@ -28,9 +28,9 @@ export function LanguageSwitch({
     'inline-flex items-center rounded-full border border-line bg-bg/90 p-0.5 select-none',
     variant === 'inline' && 'hidden sm:inline-flex ml-1',
     variant === 'floating' &&
-      'fixed bottom-5 left-4 z-40 sm:hidden bg-surface/95 shadow-[0_8px_24px_rgba(10,10,10,0.12)]',
+      'fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] left-4 z-40 sm:hidden bg-surface/95 shadow-[0_8px_24px_rgba(10,10,10,0.12)]',
     variant === 'hero-mini' &&
-      'fixed top-4 right-4 z-40 bg-surface/90 shadow-[0_6px_18px_rgba(10,10,10,0.1)]',
+      'fixed top-[calc(1rem+env(safe-area-inset-top,0px))] right-4 z-40 bg-surface/90 shadow-[0_6px_18px_rgba(10,10,10,0.1)]',
     className
   );
 

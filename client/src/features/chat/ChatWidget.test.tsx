@@ -56,8 +56,7 @@ describe('ChatWidget', () => {
       await screen.findByText(/Dwi works with React, Node\.js, and Laravel\./i)
     ).toBeInTheDocument();
 
-    const badge = await screen.findByTestId('knowledge-badge');
-    expect(badge).toHaveTextContent(/Core Tech Stack & Architecture/i);
+    expect(screen.queryByTestId('knowledge-badge')).not.toBeInTheDocument();
 
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();

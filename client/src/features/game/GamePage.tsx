@@ -85,7 +85,9 @@ export default function GamePage() {
   return (
     <div className="relative overflow-hidden bg-bg text-ink min-h-screen">
       <SilkBackground />
-      <section className="relative z-10 px-page-margin-mobile lg:px-page-margin pt-gutter-xl pb-gutter-xl">
+      <section
+        className={`relative ${activeGame ? '' : 'z-10'} px-page-margin-mobile lg:px-page-margin pt-gutter-xl pb-gutter-xl`}
+      >
         <div className="flex flex-col gap-gutter-lg">
           <header className="flex flex-col gap-gutter-xs">
             <span className="type-mono-sm uppercase text-gray-700">{t('creative.game.kicker')}</span>

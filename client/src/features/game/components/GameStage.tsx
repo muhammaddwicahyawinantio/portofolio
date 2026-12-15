@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2, RotateCcw, X } from 'lucide-react';
+import { useChromeVisibility } from '../../../app/chromeContext.js';
+import { setSmoothScrollPaused } from '../../../lib/useLenis.js';
 import type { GameDefinition } from '../types.js';
 
 const SniperScope = lazy(() => import('../../../components/ui/sniper-scope.jsx'));
@@ -30,8 +32,29 @@ export function GameStage({ game, onExit }: GameStageProps) {
   const [runKey, setRunKey] = useState(0);
   const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
   const [isCssFullscreen, setIsCssFullscreen] = useState(false);
+  const { setChromeVisible } = useChromeVisibility();
 
   const isFullscreen = isNativeFullscreen || isCssFullscreen;
+
+  useEffect(() => {
+    setChromeVisible(!isFullscreen);
+    setSmoothScrollPaused(isFullscreen);
+    if (isCssFullscreen && typeof document !== 'undefined') {
+      const prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = 'hidden';
+      return () => {
+        document.body.style.overflow = prevOverflow;
+      };
+    }
+    return undefined;
+  }, [isFullscreen, isCssFullscreen, setChromeVisible]);
+
+  useEffect(() => {
+    return () => {
+      setChromeVisible(true);
+      setSmoothScrollPaused(false);
+    };
+  }, [setChromeVisible]);
 
   useEffect(() => {
     const syncFullscreen = () => {
@@ -118,7 +141,7 @@ export function GameStage({ game, onExit }: GameStageProps) {
       data-fullscreen={isFullscreen ? 'true' : 'false'}
       className={
         isCssFullscreen
-          ? 'fixed inset-0 z-[100] w-screen h-dvh bg-[#0A0A0A] flex flex-col overflow-hidden'
+          ? 'fixed inset-0 z-[9999] w-screen h-[100dvh] bg-[#0A0A0A] flex flex-col overflow-hidden'
           : 'w-full rounded-[14px] border border-ink bg-surface overflow-hidden flex flex-col'
       }
     >
@@ -165,7 +188,7 @@ export function GameStage({ game, onExit }: GameStageProps) {
           </div>
         </div>
       ) : (
-        <div className="absolute top-3 right-3 z-30 flex items-center gap-2 pointer-events-auto">
+        <div className="absolute top-[max(12px,env(safe-area-inset-top))] right-3 z-30 flex items-center gap-2 pointer-events-auto">
           <button
             type="button"
             onClick={toggleFullscreen}
