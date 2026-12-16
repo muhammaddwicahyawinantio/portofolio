@@ -7,6 +7,7 @@ import { gsap, requestScrollTriggerRefresh, ScrollTrigger, useGSAP } from '../..
 import { getLenisInstance, setSmoothScrollPaused } from '../../../../lib/useLenis.js';
 import { EASINGS, MEDIA_QUERIES } from '../../../../constants/motion.js';
 import { useCreativeItems } from '../../api.js';
+import { resolveApiUrl } from '../../../../lib/absolutize.js';
 import { DEFAULT_CREATIVE_ITEMS, type CreativeItemData } from './creativeItems.js';
 import { ExposureCarousel, type ExposureCursorState } from './ExposureCarousel.jsx';
 import { SilkBackground } from '../../../../components/ui/SilkBackground.jsx';
@@ -60,9 +61,9 @@ export function CreativeSection() {
     if (apiItems.length === 0) return DEFAULT_CREATIVE_ITEMS;
 
     const fallbackThumbBySlug: Record<string, string> = {
-      'sniper-scope': '/game-thumbs/thumbnail-snipergame.png',
-      'studio-run': '/game-thumbs/thumbnail-studio-run.png',
-      'the-brave-knight': '/game-thumbs/thumbnail-the-brave-knight.png',
+      'sniper-scope': '/rive-game/thumbnail-snipergame.png',
+      'studio-run': '/rive-game/thumbnail-studio-run.png',
+      'the-brave-knight': '/rive-game/thumbnail-the-brave-knight.png',
     };
 
     return apiItems.map((it) => ({
@@ -77,7 +78,7 @@ export function CreativeSection() {
           : it.routePath === '/creative/game'
             ? '/game'
             : it.routePath || (it.kind === '3d' ? '/3d' : '/game'),
-      src: it.thumbnailUrl || it.coverMediaId?.url || fallbackThumbBySlug[it.slug] || '',
+      src: resolveApiUrl(it.thumbnailUrl || it.coverMediaId?.url || fallbackThumbBySlug[it.slug] || ''),
     }));
   }, [creativeQuery.data, i18n.language, t]);
 
@@ -214,12 +215,12 @@ export function CreativeSection() {
           return { dx, dy, startScale };
         };
 
-        const { dx, dy, startScale } = measureTitle();
+        let metrics = measureTitle();
 
         if (parallax) {
           gsap.fromTo(
             parallax,
-            { y: -72 },
+            { y: -48 },
             {
               y: 0,
               ease: 'none',
@@ -235,49 +236,49 @@ export function CreativeSection() {
           );
         }
 
-        gsap.set(title, { x: dx, y: dy, scale: startScale, transformOrigin: 'center center' });
-        if (stage) gsap.set(stage, { opacity: 0, y: 28 });
+        if (stage) gsap.set(stage, { opacity: 0, y: 24 });
 
-        const playTl = gsap.timeline({ paused: true });
-        playTl
-          .to(
-            title,
-            { x: 0, y: 0, scale: 1, ease: EASINGS.heavyInOut, duration: 0.8 },
-            0
-          )
-          .call(
-            () => {
-              pendingEntryRef.current = true;
-              controlsRef.current.startEntry();
+        const titleTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 80%',
+            end: 'top 15%',
+            scrub: 0.45,
+            refreshPriority: 10,
+            invalidateOnRefresh: true,
+            onRefreshInit: () => {
+              const saved = titleTl.progress();
+              metrics = measureTitle();
+              titleTl.invalidate();
+              titleTl.progress(saved);
             },
-            [],
-            0.2
-          );
+          },
+        });
 
-        if (stage) {
-          playTl.to(
-            stage,
-            { opacity: 1, y: 0, ease: EASINGS.heavyOut, duration: 0.6 },
-            0.2
-          );
-        }
-
-        const isTouchOrMobile =
-          typeof window !== 'undefined' &&
-          (window.innerWidth < 768 ||
-            (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
+        titleTl.fromTo(
+          title,
+          {
+            x: () => metrics.dx,
+            y: () => metrics.dy,
+            scale: () => metrics.startScale,
+            transformOrigin: 'center center',
+          },
+          { x: 0, y: 0, scale: 1, ease: EASINGS.heavyInOut, duration: 1 },
+          0
+        );
 
         ScrollTrigger.create({
           trigger: section,
-          start: isTouchOrMobile ? 'top 78%' : 'top 65%',
+          start: 'top 55%',
           once: true,
           refreshPriority: 10,
           invalidateOnRefresh: true,
           onEnter: () => {
-            if (!isTouchOrMobile) {
-              lockScrollUntilSpread(section);
+            pendingEntryRef.current = true;
+            controlsRef.current.startEntry();
+            if (stage) {
+              gsap.to(stage, { opacity: 1, y: 0, ease: EASINGS.heavyOut, duration: 0.55 });
             }
-            playTl.play();
           },
         });
       });

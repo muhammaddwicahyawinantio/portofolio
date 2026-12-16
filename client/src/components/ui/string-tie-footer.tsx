@@ -200,10 +200,10 @@ const CSS =
   EASE +
   '}' +
   '.stt-link:hover svg{opacity:1;transform:none}' +
-  '.stt-social-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}' +
-  '.stt-social-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:999px;border:1px solid rgba(250,250,250,.28);color:var(--stt-body-ink);transition:background-color .2s,color .2s,border-color .2s,transform .2s}' +
+  '.stt-social-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px}' +
+  '.stt-social-btn{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:999px;border:1px solid rgba(250,250,250,.28);color:var(--stt-body-ink);transition:background-color .2s,color .2s,border-color .2s,transform .2s}' +
   '.stt-social-btn:hover{background:var(--stt-body-ink);color:var(--stt-ink);border-color:var(--stt-body-ink);transform:translateY(-2px)}' +
-  '.stt-social-btn svg{width:16px;height:16px;display:block}' +
+  '.stt-social-btn svg{width:22px;height:22px;display:block}' +
   '.stt-regards{display:flex;flex-direction:column;align-items:center;padding-right:clamp(0px,2cqw,40px);opacity:0;transform:translateY(14px);transition:opacity .9s .65s,transform .9s .65s ' +
   EASE +
   '}' +
@@ -249,9 +249,12 @@ const CSS =
   '.stt-cord.is-drag .stt-hit{cursor:grabbing}' +
   '@container (max-width: 640px){' +
   '.stt-frame{--r:36px;min-height:auto}' +
-  '.stt.is-open .stt-body{margin-top:clamp(84px,22cqw,108px)}' +
-  '.stt-letter{height:auto;min-height:calc(var(--r) * 2.46 - var(--r) * .14 + var(--tuck));max-height:calc(var(--r) * 2.46 + clamp(84px,22cqw,108px) + var(--tuck) - 8px);padding:12px 16px calc(var(--tuck) + 8px);gap:6px}' +
+  '.stt.is-open .stt-body{margin-top:clamp(56px,15cqw,74px)}' +
+  '.stt-letter{height:auto;min-height:auto;max-height:none;padding:12px 16px calc(var(--tuck) + 4px);gap:5px}' +
   '.stt-content{grid-template-columns:1fr;align-items:start;gap:18px;padding:10px 16px 84px}' +
+  '.stt-social-row{gap:10px}' +
+  '.stt-social-btn{width:38px;height:38px}' +
+  '.stt-social-btn svg{width:18px;height:18px}' +
   '.stt-regards{align-items:flex-start;padding-right:0}' +
   '.stt-regards-t{margin-right:0}' +
   '.stt-note-t{font-size:13px;line-height:1.35;padding-right:0}' +

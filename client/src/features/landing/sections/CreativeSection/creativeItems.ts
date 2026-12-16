@@ -16,7 +16,7 @@ export const DEFAULT_CREATIVE_ITEMS: CreativeItemData[] = [
     kind: 'GAME',
     caption: 'Interactive rifle scope',
     href: '/game?play=sniper-scope',
-    src: '/game-thumbs/thumbnail-snipergame.png',
+    src: '/rive-game/thumbnail-snipergame.png',
   },
   { title: 'Orbit Field', kind: '3D', caption: 'WebGL scene', href: '/3d', src: '' },
   {
@@ -24,7 +24,7 @@ export const DEFAULT_CREATIVE_ITEMS: CreativeItemData[] = [
     kind: 'GAME',
     caption: 'WebGL2 runner game',
     href: '/game?play=studio-run',
-    src: '/game-thumbs/thumbnail-studio-run.png',
+    src: '/rive-game/thumbnail-studio-run.png',
   },
   { title: 'Glass Cube', kind: '3D', caption: 'Three.js', href: '/3d', src: '' },
   {
@@ -32,7 +32,7 @@ export const DEFAULT_CREATIVE_ITEMS: CreativeItemData[] = [
     kind: 'GAME',
     caption: 'WebGL2 boss-fight game',
     href: '/game?play=the-brave-knight',
-    src: '/game-thumbs/thumbnail-the-brave-knight.png',
+    src: '/rive-game/thumbnail-the-brave-knight.png',
   },
   { title: 'Light Study', kind: '3D', caption: 'Three.js', href: '/3d', src: '' },
 ];

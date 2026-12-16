@@ -110,7 +110,10 @@ export function useAboutAnimations({
             const secRect = section.getBoundingClientRect();
             const titleRect = title.getBoundingClientRect();
             const isMobile = secRect.width < 640;
-            const introScale = Math.min(1, (secRect.width * 0.9) / Math.max(1, titleRect.width));
+            const introScale = Math.min(
+              isMobile ? 1.45 : 1.05,
+              (secRect.width * 0.88) / Math.max(1, titleRect.width)
+            );
             const smallFontScale = Math.max(
               isMobile ? 0.26 : 0.16,
               Math.min(
@@ -175,7 +178,10 @@ export function useAboutAnimations({
             refreshPriority: 20,
             invalidateOnRefresh: true,
             onRefreshInit: () => {
+              const saved = morphTl.progress();
               metrics = measureTitle();
+              morphTl.invalidate();
+              morphTl.progress(saved);
             },
             onEnter: () => setChromeVisible(false),
             onEnterBack: () => setChromeVisible(false),
