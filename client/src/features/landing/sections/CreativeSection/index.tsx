@@ -7,6 +7,8 @@ import { gsap, requestScrollTriggerRefresh, ScrollTrigger, useGSAP } from '../..
 import { getLenisInstance, setSmoothScrollPaused } from '../../../../lib/useLenis.js';
 import { EASINGS, MEDIA_QUERIES } from '../../../../constants/motion.js';
 import { useCreativeItems } from '../../api.js';
+import { usePublicAssets3D } from '../../../three-d/api.js';
+import { categoryToSlug } from '../../../three-d/config/categories.js';
 import { resolveApiUrl } from '../../../../lib/absolutize.js';
 import { DEFAULT_CREATIVE_ITEMS, type CreativeItemData } from './creativeItems.js';
 import { ExposureCarousel, type ExposureCursorState } from './ExposureCarousel.jsx';
@@ -54,11 +56,12 @@ export function CreativeSection() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
   const creativeQuery = useCreativeItems();
+  const assets3DQuery = usePublicAssets3D();
 
   const items = useMemo<CreativeItemData[]>(() => {
     const legacySlugs = new Set(['pixel-runner', 'block-stacker', 'dodge', 'vector-dodge']);
     const apiItems = (creativeQuery.data ?? []).filter((it) => !legacySlugs.has(it.slug));
-    if (apiItems.length === 0) return DEFAULT_CREATIVE_ITEMS;
+    const assets3D = assets3DQuery.data ?? [];
 
     const fallbackThumbBySlug: Record<string, string> = {
       'sniper-scope': '/rive-game/thumbnail-snipergame.png',
@@ -66,21 +69,48 @@ export function CreativeSection() {
       'the-brave-knight': '/rive-game/thumbnail-the-brave-knight.png',
     };
 
-    return apiItems.map((it) => ({
-      title: getLocalized(it.title, i18n.language),
-      kind: it.kind === '3d' ? '3D' : 'GAME',
+    const mappedCreative: CreativeItemData[] =
+      apiItems.length > 0
+        ? apiItems.map((it) => ({
+            title: getLocalized(it.title, i18n.language),
+            kind: it.kind === '3d' ? '3D' : 'GAME',
+            caption:
+              getLocalized(it.summary, i18n.language) ||
+              (it.kind === '3d' ? t('home.creative.fallback3dCaption') : t('home.creative.fallbackCaption')),
+            href:
+              it.routePath === '/creative/3d'
+                ? '/3d'
+                : it.routePath === '/creative/game'
+                  ? '/game'
+                  : it.routePath || (it.kind === '3d' ? '/3d' : '/game'),
+            src: resolveApiUrl(it.thumbnailUrl || it.coverMediaId?.url || fallbackThumbBySlug[it.slug] || ''),
+          }))
+        : DEFAULT_CREATIVE_ITEMS;
+
+    if (assets3D.length === 0) {
+      return mappedCreative;
+    }
+
+    const gameItems = mappedCreative.filter((it) => it.kind === 'GAME');
+    const threeDItems: CreativeItemData[] = assets3D.map((asset) => ({
+      title: getLocalized(asset.title, i18n.language),
+      kind: '3D',
       caption:
-        getLocalized(it.summary, i18n.language) ||
-        (it.kind === '3d' ? t('home.creative.fallback3dCaption') : t('home.creative.fallbackCaption')),
-      href:
-        it.routePath === '/creative/3d'
-          ? '/3d'
-          : it.routePath === '/creative/game'
-            ? '/game'
-            : it.routePath || (it.kind === '3d' ? '/3d' : '/game'),
-      src: resolveApiUrl(it.thumbnailUrl || it.coverMediaId?.url || fallbackThumbBySlug[it.slug] || ''),
+        getLocalized(asset.description, i18n.language) ||
+        getLocalized(asset.category, i18n.language) ||
+        t('home.creative.fallback3dCaption'),
+      href: `/3d?tab=${categoryToSlug(getLocalized(asset.category, 'en') || 'Props')}`,
+      src: resolveApiUrl(asset.posterUrl || ''),
     }));
-  }, [creativeQuery.data, i18n.language, t]);
+
+    const interleaved: CreativeItemData[] = [];
+    const maxLen = Math.max(gameItems.length, threeDItems.length);
+    for (let i = 0; i < maxLen; i++) {
+      if (gameItems[i]) interleaved.push(gameItems[i]);
+      if (threeDItems[i]) interleaved.push(threeDItems[i]);
+    }
+    return interleaved;
+  }, [creativeQuery.data, assets3DQuery.data, i18n.language, t]);
 
   const [entered, setEntered] = useState(false);
   const [active, setActive] = useState(0);
