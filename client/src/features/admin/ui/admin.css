@@ -963,21 +963,28 @@ textarea.adm-input,
 }
 .adm-toast {
   display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  padding: 6px 6px 6px 16px;
-  border-radius: 999px;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 10px 12px 14px;
+  border-radius: 14px;
   background: var(--adm-pill);
   color: var(--adm-on-pill);
+  border: 1.5px solid rgba(255, 255, 255, 0.16);
   box-shadow: var(--adm-shadow-pop);
   font-size: 13.5px;
   font-weight: 600;
 }
+.adm-toast.is-success {
+  background: var(--adm-pill);
+  color: var(--adm-on-pill);
+  border-color: var(--adm-on-pill);
+}
 .adm-toast.is-error {
   background: var(--adm-float);
   color: var(--adm-text);
-  box-shadow: var(--adm-shadow-pop), inset 0 0 0 1.5px var(--adm-bad);
+  border-color: var(--adm-bad);
+  box-shadow: var(--adm-shadow-pop), inset 0 0 0 1px var(--adm-bad);
 }
 .adm-toast button {
   display: grid;

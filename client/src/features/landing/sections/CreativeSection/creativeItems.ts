@@ -135,11 +135,38 @@ export function loadCreativeSource(
   if (!item.src) {
     return Promise.resolve(generateCreativePlaceholder(item, index));
   }
+
+  const loadViaCorsBlob = (): Promise<CreativeSource> =>
+    fetch(item.src, { mode: 'cors', cache: 'no-cache' })
+      .then((res) => {
+        if (!res.ok) throw new Error('Image fetch failed');
+        return res.blob();
+      })
+      .then(
+        (blob) =>
+          new Promise<CreativeSource>((res) => {
+            const objUrl = URL.createObjectURL(blob);
+            const im = new Image();
+            im.onload = () => {
+              URL.revokeObjectURL(objUrl);
+              res(im);
+            };
+            im.onerror = () => {
+              URL.revokeObjectURL(objUrl);
+              res(generateCreativePlaceholder(item, index));
+            };
+            im.src = objUrl;
+          })
+      )
+      .catch(() => generateCreativePlaceholder(item, index));
+
   return new Promise((resolve) => {
     const im = new Image();
     im.crossOrigin = 'anonymous';
     im.onload = () => resolve(im);
-    im.onerror = () => resolve(generateCreativePlaceholder(item, index));
+    im.onerror = () => {
+      void loadViaCorsBlob().then(resolve);
+    };
     im.src = item.src;
   });
 }

@@ -62,15 +62,24 @@ export function Admin3DAssetsPage() {
       }
       return (await adminApi.createAsset3D(payload)).data;
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       invalidateAll();
-      toast.success(editingAsset ? '3D asset updated' : '3D asset created');
+      const savedTitle = saved ? getLocalized(saved.title, 'en') : form.title.en.trim();
+      toast.success(
+        editingAsset
+          ? `Asset 3D "${savedTitle}" berhasil diperbarui.`
+          : `Asset 3D "${savedTitle}" berhasil dibuat.`
+      );
       setDrawerOpen(false);
       setEditingAsset(null);
       setForm(EMPTY_FORM);
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to save 3D asset');
+      toast.error(
+        editingAsset
+          ? `Gagal memperbarui asset 3D: ${err.message || 'Terjadi kesalahan'}`
+          : `Gagal membuat asset 3D: ${err.message || 'Terjadi kesalahan'}`
+      );
     },
   });
 
@@ -100,12 +109,13 @@ export function Admin3DAssetsPage() {
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => adminApi.deleteAsset3D(id),
     onSuccess: () => {
+      const deletedTitle = deleteTarget ? getLocalized(deleteTarget.title, 'en') : 'Asset 3D';
       invalidateAll();
-      toast.success('3D asset and files deleted');
+      toast.success(`Asset 3D "${deletedTitle}" beserta file berhasil dihapus.`);
       setDeleteTarget(null);
     },
     onError: (err: Error) => {
-      toast.error(err.message || 'Failed to delete 3D asset');
+      toast.error(`Gagal menghapus asset 3D: ${err.message || 'Terjadi kesalahan'}`);
     },
   });
 

@@ -91,6 +91,7 @@ export function createApp() {
       immutable: true,
       acceptRanges: true,
       setHeaders: (res, filePath) => {
+        res.setHeader('Vary', 'Origin');
         if (filePath.toLowerCase().endsWith('.mp3')) {
           res.setHeader('Content-Type', 'audio/mpeg');
           res.setHeader('Accept-Ranges', 'bytes');
