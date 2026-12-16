@@ -1,4 +1,5 @@
 import type { ApiEnvelope } from '../types/domain.ts';
+import { absolutize } from './absolutize.ts';
 
 const API_BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api';
 
@@ -64,5 +65,8 @@ export async function apiRequest<T = any>(
     });
   }
 
-  return payload;
+  // Hanya request GET yang path upload-nya diubah jadi URL absolut ke API.
+  // POST/PUT tidak disentuh supaya database tetap menyimpan path relatif.
+  const method = (rest.method ?? 'GET').toUpperCase();
+  return method === 'GET' ? { ...payload, data: absolutize(payload.data) } : payload;
 }
