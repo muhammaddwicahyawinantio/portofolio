@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
+import { getLocalized } from '../../../lib/i18n.js';
 import type { Asset3D } from '../../../types/domain.ts';
 import { Asset3DViewer } from './Asset3DViewer.jsx';
 
@@ -16,6 +18,8 @@ function formatBytes(bytes: number | null): string {
 }
 
 export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
+  const { i18n } = useTranslation();
+
   useEffect(() => {
     if (!asset) return undefined;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -28,6 +32,9 @@ export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
   }, [asset, onClose]);
 
   if (!asset) return null;
+
+  const title = getLocalized(asset.title, i18n.language);
+  const description = getLocalized(asset.description, i18n.language);
 
   return (
     <div
@@ -43,7 +50,7 @@ export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
       >
         <div className="relative h-72 sm:h-96 lg:h-[520px] bg-bg border-b lg:border-b-0 lg:border-r border-line">
           <Asset3DViewer
-            title={asset.title}
+            title={title}
             glbUrl={asset.glbUrl}
             posterUrl={asset.posterUrl}
             variantIndex={index}
@@ -63,7 +70,7 @@ export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
                   id="asset-3d-modal-title"
                   className="type-headline-lg text-ink tracking-tight"
                 >
-                  {asset.title}
+                  {title}
                 </h2>
               </div>
 
@@ -77,8 +84,8 @@ export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
               </button>
             </div>
 
-            {asset.description && (
-              <p className="text-sm leading-relaxed text-gray-700">{asset.description}</p>
+            {description && (
+              <p className="text-sm leading-relaxed text-gray-700">{description}</p>
             )}
 
             {asset.tags && asset.tags.length > 0 && (

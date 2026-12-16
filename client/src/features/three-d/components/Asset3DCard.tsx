@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import { getLocalized } from '../../../lib/i18n.js';
 import type { Asset3D } from '../../../types/domain.ts';
 import { Asset3DViewer } from './Asset3DViewer.jsx';
 
@@ -9,13 +11,16 @@ export interface Asset3DCardProps {
 }
 
 export function Asset3DCard({ asset, index, active, onSelect }: Asset3DCardProps) {
+  const { i18n } = useTranslation();
+  const title = getLocalized(asset.title, i18n.language);
+  const description = getLocalized(asset.description, i18n.language);
   const num = String(index + 1).padStart(2, '0');
 
   return (
     <article className="asset-3d-card group flex flex-col rounded-[14px] border border-line bg-surface overflow-hidden hover:border-ink transition-colors duration-150 ease-[var(--ease-ui)]">
       <div className="relative w-full aspect-[4/3] border-b border-line bg-bg">
         <Asset3DViewer
-          title={asset.title}
+          title={title}
           glbUrl={asset.glbUrl}
           posterUrl={asset.posterUrl}
           variantIndex={index}
@@ -25,7 +30,7 @@ export function Asset3DCard({ asset, index, active, onSelect }: Asset3DCardProps
         <button
           type="button"
           onClick={() => onSelect(asset)}
-          aria-label={`Inspect ${asset.title} in 3D`}
+          aria-label={`Inspect ${title} in 3D`}
           className="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface/95 border border-line type-mono-sm uppercase text-ink hover:bg-ink hover:text-bg hover:border-ink transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           Inspect ↗
@@ -47,10 +52,10 @@ export function Asset3DCard({ asset, index, active, onSelect }: Asset3DCardProps
             </span>
           </div>
           <h2 className="type-headline-md text-ink tracking-tight group-hover:translate-x-1 transition-transform duration-150 ease-[var(--ease-ui)]">
-            {asset.title}
+            {title}
           </h2>
-          {asset.description && (
-            <p className="text-sm text-gray-700 line-clamp-2">{asset.description}</p>
+          {description && (
+            <p className="text-sm text-gray-700 line-clamp-2">{description}</p>
           )}
         </div>
 
