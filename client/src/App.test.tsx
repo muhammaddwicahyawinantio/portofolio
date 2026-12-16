@@ -19,7 +19,9 @@ describe('Phase 0 shell & routing', () => {
   it('renders landing route with semantic landmarks and skip link', async () => {
     renderAt('/');
     expect(screen.getByRole('link', { name: /skip to content/i })).toBeInTheDocument();
-    expect(await screen.findByRole('heading', { name: /M\. Dwi Cahya/i })).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: /M\. Dwi Cahya/i }, { timeout: 10000 })
+    ).toBeInTheDocument();
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
   });
 

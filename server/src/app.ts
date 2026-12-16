@@ -55,7 +55,7 @@ export function createApp() {
         callback(null, false);
       },
       credentials: true,
-      exposedHeaders: ['X-Payload-Seed'],
+      exposedHeaders: ['X-Payload-Seed', 'Content-Length'],
     })
   );
   app.use(

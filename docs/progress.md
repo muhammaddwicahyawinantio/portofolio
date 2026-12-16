@@ -1,6 +1,6 @@
 # Project Progress — portofoliodwi
 
-**Terakhir diperbarui:** 15 Desember 2026  
+**Terakhir diperbarui:** 16 Desember 2026  
 **Stage aktif:** Migrasi Backend ke Supabase PostgreSQL & Perbaikan UI `AboutSection` (`The Process`) — selesai & terverifikasi (Menunggu konfigurasi env Supabase & deploy Nimbus Go).
 
 ---
@@ -119,3 +119,10 @@ L
   - **Landing & `/game` Sync:** Menyesuaikan rasio kartu `ExposureCarousel.tsx` ke landscape `16:9` dan menampilkan ketiga thumbnail di Landing Page (`CreativeSection`) maupun halaman `/game` (`GamePage` dengan deep-link `?play=`).
 - **Unifikasi `Projects` & `Works` (Single Source of Truth):**
   - Menyatukan `GET /api/works` dan `GET /api/works/:slug` (`server/src/services/work.service.ts`) agar membaca langsung dari koleksi `projects` (`status: 'published'`, `coverMediaId` -> `/uploads/seed/*.webp`), menghapus `seedWorks` duplikat di `server/src/scripts/seed.ts`, menginvalidasi cache `['public', 'works']` saat mutasi di `AdminProjectsPage.tsx` & `AdminMediaPage.tsx`, serta mengarahkan `/admin/works` ke `/admin/projects` di `AdminShell.tsx` & `AdminRoutes.tsx`.
+- **Revisi Fix 5 Bug Produksi:**
+  - **Apple Video Autoplay (`AboutSection`):** Re-encode `client/public/aboutsection.mp4` dari 4K 13.5 MB ke 720p H.264 Main@L4.0 (`yuv420p`, tanpa audio, `+faststart`, ~1.02 MB), membuat poster `client/public/aboutsection-poster.webp`, menambahkan gesture fallback & CSS WebKit guard untuk menyembunyikan tombol play bawaan iOS Safari.
+  - **Landing Title Morph (`top-center`):** Memperbaiki `onRefreshInit` di `LatestWorks/index.tsx` agar `ScrollTrigger.refresh()` tidak menghapus transform awal judul, memusatkan posisi akhir morph semua 3 judul section (`Latest Works`, `The Process`, `Creative Playground`) ke tengah atas (`top-center`), serta memperbaiki trigger `CreativeSection` di mobile.
+  - **Footer Mobile Overlap (`StringTieFooter`):** Memperluas `--fold` dan tinggi fleksibel `.stt-letter` pada `@container (max-width: 640px)` agar card *"AVAILABLE FOR FREELANCE"* tidak terpotong atau bertumpuk.
+  - **Rive Game Production Playback:** Menambahkan `resolveApiUrl` di `client/src/lib/absolutize.ts` untuk prefix `VITE_API_URL` pada `/api/...` dan `/game-thumbs/...` di `riveAssetCache.ts`, `GamePage.tsx`, dan `RiveGamePlayer.tsx`, mengaktifkan `autoBind: true` pada `Rive`, menambah fallback path di `creative.service.ts`, serta mengekspos `Content-Length` di CORS `server/src/app.ts`.
+  - **Mobile Performance:** Mematikan loop 60fps `SilkBackground` di viewport mobile/coarse-pointer (render 1 frame statis DPR 1), memakai native scroll di perangkat touch pada `useLenis.ts`, menurunkan DPR mobile di `MacBookScene.tsx` & `ExposureCarousel.tsx` (`1.25`), serta menonaktifkan `lockScrollUntilSpread` di mobile pada `CreativeSection`.
+  - **Verifikasi:** `npm run typecheck` ✓, `npm run lint` ✓, `client` Vitest (`15 files / 45 tests`) ✓, `server` Vitest (`10 files / 37 tests`) ✓, `npm run build` ✓.

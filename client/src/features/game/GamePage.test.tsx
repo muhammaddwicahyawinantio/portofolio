@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { resolveApiUrl } from '../../lib/absolutize.js';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { MemoryRouter, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -46,15 +47,15 @@ describe('GamePage (/game)', () => {
 
     expect(screen.getByAltText('Sniper Scope thumbnail')).toHaveAttribute(
       'src',
-      '/game-thumbs/thumbnail-snipergame.png'
+      resolveApiUrl('/game-thumbs/thumbnail-snipergame.png')
     );
     expect(screen.getByAltText('Studio Run thumbnail')).toHaveAttribute(
       'src',
-      '/game-thumbs/thumbnail-studio-run.png'
+      resolveApiUrl('/game-thumbs/thumbnail-studio-run.png')
     );
     expect(screen.getByAltText('The Brave Knight thumbnail')).toHaveAttribute(
       'src',
-      '/game-thumbs/thumbnail-the-brave-knight.png'
+      resolveApiUrl('/game-thumbs/thumbnail-the-brave-knight.png')
     );
   });
 

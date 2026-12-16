@@ -36,6 +36,15 @@
   }
 }
 
+/* Hide native iOS Safari play button overlay on non-interactive autoplay background videos */
+video.bg-autoplay-video::-webkit-media-controls-start-playback-button,
+video.bg-autoplay-video::-webkit-media-controls,
+video.bg-autoplay-video::-webkit-media-controls-panel {
+  display: none !important;
+  -webkit-appearance: none;
+  opacity: 0 !important;
+}
+
 /* Accessible skip link */
 .skip-link {
   position: fixed;

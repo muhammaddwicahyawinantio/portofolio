@@ -394,7 +394,8 @@ export function ExposureCarousel({
         };
 
         const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const maxDpr = window.innerWidth < 768 ? 1.25 : 2;
+          const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
           el.width = Math.max(1, Math.round(el.clientWidth * dpr));
           el.height = Math.max(1, Math.round(el.clientHeight * dpr));
           view = {

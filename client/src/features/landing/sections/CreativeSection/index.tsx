@@ -15,8 +15,8 @@ const CX_CSS = `
   @keyframes cx-rise{from{transform:translateY(105%)}}
   .cx{position:relative;z-index:10;height:115svh;min-height:680px;overflow:hidden;background:#fafafa;color:#0a0a0a;font-family:"Inter",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;display:flex;flex-direction:column;justify-content:center}
   .cx-parallax{position:relative;z-index:1;width:100%;height:100%;display:flex;flex-direction:column;justify-content:center;will-change:transform}
-  .cx-head{position:absolute;z-index:3;top:clamp(92px,11vh,124px);left:0;right:0;padding:0 clamp(20px,6vw,96px);display:flex;justify-content:flex-end;pointer-events:none}
-  .cx-h{margin:0;font-size:clamp(30px,3.2vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;text-align:right;white-space:nowrap;will-change:transform}
+  .cx-head{position:absolute;z-index:3;top:clamp(84px,10vh,116px);left:0;right:0;padding:0 clamp(20px,6vw,96px);display:flex;justify-content:center;pointer-events:none}
+  .cx-h{margin:0;font-size:clamp(30px,3.2vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;text-align:center;white-space:nowrap;will-change:transform}
   .cx-stage{position:relative;width:100%;height:clamp(420px,62svh,580px);margin-top:clamp(48px,6vh,72px);outline:none;user-select:none;container-type:size}
   @media (max-width:719px){
     .cx{height:auto;min-height:480px;padding:88px 0 44px}
@@ -262,14 +262,21 @@ export function CreativeSection() {
           );
         }
 
+        const isTouchOrMobile =
+          typeof window !== 'undefined' &&
+          (window.innerWidth < 768 ||
+            (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches));
+
         ScrollTrigger.create({
           trigger: section,
-          start: 'top top',
+          start: isTouchOrMobile ? 'top 78%' : 'top 65%',
           once: true,
           refreshPriority: 10,
           invalidateOnRefresh: true,
           onEnter: () => {
-            lockScrollUntilSpread(section);
+            if (!isTouchOrMobile) {
+              lockScrollUntilSpread(section);
+            }
             playTl.play();
           },
         });

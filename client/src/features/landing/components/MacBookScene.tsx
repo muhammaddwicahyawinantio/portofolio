@@ -597,7 +597,7 @@ export default function MacBookScene({
   return (
     <Canvas
       shadows
-      dpr={isMobile ? [1, 1.5] : [1, 1.75]}
+      dpr={isMobile ? [1, 1.25] : [1, 1.75]}
       frameloop={isVisible ? 'always' : 'never'}
       camera={{ position: [0, 3.0, 6.2], fov: V_FOV_DEG, near: 0.1, far: 80 }}
       gl={{

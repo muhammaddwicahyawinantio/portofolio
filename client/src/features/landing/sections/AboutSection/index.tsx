@@ -108,7 +108,14 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
     };
 
     tryPlay();
+    video.addEventListener('loadedmetadata', tryPlay);
     video.addEventListener('loadeddata', tryPlay);
+    video.addEventListener('canplay', tryPlay);
+
+    const onUserGesture = () => tryPlay();
+    window.addEventListener('touchstart', onUserGesture, { once: true, passive: true });
+    window.addEventListener('pointerdown', onUserGesture, { once: true, passive: true });
+    window.addEventListener('scroll', onUserGesture, { once: true, passive: true });
 
     let observer: IntersectionObserver | undefined;
     if (typeof IntersectionObserver !== 'undefined') {
@@ -122,7 +129,12 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
     }
 
     return () => {
+      video.removeEventListener('loadedmetadata', tryPlay);
       video.removeEventListener('loadeddata', tryPlay);
+      video.removeEventListener('canplay', tryPlay);
+      window.removeEventListener('touchstart', onUserGesture);
+      window.removeEventListener('pointerdown', onUserGesture);
+      window.removeEventListener('scroll', onUserGesture);
       observer?.disconnect();
     };
   }, [reducedMotion]);
@@ -162,6 +174,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
       <video
         ref={videoRef}
         src="/aboutsection.mp4"
+        poster="/aboutsection-poster.webp"
         autoPlay={!reducedMotion}
         muted
         loop
@@ -169,7 +182,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
         preload="auto"
         disablePictureInPicture
         aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover scale-[1.36] will-change-transform"
+        className="bg-autoplay-video pointer-events-none absolute inset-0 w-full h-full object-cover scale-[1.36] will-change-transform"
       />
 
       {/* Monochrome scrim for WCAG AA text & progress bar legibility over bright video frames */}
@@ -180,18 +193,26 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
 
       {/* Foreground Content Layer */}
       <div className="relative z-10 w-full h-full flex flex-col justify-between px-5 sm:px-10 lg:px-14 py-6 sm:py-8 lg:py-10 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)]">
-        {/* Top Bar: Morphing Title (absolute so unscaled box never pushes counter or clips bottom) + Stage Counter (right) */}
+        {/* Top Bar: Morphing Title (centered top-center) + Stage Counter (right) */}
         <div className="relative flex items-start justify-end gap-6 min-h-[2.5rem] sm:min-h-[3rem] shrink-0">
-          <h2
-            ref={titleRef}
+          <div
             className={
               reducedMotion
-                ? 'font-display font-bold tracking-[-0.04em] leading-none text-white whitespace-nowrap mr-auto text-2xl sm:text-3xl lg:text-4xl'
-                : 'absolute left-0 top-0 font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform origin-top-left text-[clamp(2.75rem,11vw,9.5rem)]'
+                ? 'flex-1 flex justify-center'
+                : 'pointer-events-none absolute inset-x-0 top-0 flex justify-center'
             }
           >
-            {t('home.process.title')}
-          </h2>
+            <h2
+              ref={titleRef}
+              className={
+                reducedMotion
+                  ? 'font-display font-bold tracking-[-0.04em] leading-none text-white whitespace-nowrap text-2xl sm:text-3xl lg:text-4xl'
+                  : 'font-display font-bold tracking-[-0.04em] leading-[0.9] text-white whitespace-nowrap will-change-transform origin-top text-[clamp(2.75rem,11vw,9.5rem)]'
+              }
+            >
+              {t('home.process.title')}
+            </h2>
+          </div>
 
           {/* Odometer Counter (1 — 4) in Top-Right */}
           <div

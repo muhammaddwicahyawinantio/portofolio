@@ -291,6 +291,7 @@ const SILK_COLORS = new Float32Array([
 ]);
 
 const MAX_DPR = 2;
+const MOBILE_MAX_DPR = 1;
 const BASE_SCALE = 1.26;
 const SHARED_START_MS = typeof performance !== 'undefined' ? performance.now() : Date.now();
 
@@ -388,6 +389,11 @@ export function SilkBackground({ className = '' }: SilkBackgroundProps) {
 
     let rafId = 0;
     let visible = true;
+    const isMobileOrCoarse =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(max-width: 767px), (pointer: coarse)').matches;
+    const maxDpr = isMobileOrCoarse ? MOBILE_MAX_DPR : MAX_DPR;
 
     const renderFrame = (now?: number) => {
       const cw = canvas.width;
@@ -395,7 +401,7 @@ export function SilkBackground({ className = '' }: SilkBackgroundProps) {
       if (cw === 0 || ch === 0) return;
 
       const rect = container.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const refW = Math.max(1, window.innerWidth * dpr);
       const refH = Math.max(1, window.innerHeight * dpr);
       const refMin = Math.min(refW, refH);
@@ -421,7 +427,7 @@ export function SilkBackground({ className = '' }: SilkBackgroundProps) {
 
     const tick = (now: number) => {
       rafId = 0;
-      if (!visible || document.hidden || reducedMotionRef.current) {
+      if (!visible || document.hidden || reducedMotionRef.current || isMobileOrCoarse) {
         return;
       }
       renderFrame(now);
@@ -436,7 +442,7 @@ export function SilkBackground({ className = '' }: SilkBackgroundProps) {
         }
         return;
       }
-      if (reducedMotionRef.current) {
+      if (reducedMotionRef.current || isMobileOrCoarse) {
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
@@ -453,7 +459,7 @@ export function SilkBackground({ className = '' }: SilkBackgroundProps) {
 
     const resize = () => {
       const rect = container.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       const w = Math.max(1, Math.ceil(rect.width * dpr));
       const h = Math.max(1, Math.ceil(rect.height * dpr));
       if (canvas.width !== w || canvas.height !== h) {

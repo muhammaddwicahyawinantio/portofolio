@@ -7,6 +7,7 @@ import {
   type RiveDownloadProgress,
 } from '../lib/riveAssetCache.js';
 import { ensureRiveRuntimeConfigured, preloadRiveWasm } from '../lib/riveRuntime.js';
+import { resolveApiUrl } from '../../../lib/absolutize.js';
 
 export interface RiveGamePlayerProps {
   title: string;
@@ -125,7 +126,7 @@ export function RiveGamePlayer({
           ...(artboard ? { artboard } : {}),
           ...(stateMachine ? { stateMachine } : {}),
           autoplay: true,
-          autoBind: false,
+          autoBind: true,
           shouldDisableRiveListeners: false,
           layout: new Layout({
             fit: Fit.Contain,
@@ -220,7 +221,7 @@ export function RiveGamePlayer({
           className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 bg-[#0A0A0A] p-6 text-center"
         >
           <img
-            src={thumbnailUrl}
+            src={resolveApiUrl(thumbnailUrl)}
             alt=""
             aria-hidden="true"
             className="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none"

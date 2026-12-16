@@ -114,12 +114,6 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
             let metrics = measureTitle();
 
             const metaTargets = [eyebrow, controls].filter(Boolean);
-            gsap.set(title, {
-              x: metrics.dx,
-              y: metrics.dy,
-              scale: metrics.targetScale,
-              transformOrigin: 'center center',
-            });
             if (metaTargets.length > 0) {
               gsap.set(metaTargets, { opacity: 0, y: -12 });
             }
@@ -145,7 +139,10 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
                 refreshPriority: 30,
                 invalidateOnRefresh: true,
                 onRefreshInit: () => {
+                  const saved = tl.progress();
                   metrics = measureTitle();
+                  tl.invalidate();
+                  tl.progress(saved);
                 },
                 onUpdate: (self) => {
                   if (count > 1) {
@@ -175,9 +172,15 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
               },
             });
 
-            // 1. Fase Morph (0% -> 16% pin): tengah besar -> kiri atas kecil
-            tl.to(
+            // 1. Fase Morph (0% -> 16% pin): tengah besar -> tengah atas kecil
+            tl.fromTo(
               title,
+              {
+                x: () => metrics.dx,
+                y: () => metrics.dy,
+                scale: () => metrics.targetScale,
+                transformOrigin: 'center center',
+              },
               { x: 0, y: 0, scale: 1, ease: EASINGS.heavyInOut, duration: 0.16 },
               0
             );
@@ -227,21 +230,19 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
     >
       <SilkBackground />
       <div ref={parallaxExitRef} className="relative z-10 flex-1 min-h-0 flex flex-col w-full will-change-transform">
-        {/* Top Swiss Editorial Header (no horizontal divider line) */}
+        {/* Top Swiss Editorial Header (centered top-center) */}
       <div
         ref={headerRef}
-        className="relative z-20 shrink-0 px-page-margin-mobile lg:px-page-margin pt-20 lg:pt-24 pb-4 flex flex-wrap items-end justify-between gap-4"
+        className="relative z-20 shrink-0 px-page-margin-mobile lg:px-page-margin pt-20 lg:pt-24 pb-4 flex flex-col items-center justify-center gap-3 text-center"
       >
-        <div className="flex flex-col gap-1">
-          <h2
-            ref={titleRef}
-            className="font-display text-[clamp(2.25rem,9vw,3rem)] sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-ink will-change-transform"
-          >
-            {t('home.latestWorks.title')}
-          </h2>
-        </div>
+        <h2
+          ref={titleRef}
+          className="font-display text-[clamp(2rem,8vw,3rem)] sm:text-4xl lg:text-5xl font-bold tracking-tight uppercase text-ink text-center will-change-transform"
+        >
+          {t('home.latestWorks.title')}
+        </h2>
 
-        <div ref={controlsRef} className="flex items-center gap-4 sm:gap-6">
+        <div ref={controlsRef} className="flex items-center justify-center gap-4 sm:gap-6">
           <span className="type-mono-sm uppercase text-ink tabular-nums">
             {activeLabel} <span className="text-gray-500">/</span> {totalLabel}
           </span>

@@ -6,6 +6,15 @@ import { prefersReducedMotion } from './reducedMotion.js';
 
 let lenisInstance: Lenis | null = null;
 let tickerCallback: ((time: number) => void) | null = null;
+let nativeScrollBound = false;
+
+function isCoarseTouchDevice(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(pointer: coarse)').matches
+  );
+}
 
 export function getLenisInstance(): Lenis | null {
   return lenisInstance;
@@ -17,6 +26,17 @@ export function initSmoothScroll(): Lenis | null {
     typeof window.ResizeObserver === 'undefined' ||
     prefersReducedMotion()
   ) {
+    return null;
+  }
+
+  // On touch/coarse-pointer mobile devices, preserve native hardware-accelerated scroll
+  // and keep GSAP ScrollTrigger synced via passive scroll listener.
+  if (isCoarseTouchDevice()) {
+    if (!nativeScrollBound) {
+      window.addEventListener('scroll', ScrollTrigger.update, { passive: true });
+      nativeScrollBound = true;
+      scheduleFontReadyRefresh();
+    }
     return null;
   }
 
@@ -47,6 +67,10 @@ export function initSmoothScroll(): Lenis | null {
 }
 
 export function destroySmoothScroll(): void {
+  if (nativeScrollBound && typeof window !== 'undefined') {
+    window.removeEventListener('scroll', ScrollTrigger.update);
+    nativeScrollBound = false;
+  }
   if (tickerCallback) {
     gsap.ticker.remove(tickerCallback);
     tickerCallback = null;

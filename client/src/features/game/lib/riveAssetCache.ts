@@ -1,3 +1,5 @@
+import { resolveApiUrl } from '../../../lib/absolutize.js';
+
 export interface RiveDownloadProgress {
   loadedBytes: number;
   totalBytes: number | null;
@@ -42,8 +44,9 @@ export async function loadRiveBufferWithProgress(
   } = {}
 ): Promise<ArrayBuffer> {
   const { signal, onProgress } = options;
+  const resolvedUrl = resolveApiUrl(url);
 
-  const memHit = memoryCache.get(url);
+  const memHit = memoryCache.get(resolvedUrl);
   if (memHit) {
     onProgress?.({
       loadedBytes: memHit.byteLength,
@@ -61,7 +64,7 @@ export async function loadRiveBufferWithProgress(
     fromCache: false,
   });
 
-  const response = await fetch(url, {
+  const response = await fetch(resolvedUrl, {
     signal,
     cache: 'no-store',
     headers: {
@@ -81,7 +84,7 @@ export async function loadRiveBufferWithProgress(
   if (!response.body || typeof response.body.getReader !== 'function') {
     const rawBuf = new Uint8Array(await response.arrayBuffer());
     const decoded = decodePayload(rawBuf, seedHeader);
-    memoryCache.set(url, decoded);
+    memoryCache.set(resolvedUrl, decoded);
     onProgress?.({
       loadedBytes: decoded.byteLength,
       totalBytes: decoded.byteLength,
@@ -121,7 +124,7 @@ export async function loadRiveBufferWithProgress(
   }
 
   const decoded = decodePayload(merged, seedHeader);
-  memoryCache.set(url, decoded);
+  memoryCache.set(resolvedUrl, decoded);
 
   onProgress?.({
     loadedBytes: decoded.byteLength,

@@ -103,6 +103,7 @@ export function listPublicGames(): readonly PublicGameCatalogItem[] {
 function resolvePrivateGamePath(fileName: string): string | null {
   const candidates = [
     path.resolve(process.cwd(), 'private/games', fileName),
+    path.resolve(process.cwd(), '../server/private/games', fileName),
     path.resolve(process.cwd(), 'server/private/games', fileName),
   ];
   return candidates.find((p) => fs.existsSync(p)) ?? null;

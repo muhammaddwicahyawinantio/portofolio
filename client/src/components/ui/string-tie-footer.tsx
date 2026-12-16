@@ -247,10 +247,12 @@ const CSS =
   '.stt-cord.is-drag .stt-hit{cursor:grabbing}' +
   '@container (max-width: 640px){' +
   '.stt-frame{--r:36px;min-height:auto}' +
+  '.stt.is-open .stt-frame{--fold:clamp(162px,46cqw,200px)}' +
+  '.stt-letter{height:auto;min-height:calc(var(--r) * 2.46 - var(--r) * .14 + var(--tuck));max-height:calc(clamp(162px,46cqw,200px) + var(--tuck) - 6px);padding:12px 16px calc(var(--tuck) + 8px);gap:6px}' +
   '.stt-content{grid-template-columns:1fr;align-items:start;gap:18px;padding:10px 16px 26px}' +
   '.stt-regards{align-items:flex-start;padding-right:0}' +
   '.stt-regards-t{margin-right:0}' +
-  '.stt-note-t{font-size:13px;padding-right:0}' +
+  '.stt-note-t{font-size:13px;line-height:1.35;padding-right:0}' +
   '.stt-letter>.stt-stamp{display:none}' +
   '.stt-meta span:nth-child(2){display:none}' +
   '}' +

@@ -118,8 +118,7 @@ export function useAboutAnimations({
                 (isMobile ? 28 : 22) / Math.max(1, titleRect.height * 0.72)
               )
             );
-            const introX =
-              (secRect.width - titleRect.width * introScale) / 2 - (titleRect.left - secRect.left);
+            const introX = 0;
             const introY =
               secRect.height * 0.54 - (titleRect.top - secRect.top + (titleRect.height * introScale) / 2);
             return { introX, introY, introScale, smallFontScale };
@@ -135,7 +134,7 @@ export function useAboutAnimations({
                 x: () => metrics.introX,
                 y: () => metrics.introY,
                 scale: () => metrics.introScale,
-                transformOrigin: 'left top',
+                transformOrigin: 'center top',
               },
               {
                 x: 0,

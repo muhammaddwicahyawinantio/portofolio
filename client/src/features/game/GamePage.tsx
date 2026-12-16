@@ -7,6 +7,7 @@ import { SilkBackground } from '../../components/ui/SilkBackground.jsx';
 import { useTabQueryParam } from '../../components/ui/useTabQueryParam.js';
 import { gsap, useGSAP } from '../../lib/gsap.js';
 import { useReducedMotion } from '../../lib/reducedMotion.js';
+import { resolveApiUrl } from '../../lib/absolutize.js';
 import { useGamesCatalog } from './api.js';
 import { buildGameTabs, GAME_REGISTRY } from './config/registry.js';
 import { GameStage } from './components/GameStage.jsx';
@@ -146,7 +147,7 @@ export default function GamePage() {
                       >
                         <div className="w-full aspect-video bg-[#0A0A0A] border-b border-line overflow-hidden relative">
                           <img
-                            src={game.thumbnailUrl}
+                            src={resolveApiUrl(game.thumbnailUrl)}
                             alt={`${game.title} thumbnail`}
                             loading="lazy"
                             decoding="async"
