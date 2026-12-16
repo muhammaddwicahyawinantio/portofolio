@@ -152,7 +152,7 @@ export function Admin3DAssetsPage() {
         setGlbProgress((prev) => ({ ...prev, [asset._id]: Math.max(1, pct) }));
       });
       invalidateAll();
-      toast.success(`GLB uploaded for "${asset.title}"`);
+      toast.success(`GLB uploaded for "${getLocalized(asset.title, 'en')}"`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to upload GLB');
     } finally {
@@ -170,7 +170,7 @@ export function Admin3DAssetsPage() {
     try {
       await adminApi.uploadAsset3DPoster(asset._id, file);
       invalidateAll();
-      toast.success(`Poster updated for "${asset.title}"`);
+      toast.success(`Poster updated for "${getLocalized(asset.title, 'en')}"`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : 'Failed to upload poster');
     } finally {
@@ -219,6 +219,7 @@ export function Admin3DAssetsPage() {
           {assets.map((asset, index) => {
             const pct = glbProgress[asset._id];
             const isUploadingGlb = typeof pct === 'number';
+            const displayTitle = getLocalized(asset.title, 'en');
 
             return (
               <article
@@ -228,7 +229,7 @@ export function Admin3DAssetsPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-[180px_1fr] border-b border-[var(--adm-line)]">
                   <div className="h-44 bg-bg sm:border-r border-b sm:border-b-0 border-[var(--adm-line)]">
                     <Asset3DViewer
-                      title={asset.title}
+                      title={displayTitle}
                       glbUrl={asset.glbUrl}
                       posterUrl={asset.posterUrl}
                       variantIndex={index}
@@ -262,7 +263,7 @@ export function Admin3DAssetsPage() {
                       </div>
 
                       <h2 className="font-display text-lg font-semibold text-ink truncate">
-                        {asset.title}
+                        {displayTitle}
                       </h2>
 
                       {asset.glbUrl ? (
@@ -281,7 +282,7 @@ export function Admin3DAssetsPage() {
                         type="button"
                         onClick={() => moveAsset(index, -1)}
                         disabled={index === 0 || reorderMutation.isPending}
-                        aria-label={`Move ${asset.title} up`}
+                        aria-label={`Move ${displayTitle} up`}
                         className="p-1.5 rounded border border-line bg-bg hover:border-ink disabled:opacity-40"
                       >
                         <ArrowUp size={14} />
@@ -290,7 +291,7 @@ export function Admin3DAssetsPage() {
                         type="button"
                         onClick={() => moveAsset(index, 1)}
                         disabled={index === assets.length - 1 || reorderMutation.isPending}
-                        aria-label={`Move ${asset.title} down`}
+                        aria-label={`Move ${displayTitle} down`}
                         className="p-1.5 rounded border border-line bg-bg hover:border-ink disabled:opacity-40"
                       >
                         <ArrowDown size={14} />
@@ -301,7 +302,7 @@ export function Admin3DAssetsPage() {
                       <button
                         type="button"
                         onClick={() => setDeleteTarget(asset)}
-                        aria-label={`Delete ${asset.title}`}
+                        aria-label={`Delete ${displayTitle}`}
                         className="p-1.5 rounded border border-line bg-bg text-ink hover:bg-ink hover:text-bg hover:border-ink transition-colors"
                       >
                         <Trash2 size={14} />
@@ -451,7 +452,7 @@ export function Admin3DAssetsPage() {
         title="Delete 3D Asset?"
         message={
           deleteTarget
-            ? `Delete "${deleteTarget.title}" and remove its uploaded .glb and poster files from storage?`
+            ? `Delete "${getLocalized(deleteTarget.title, 'en')}" and remove its uploaded .glb and poster files from storage?`
             : ''
         }
         onCancel={() => setDeleteTarget(null)}
