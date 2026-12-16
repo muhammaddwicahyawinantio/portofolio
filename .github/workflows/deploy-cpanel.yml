@@ -32,41 +32,42 @@ jobs:
 
       - name: Build client & server for production
         env:
-          VITE_API_URL: ""
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
           VITE_GA_ID: ${{ vars.VITE_GA_ID || 'G-NX883WR35D' }}
         run: npm run build
 
       - name: Prepare backend deploy bundle
         run: |
-          mkdir -p deploy-server
+          mkdir -p deploy-server/tmp
           cp -r server/dist deploy-server/dist
           cp server/package.json deploy-server/package.json
           if [ -d server/private ]; then cp -r server/private deploy-server/private; fi
+          date > deploy-server/tmp/restart.txt
 
-      - name: Deploy Frontend (client/dist -> public_html)
+      - name: Deploy Frontend (client/dist -> dwiscript.my.id)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./client/dist/
-          server-dir: ${{ vars.CPANEL_CLIENT_DIR || '/public_html/' }}
+          server-dir: /dwiscript.my.id/
           state-name: .ftp-deploy-sync-client.json
           exclude: |
             **/.git*
             **/cgi-bin/**
             **/uploads/**
 
-      - name: Deploy Backend (deploy-server -> cPanel Node.js App dir)
+      - name: Deploy Backend (deploy-server -> dwiscript-api)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ secrets.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
           local-dir: ./deploy-server/
-          server-dir: ${{ vars.CPANEL_SERVER_DIR || '/dwiscript-api/' }}
+          server-dir: /dwiscript-api/
           state-name: .ftp-deploy-sync-server.json
           exclude: |
             **/.git*
