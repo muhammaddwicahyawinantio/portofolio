@@ -1,10 +1,11 @@
 import type { Asset3D } from '../../../types/domain.ts';
 import type { TabOption } from '../../../components/ui/Tabs.jsx';
+import { getLocalized } from '../../../lib/i18n.js';
 
 export const ASSET_3D_CATEGORIES = ['Characters', 'Props', 'Environments'] as const;
 
 export function categoryToSlug(category: string): string {
-  return category.trim().toLowerCase().replace(/\s+/g, '-');
+  return getLocalized(category, 'en').trim().toLowerCase().replace(/\s+/g, '-');
 }
 
 export function buildAsset3DTabs(assets: Asset3D[]): TabOption[] {
@@ -13,7 +14,7 @@ export function buildAsset3DTabs(assets: Asset3D[]): TabOption[] {
     counts.set(cat, 0);
   }
   for (const asset of assets) {
-    const cat = asset.category || 'Props';
+    const cat = getLocalized(asset.category, 'en') || 'Props';
     counts.set(cat, (counts.get(cat) ?? 0) + 1);
   }
 

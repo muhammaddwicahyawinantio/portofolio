@@ -220,6 +220,7 @@ export function Admin3DAssetsPage() {
             const pct = glbProgress[asset._id];
             const isUploadingGlb = typeof pct === 'number';
             const displayTitle = getLocalized(asset.title, 'en');
+            const displayCategory = getLocalized(asset.category, 'en') || 'Props';
 
             return (
               <article
@@ -242,7 +243,7 @@ export function Admin3DAssetsPage() {
                     <div className="flex flex-col gap-1">
                       <div className="flex items-center justify-between gap-2">
                         <span className="type-mono-sm uppercase text-gray-700 truncate">
-                          #{index + 1} · {asset.category}
+                          #{index + 1} · {displayCategory}
                         </span>
                         <button
                           type="button"

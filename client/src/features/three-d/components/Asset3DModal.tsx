@@ -35,6 +35,7 @@ export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
 
   const title = getLocalized(asset.title, i18n.language);
   const description = getLocalized(asset.description, i18n.language);
+  const category = getLocalized(asset.category, i18n.language) || 'Props';
 
   return (
     <div
@@ -64,7 +65,7 @@ export function Asset3DModal({ asset, index, onClose }: Asset3DModalProps) {
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1">
                 <span className="type-mono-sm uppercase text-gray-700">
-                  {asset.category} · {asset.glbUrl ? formatBytes(asset.glbSize) : 'PLACEHOLDER'}
+                  {category} · {asset.glbUrl ? formatBytes(asset.glbSize) : 'PLACEHOLDER'}
                 </span>
                 <h2
                   id="asset-3d-modal-title"

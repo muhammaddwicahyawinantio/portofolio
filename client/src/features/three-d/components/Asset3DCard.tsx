@@ -14,6 +14,7 @@ export function Asset3DCard({ asset, index, active, onSelect }: Asset3DCardProps
   const { i18n } = useTranslation();
   const title = getLocalized(asset.title, i18n.language);
   const description = getLocalized(asset.description, i18n.language);
+  const category = getLocalized(asset.category, i18n.language) || 'Props';
   const num = String(index + 1).padStart(2, '0');
 
   return (
@@ -45,7 +46,7 @@ export function Asset3DCard({ asset, index, active, onSelect }: Asset3DCardProps
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between gap-2">
             <span className="type-mono-sm uppercase text-gray-700">
-              {num} · {asset.category}
+              {num} · {category}
             </span>
             <span className="type-mono-sm uppercase text-gray-500">
               {asset.glbUrl ? 'GLB' : 'DUMMY'}
