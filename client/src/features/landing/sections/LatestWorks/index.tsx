@@ -142,7 +142,7 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
                   const saved = tl.progress();
                   metrics = measureTitle();
                   tl.invalidate();
-                  tl.progress(saved);
+                  tl.progress(1).progress(saved);
                 },
                 onUpdate: (self) => {
                   if (count > 1) {

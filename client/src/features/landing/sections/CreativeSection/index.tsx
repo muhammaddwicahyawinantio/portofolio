@@ -20,7 +20,7 @@ const CX_CSS = `
   .cx-h{margin:0;font-size:clamp(30px,3.2vw,48px);font-weight:800;letter-spacing:-.04em;line-height:1;text-align:center;white-space:nowrap;will-change:transform}
   .cx-stage{position:relative;width:100%;height:clamp(420px,62svh,580px);margin-top:clamp(48px,6vh,72px);outline:none;user-select:none;container-type:size}
   @media (max-width:719px){
-    .cx{height:auto;min-height:480px;padding:88px 0 44px}
+    .cx{height:auto;min-height:92svh;padding:88px 0 44px}
     .cx-head{position:relative;top:auto;padding:0 20px;margin-bottom:14px;justify-content:center}
     .cx-h{font-size:clamp(22px,6vw,30px);text-align:center}
     .cx-stage{height:clamp(280px,42svh,350px);margin-top:8px}
@@ -241,8 +241,8 @@ export function CreativeSection() {
         const titleTl = gsap.timeline({
           scrollTrigger: {
             trigger: section,
-            start: 'top 80%',
-            end: 'top 15%',
+            start: 'top 55%',
+            end: 'top top',
             scrub: 0.45,
             refreshPriority: 10,
             invalidateOnRefresh: true,
@@ -250,7 +250,7 @@ export function CreativeSection() {
               const saved = titleTl.progress();
               metrics = measureTitle();
               titleTl.invalidate();
-              titleTl.progress(saved);
+              titleTl.progress(1).progress(saved);
             },
           },
         });
@@ -269,11 +269,12 @@ export function CreativeSection() {
 
         ScrollTrigger.create({
           trigger: section,
-          start: 'top 55%',
+          start: 'top top',
           once: true,
           refreshPriority: 10,
           invalidateOnRefresh: true,
           onEnter: () => {
+            lockScrollUntilSpread(section);
             pendingEntryRef.current = true;
             controlsRef.current.startEntry();
             if (stage) {

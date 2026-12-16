@@ -181,7 +181,7 @@ export function useAboutAnimations({
               const saved = morphTl.progress();
               metrics = measureTitle();
               morphTl.invalidate();
-              morphTl.progress(saved);
+              morphTl.progress(1).progress(saved);
             },
             onEnter: () => setChromeVisible(false),
             onEnterBack: () => setChromeVisible(false),
