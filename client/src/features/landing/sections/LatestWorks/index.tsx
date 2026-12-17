@@ -293,6 +293,15 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
           />
         )}
       </div>
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none shrink-0 px-page-margin-mobile lg:px-page-margin flex items-center justify-end"
+      >
+        <span className="type-mono-sm text-[11px] uppercase tracking-[0.22em] text-gray-500">
+          Scroll more
+        </span>
+      </div>
       </div>
     </section>
   );

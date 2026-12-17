@@ -229,11 +229,11 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
           </div>
         </div>
 
-        {/* Intro Scroll Indicator (right side during 0-15%, fades out during morph) */}
+        {/* Intro Scroll Indicator (bottom-right during 0-15%, fades out during morph) */}
         <div
           ref={scrollCueRef}
           aria-hidden="true"
-          className="pointer-events-none absolute right-6 sm:right-10 lg:right-14 top-[54%] -translate-y-1/2 flex flex-col items-center gap-3"
+          className="pointer-events-none absolute right-6 sm:right-10 lg:right-14 bottom-8 sm:bottom-10 lg:bottom-12 flex flex-col items-center gap-3"
         >
           <span className="block w-px h-10 bg-white/70" />
           <span className="type-mono-sm text-[11px] uppercase tracking-[0.22em] text-white/85">

@@ -77,26 +77,71 @@ export function useAboutPageAnimations({
           );
         }
 
-        // 3) Numbered biography items
-        const bioItems = root.querySelectorAll<HTMLElement>('.about-bio-item');
-        if (bioItems.length > 0) {
-          gsap.fromTo(
-            bioItems,
-            { y: 24, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.65,
-              stagger: 0.08,
-              ease: EASINGS.heavyOut,
-              scrollTrigger: {
-                trigger: bioItems[0],
-                start: 'top 86%',
-                once: true,
-              },
+        const observers: IntersectionObserver[] = [];
+
+        const revealGroup = (elements: NodeListOf<HTMLElement>, yOffset = 18) => {
+          const items = Array.from(elements);
+          if (items.length === 0) return;
+
+          if (typeof IntersectionObserver === 'undefined') {
+            gsap.set(items, { clearProps: 'transform,opacity' });
+            return;
+          }
+
+          const pending = new Set<HTMLElement>();
+          const viewH = window.innerHeight || 800;
+
+          items.forEach((el, idx) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top <= viewH * 0.96) {
+              gsap.fromTo(
+                el,
+                { y: yOffset, opacity: 0 },
+                {
+                  y: 0,
+                  opacity: 1,
+                  duration: 0.45,
+                  delay: Math.min(idx * 0.04, 0.2),
+                  ease: EASINGS.heavyOut,
+                  clearProps: 'transform,opacity',
+                }
+              );
+            } else {
+              gsap.set(el, { y: yOffset, opacity: 0 });
+              pending.add(el);
             }
+          });
+
+          if (pending.size === 0) return;
+
+          const io = new IntersectionObserver(
+            (entries) => {
+              const visible = entries
+                .filter((e) => e.isIntersecting)
+                .map((e) => e.target as HTMLElement);
+              if (visible.length === 0) return;
+              visible.forEach((el) => {
+                io.unobserve(el);
+                pending.delete(el);
+              });
+              gsap.to(visible, {
+                y: 0,
+                opacity: 1,
+                duration: 0.45,
+                stagger: 0.05,
+                ease: EASINGS.heavyOut,
+                clearProps: 'transform,opacity',
+              });
+            },
+            { rootMargin: '0px 0px -4% 0px', threshold: 0.01 }
           );
-        }
+
+          pending.forEach((el) => io.observe(el));
+          observers.push(io);
+        };
+
+        // 3) Numbered biography items
+        revealGroup(root.querySelectorAll<HTMLElement>('.about-bio-item'), 18);
 
         // 4) Scroll-scrubbed reading line on Experience timeline
         const expSection = root.querySelector<HTMLElement>('.about-exp-section');
@@ -119,66 +164,15 @@ export function useAboutPageAnimations({
           );
         }
 
-        const expItems = root.querySelectorAll<HTMLElement>('.about-exp-item');
-        if (expItems.length > 0) {
-          gsap.fromTo(
-            expItems,
-            { y: 24, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.6,
-              stagger: 0.07,
-              ease: EASINGS.heavyOut,
-              scrollTrigger: {
-                trigger: expItems[0],
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        }
+        revealGroup(root.querySelectorAll<HTMLElement>('.about-exp-item'), 18);
 
-        // 5) Staggered Education & Tech Stack reveals
-        const eduItems = root.querySelectorAll<HTMLElement>('.about-edu-item');
-        if (eduItems.length > 0) {
-          gsap.fromTo(
-            eduItems,
-            { y: 22, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.6,
-              stagger: 0.06,
-              ease: EASINGS.heavyOut,
-              scrollTrigger: {
-                trigger: eduItems[0],
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        }
+        // 5) Staggered Education & Tech Stack reveals (instant when in viewport)
+        revealGroup(root.querySelectorAll<HTMLElement>('.about-edu-item'), 16);
+        revealGroup(root.querySelectorAll<HTMLElement>('.about-skill-group'), 16);
 
-        const skillGroups = root.querySelectorAll<HTMLElement>('.about-skill-group');
-        if (skillGroups.length > 0) {
-          gsap.fromTo(
-            skillGroups,
-            { y: 22, opacity: 0 },
-            {
-              y: 0,
-              opacity: 1,
-              duration: 0.6,
-              stagger: 0.06,
-              ease: EASINGS.heavyOut,
-              scrollTrigger: {
-                trigger: skillGroups[0],
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        }
+        return () => {
+          observers.forEach((io) => io.disconnect());
+        };
       });
 
       mm.add(MEDIA_QUERIES.reducedMotion, () => {
