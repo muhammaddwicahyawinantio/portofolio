@@ -5,6 +5,7 @@ import { ScrollTrigger, useGSAP } from '../../../../lib/gsap.js';
 import { useReducedMotion } from '../../../../lib/reducedMotion.js';
 import { getLocalized } from '../../../../lib/i18n.js';
 import { useChromeVisibility } from '../../../../app/chromeContext.js';
+import { resolveApiUrl } from '../../../../lib/absolutize.js';
 import { MACBOOK_INTRO } from '../../../../constants/motion.js';
 import type { Profile, ProjectItem } from '../../../../types/domain.ts';
 
@@ -127,7 +128,7 @@ export function HeroSection({ profile, projects = [] }: HeroSectionProps) {
         links={HERO_NAV_LINKS}
         cta={{ label: t('home.hero.cta'), href: '/contact?tab=booking' }}
         secondaryCta={{ label: t('home.hero.secondaryCta'), href: '/works' }}
-        cvCta={profile?.cvUrl ? { label: t('home.hero.openCv'), href: profile.cvUrl } : null}
+        cvCta={profile?.cvUrl ? { label: t('home.hero.openCv'), href: resolveApiUrl(profile.cvUrl) } : null}
         count={t('home.hero.count')}
         bio={bioText}
         scrollHint={t('home.hero.scrollHint')}

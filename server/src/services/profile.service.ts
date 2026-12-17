@@ -28,9 +28,27 @@ export async function getPublicProfile() {
 export async function upsertProfile(payload: Record<string, unknown>) {
   const supabase = getSupabaseClient();
   const snake = payloadToSnake({ ...payload, singletonKey: 'default' });
+  const { data: existing, error: findErr } = await supabase
+    .from('profiles')
+    .select('id')
+    .eq('singleton_key', 'default')
+    .maybeSingle();
+  throwIfDbError(findErr);
+
+  if (existing) {
+    const { data: doc, error } = await supabase
+      .from('profiles')
+      .update(snake)
+      .eq('singleton_key', 'default')
+      .select(PROFILE_SELECT)
+      .single();
+    throwIfDbError(error);
+    return mapProfile(doc);
+  }
+
   const { data: doc, error } = await supabase
     .from('profiles')
-    .upsert(snake, { onConflict: 'singleton_key' })
+    .insert(snake)
     .select(PROFILE_SELECT)
     .single();
   throwIfDbError(error);

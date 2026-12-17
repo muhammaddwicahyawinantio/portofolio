@@ -968,23 +968,23 @@ textarea.adm-input,
   min-height: 52px;
   padding: 12px 10px 12px 14px;
   border-radius: 14px;
-  background: var(--adm-pill);
-  color: var(--adm-on-pill);
+  background: var(--adm-pill, #fafafa);
+  color: var(--adm-on-pill, #0a0a0a);
   border: 1.5px solid rgba(255, 255, 255, 0.16);
-  box-shadow: var(--adm-shadow-pop);
+  box-shadow: var(--adm-shadow-pop, 0 24px 64px rgba(0, 0, 0, 0.5));
   font-size: 13.5px;
   font-weight: 600;
 }
 .adm-toast.is-success {
-  background: var(--adm-pill);
-  color: var(--adm-on-pill);
-  border-color: var(--adm-on-pill);
+  background: var(--adm-pill, #fafafa);
+  color: var(--adm-on-pill, #0a0a0a);
+  border-color: var(--adm-on-pill, #0a0a0a);
 }
 .adm-toast.is-error {
-  background: var(--adm-float);
-  color: var(--adm-text);
-  border-color: var(--adm-bad);
-  box-shadow: var(--adm-shadow-pop), inset 0 0 0 1px var(--adm-bad);
+  background: var(--adm-float, #141414);
+  color: var(--adm-text, #fafafa);
+  border-color: var(--adm-bad, #fafafa);
+  box-shadow: var(--adm-shadow-pop, 0 24px 64px rgba(0, 0, 0, 0.5)), inset 0 0 0 1px var(--adm-bad, #fafafa);
 }
 .adm-toast button {
   display: grid;

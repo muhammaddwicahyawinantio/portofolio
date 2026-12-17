@@ -5,6 +5,7 @@ import { adminApi } from '../api.js';
 import { Button } from '../../../components/ui/Button.jsx';
 import { LocalizedField } from '../components/LocalizedField.jsx';
 import { normalizeBilingual } from '../../../lib/i18n.js';
+import { resolveApiUrl } from '../../../lib/absolutize.js';
 import { useToast } from '../components/toastContext.js';
 
 const SOCIAL_ICON_OPTIONS = [
@@ -295,8 +296,12 @@ function ProfileSettingsForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md max-w-3xl">
-      <section className="bg-surface border border-line rounded p-gutter-md flex flex-col gap-4">
+    <form
+      onSubmit={handleSubmit}
+      className="w-full grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
+    >
+      <div className="xl:col-span-7 flex flex-col gap-6">
+        <section className="bg-surface border border-line rounded p-gutter-md flex flex-col gap-4">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="flex flex-col gap-1">
             <label htmlFor="pf-name" className="type-mono-sm uppercase text-gray-700">
@@ -365,6 +370,127 @@ function ProfileSettingsForm({
           />
         </div>
 
+        <div className="flex flex-col gap-1 border-t border-line pt-4">
+          <label htmlFor="pf-setup-devices" className="type-mono-sm uppercase text-gray-700">
+            MY DEVICE SETUP LIST (ONE ITEM PER LINE)
+          </label>
+          <textarea
+            id="pf-setup-devices"
+            rows={4}
+            placeholder={'MacBook Pro 14" M3\nKeychron Q1 Pro\nLogitech MX Master 3S\nLG UltraFine 27" 4K'}
+            value={form.setupDevicesText}
+            onChange={(e) => setForm((f) => ({ ...f, setupDevicesText: e.target.value }))}
+            className="bg-bg border border-line rounded px-3 py-2 text-sm text-ink"
+          />
+        </div>
+
+        <div className="flex flex-col gap-3 border-t border-line pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-col gap-0.5">
+              <span className="type-mono-sm uppercase text-ink">
+                SOCIAL LINKS &amp; FOOTER ICONS
+              </span>
+              <span className="text-xs text-gray-500">
+                Tampil otomatis di Footer &amp; halaman About. Jangan lupa klik &ldquo;Save profile&rdquo; setelah mengubah.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={addSocial}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-bg text-xs font-medium text-ink hover:bg-ink hover:text-bg hover:border-ink transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Add Social</span>
+            </button>
+          </div>
+
+          {(form.socials || []).length === 0 ? (
+            <div className="border border-dashed border-line rounded p-4 text-center type-mono-sm text-xs text-gray-500">
+              NO SOCIAL LINKS YET — CLICK &ldquo;ADD SOCIAL&rdquo;
+            </div>
+          ) : (
+            <div className="flex flex-col gap-2.5">
+              {(form.socials || []).map((soc: any, idx: number) => (
+                <div
+                  key={idx}
+                  className="grid grid-cols-1 sm:grid-cols-[140px_1fr_1.4fr_auto] gap-2 items-center border border-line rounded p-2.5 bg-bg"
+                >
+                  <select
+                    aria-label={`Social icon ${idx + 1}`}
+                    value={soc.icon || 'globe'}
+                    onChange={(e) => updateSocial(idx, { icon: e.target.value })}
+                    className="bg-surface border border-line rounded px-2.5 py-2 text-xs text-ink focus:border-ink"
+                  >
+                    {SOCIAL_ICON_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    aria-label={`Social label ${idx + 1}`}
+                    placeholder="Label (e.g. GitHub)"
+                    value={soc.label || ''}
+                    onChange={(e) => updateSocial(idx, { label: e.target.value })}
+                    className="bg-surface border border-line rounded px-2.5 py-2 text-xs text-ink focus:border-ink"
+                  />
+                  <input
+                    type="url"
+                    aria-label={`Social URL ${idx + 1}`}
+                    placeholder="https://..."
+                    value={soc.url || ''}
+                    onChange={(e) => updateSocial(idx, { url: e.target.value })}
+                    className="bg-surface border border-line rounded px-2.5 py-2 text-xs font-mono text-ink focus:border-ink"
+                  />
+                  <div className="flex items-center justify-end gap-1">
+                    <button
+                      type="button"
+                      aria-label={`Move social ${idx + 1} up`}
+                      disabled={idx === 0}
+                      onClick={() => moveSocial(idx, idx - 1)}
+                      className="p-1.5 rounded border border-line bg-surface text-ink disabled:opacity-35 hover:border-ink"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Move social ${idx + 1} down`}
+                      disabled={idx === (form.socials || []).length - 1}
+                      onClick={() => moveSocial(idx, idx + 1)}
+                      className="p-1.5 rounded border border-line bg-surface text-ink disabled:opacity-35 hover:border-ink"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      aria-label={`Delete social ${idx + 1}`}
+                      onClick={() => removeSocial(idx)}
+                      className="p-1.5 rounded border border-line bg-surface text-ink hover:bg-ink hover:text-bg hover:border-ink"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <label className="inline-flex items-center gap-2 text-sm text-ink cursor-pointer pt-2">
+          <input
+            type="checkbox"
+            checked={form.openForWork}
+            onChange={(e) => setForm((f) => ({ ...f, openForWork: e.target.checked }))}
+            className="w-4 h-4 accent-ink"
+          />
+          <span>Open for work / freelance</span>
+        </label>
+        </section>
+      </div>
+
+      <div className="xl:col-span-5 flex flex-col gap-6 xl:sticky xl:top-24">
+        <section className="bg-surface border border-line rounded p-gutter-md flex flex-col gap-4">
         <div className="flex flex-wrap items-center justify-between gap-3 border border-line rounded p-3.5 bg-bg">
           <div className="flex flex-col gap-0.5">
             <span className="type-mono-sm uppercase text-ink">INDONESIAN LANGUAGE (EN | ID)</span>
@@ -491,7 +617,7 @@ function ProfileSettingsForm({
             <div className="min-h-10 px-3 py-2 border border-line rounded bg-bg flex items-center gap-2 text-xs text-ink">
               {cvUrl ? (
                 <a
-                  href={cvUrl}
+                  href={resolveApiUrl(cvUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="font-mono underline hover:opacity-75"
@@ -530,129 +656,13 @@ function ProfileSettingsForm({
             <code>{cvUrl || '/namafile.pdf'}</code>.
           </span>
         </div>
+        </section>
 
-        <div className="flex flex-col gap-1 border-t border-line pt-4">
-          <label htmlFor="pf-setup-devices" className="type-mono-sm uppercase text-gray-700">
-            MY DEVICE SETUP LIST (ONE ITEM PER LINE)
-          </label>
-          <textarea
-            id="pf-setup-devices"
-            rows={4}
-            placeholder={'MacBook Pro 14" M3\nKeychron Q1 Pro\nLogitech MX Master 3S\nLG UltraFine 27" 4K'}
-            value={form.setupDevicesText}
-            onChange={(e) => setForm((f) => ({ ...f, setupDevicesText: e.target.value }))}
-            className="bg-bg border border-line rounded px-3 py-2 text-sm text-ink"
-          />
+        <div className="flex items-center justify-end">
+          <Button type="submit" disabled={isPending} className="w-full xl:w-auto">
+            {isPending ? 'Saving...' : 'Save profile'}
+          </Button>
         </div>
-
-        <div className="flex flex-col gap-3 border-t border-line pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-col gap-0.5">
-              <span className="type-mono-sm uppercase text-ink">
-                SOCIAL LINKS &amp; FOOTER ICONS
-              </span>
-              <span className="text-xs text-gray-500">
-                Tampil otomatis di Footer &amp; halaman About. Jangan lupa klik &ldquo;Save profile&rdquo; setelah mengubah.
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={addSocial}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-line bg-bg text-xs font-medium text-ink hover:bg-ink hover:text-bg hover:border-ink transition-colors"
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Add Social</span>
-            </button>
-          </div>
-
-          {(form.socials || []).length === 0 ? (
-            <div className="border border-dashed border-line rounded p-4 text-center type-mono-sm text-xs text-gray-500">
-              NO SOCIAL LINKS YET — CLICK &ldquo;ADD SOCIAL&rdquo;
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2.5">
-              {(form.socials || []).map((soc: any, idx: number) => (
-                <div
-                  key={idx}
-                  className="grid grid-cols-1 sm:grid-cols-[140px_1fr_1.4fr_auto] gap-2 items-center border border-line rounded p-2.5 bg-bg"
-                >
-                  <select
-                    aria-label={`Social icon ${idx + 1}`}
-                    value={soc.icon || 'globe'}
-                    onChange={(e) => updateSocial(idx, { icon: e.target.value })}
-                    className="bg-surface border border-line rounded px-2.5 py-2 text-xs text-ink focus:border-ink"
-                  >
-                    {SOCIAL_ICON_OPTIONS.map((opt) => (
-                      <option key={opt.value} value={opt.value}>
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    type="text"
-                    aria-label={`Social label ${idx + 1}`}
-                    placeholder="Label (e.g. GitHub)"
-                    value={soc.label || ''}
-                    onChange={(e) => updateSocial(idx, { label: e.target.value })}
-                    className="bg-surface border border-line rounded px-2.5 py-2 text-xs text-ink focus:border-ink"
-                  />
-                  <input
-                    type="url"
-                    aria-label={`Social URL ${idx + 1}`}
-                    placeholder="https://..."
-                    value={soc.url || ''}
-                    onChange={(e) => updateSocial(idx, { url: e.target.value })}
-                    className="bg-surface border border-line rounded px-2.5 py-2 text-xs font-mono text-ink focus:border-ink"
-                  />
-                  <div className="flex items-center justify-end gap-1">
-                    <button
-                      type="button"
-                      aria-label={`Move social ${idx + 1} up`}
-                      disabled={idx === 0}
-                      onClick={() => moveSocial(idx, idx - 1)}
-                      className="p-1.5 rounded border border-line bg-surface text-ink disabled:opacity-35 hover:border-ink"
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Move social ${idx + 1} down`}
-                      disabled={idx === (form.socials || []).length - 1}
-                      onClick={() => moveSocial(idx, idx + 1)}
-                      className="p-1.5 rounded border border-line bg-surface text-ink disabled:opacity-35 hover:border-ink"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Delete social ${idx + 1}`}
-                      onClick={() => removeSocial(idx)}
-                      className="p-1.5 rounded border border-line bg-surface text-ink hover:bg-ink hover:text-bg hover:border-ink"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        <label className="inline-flex items-center gap-2 text-sm text-ink cursor-pointer pt-2">
-          <input
-            type="checkbox"
-            checked={form.openForWork}
-            onChange={(e) => setForm((f) => ({ ...f, openForWork: e.target.checked }))}
-            className="w-4 h-4 accent-ink"
-          />
-          <span>Open for work / freelance</span>
-        </label>
-      </section>
-
-      <div>
-        <Button type="submit" disabled={isPending}>
-          {isPending ? 'Saving...' : 'Save profile'}
-        </Button>
       </div>
     </form>
   );
@@ -684,7 +694,7 @@ export function AdminSettingsPage() {
         <span className="type-mono-sm text-gray-500">LOADING...</span>
       ) : (
         <ProfileSettingsForm
-          key={query.data?.updatedAt || 'init'}
+          key={query.data ? 'loaded' : 'init'}
           initial={query.data}
           onSave={(payload: Record<string, unknown>) => saveMutation.mutate(payload)}
           isPending={saveMutation.isPending}

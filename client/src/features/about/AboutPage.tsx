@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ArrowUpRight, Globe } from 'lucide-react';
 import FlipCard from '../../components/ui/FlipCard.jsx';
 import { getLocalized, getLocalizedArray } from '../../lib/i18n.js';
+import { resolveApiUrl } from '../../lib/absolutize.js';
 import { ToolMesh, type ToolMeshCategory, type ToolMeshTool } from '../../components/ui/tool-mesh.jsx';
 import { FALLBACK_PROFILE } from '../landing/api.js';
 import {
@@ -223,7 +224,7 @@ export function AboutPage() {
 
               {profile.cvUrl && (
                 <a
-                  href={profile.cvUrl}
+                  href={resolveApiUrl(profile.cvUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-full bg-ink text-bg hover:opacity-90 transition-opacity duration-150 type-mono-sm uppercase"
