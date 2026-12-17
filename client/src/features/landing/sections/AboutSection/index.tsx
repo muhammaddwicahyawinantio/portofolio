@@ -277,7 +277,7 @@ export function AboutSection({ profile: _profile }: { profile?: Profile }) {
             <div className="md:col-span-6 lg:col-span-5 flex flex-col gap-4">
               <p
                 ref={descRef}
-                className="font-body text-base sm:text-lg lg:text-xl leading-relaxed text-white"
+                className="font-body text-lg sm:text-xl lg:text-2xl leading-relaxed text-white pb-3.5 border-b border-white/35"
               >
                 {stage.description}
               </p>

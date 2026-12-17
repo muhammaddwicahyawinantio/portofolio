@@ -296,10 +296,14 @@ export function LatestWorks({ works, projects = [], isLoading = false }: LatestW
 
       <div
         aria-hidden="true"
-        className="pointer-events-none shrink-0 px-page-margin-mobile lg:px-page-margin flex items-center justify-end"
+        className="pointer-events-none shrink-0 px-page-margin-mobile lg:px-page-margin pt-2 pb-1 flex flex-col items-center justify-center gap-1.5"
       >
         <span className="type-mono-sm text-[11px] uppercase tracking-[0.22em] text-gray-500">
           Scroll more
+        </span>
+        <span className="block w-px h-5 bg-gray-400 motion-safe:animate-pulse" />
+        <span className="type-mono-sm text-[11px] leading-none text-gray-500 motion-safe:animate-bounce">
+          ↓
         </span>
       </div>
       </div>

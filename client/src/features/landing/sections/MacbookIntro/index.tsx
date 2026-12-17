@@ -300,9 +300,7 @@ export function MacbookIntro({ profile: _profile }: { profile?: Profile }) {
               data-macbook-in
               className="font-display text-[clamp(2rem,4.6vw,4.6rem)] font-bold leading-[0.95] tracking-tight"
             >
-              Motion design
-              <br />
-              Modern websites
+              Portofolio
             </h2>
 
             <div
